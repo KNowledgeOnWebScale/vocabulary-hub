@@ -5,7 +5,7 @@
 //   :`https://iot.hamburg.de/v1.1/Datastreams?%24filter=properties%2FserviceName%20eq%20%27HH_STA_AutomatisierteVerkehrsmengenerfassung%27`
 
 // todo: fix URL encoding and pagination!
-const PAGE_SIZE = 5;
+const PAGE_SIZE = 300;
 const TIME_INTERVAL = "PT15M"
 const PROFILE_LINK = "https://example.org/profile"
 const CATALOG_HOME = "https://pod.rubendedecker.be/scholar/deployEMDS/data/datasets/catalog"
