@@ -1,0 +1,356 @@
+@prefix sh:        <http://www.w3.org/ns/shacl#> .
+@prefix xsd:       <http://www.w3.org/2001/XMLSchema#> .
+@prefix time:      <http://www.w3.org/2006/time#> .
+@prefix stapi:     <https://w3id.org/stapi#> .
+@prefix geo:       <http://www.w3.org/2003/01/geo/wgs84_pos#> .
+@prefix geosparql: <http://www.opengis.net/ont/geosparql#> .
+@prefix sf:        <http://www.opengis.net/ont/sf#> .
+@prefix rdf:       <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix ex:        <http://example.org/shapes#> .
+
+#################################################################
+# Root: stapi:Observation
+#################################################################
+
+ex:ObservationShape
+    a sh:NodeShape ;
+    sh:targetClass stapi:Observation ;
+
+    # Datastream (required)
+    sh:property [
+        sh:path stapi:datastream ;
+        sh:node ex:DatastreamShape ;
+        sh:nodeKind sh:IRI ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+    ] ;
+
+    # Feature of Interest (required)
+    sh:property [
+        sh:path stapi:featureOfInterest ;
+        sh:node ex:FeatureOfInterestShape ;
+        sh:nodeKind sh:IRI ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+    ] ;
+
+    # Phenomenon time (Interval node)
+    sh:property [
+        sh:path stapi:phenomenonTime ;
+        sh:node ex:TimeIntervalShape ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+    ] ;
+
+    # Result value â€“ numeric string
+    sh:property [
+        sh:path stapi:result ;
+        sh:datatype xsd:string ;
+        sh:pattern "^[0-9]+$" ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+    ] ;
+
+    # Result time
+    sh:property [
+        sh:path stapi:resultTime ;
+        sh:datatype xsd:dateTime ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+    ] .
+
+#################################################################
+# Time: Interval + Instants
+#################################################################
+
+ex:TimeIntervalShape
+    a sh:NodeShape ;
+    sh:targetClass time:Interval ;
+
+    sh:property [
+        sh:path time:hasBeginning ;
+        sh:node ex:TimeInstantShape ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+    ] ;
+
+    sh:property [
+        sh:path time:hasEnd ;
+        sh:node ex:TimeInstantShape ;
+        sh:minCount 0 ;
+        sh:maxCount 1 ;
+    ] ;
+
+    sh:property [
+        sh:path time:hasXSDDuration ;
+        sh:datatype xsd:duration ;
+        sh:minCount 0 ;
+        sh:maxCount 1 ;
+    ] .
+
+ex:TimeInstantShape
+    a sh:NodeShape ;
+    sh:targetClass time:Instant ;
+
+    sh:property [
+        sh:path time:inXSDDateTimeStamp ;
+        sh:datatype xsd:dateTime ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+    ] .
+
+#################################################################
+# FeatureOfInterest
+#################################################################
+
+ex:FeatureOfInterestShape
+    a sh:NodeShape ;
+    sh:targetClass stapi:FeatureOfInterest ;
+
+    sh:property [
+        sh:path stapi:description ;
+        sh:datatype xsd:string ;
+        sh:minCount 1 ;
+    ] ;
+
+    sh:property [
+        sh:path stapi:encodingType ;
+        sh:datatype xsd:string ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+    ] ;
+
+    sh:property [
+        sh:path stapi:feature ;
+        sh:datatype rdf:JSON ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+    ] ;
+
+    sh:property [
+        sh:path stapi:name ;
+        sh:datatype xsd:string ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+    ] .
+
+#################################################################
+# Datastream
+#################################################################
+
+ex:DatastreamShape
+    a sh:NodeShape ;
+    sh:targetClass stapi:Datastream ;
+
+    sh:property [
+        sh:path stapi:description ;
+        sh:datatype xsd:string ;
+        sh:minCount 1 ;
+    ] ;
+
+    sh:property [
+        sh:path stapi:name ;
+        sh:datatype xsd:string ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+    ] ;
+
+    sh:property [
+        sh:path stapi:observationType ;
+        sh:nodeKind sh:IRI ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+    ] ;
+
+    sh:property [
+        sh:path stapi:observedArea ;
+        sh:datatype rdf:JSON ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+    ] ;
+
+    sh:property [
+        sh:path stapi:observedProperty ;
+        sh:node ex:ObservedPropertyShape ;
+        sh:nodeKind sh:IRI ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+    ] ;
+
+    sh:property [
+        sh:path stapi:sensor ;
+        sh:node ex:SensorShape ;
+        sh:nodeKind sh:IRI ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+    ] ;
+
+    sh:property [
+        sh:path stapi:thing ;
+        sh:node ex:ThingShape ;
+        sh:nodeKind sh:IRI ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+    ] ;
+
+    sh:property [
+        sh:path stapi:unitOfMeasurement ;
+        sh:datatype rdf:JSON ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+    ] .
+
+#################################################################
+# ObservedProperty
+#################################################################
+
+ex:ObservedPropertyShape
+    a sh:NodeShape ;
+    sh:targetClass stapi:ObservedProperty ;
+
+    sh:property [
+        sh:path stapi:definition ;
+        sh:datatype xsd:string ;
+        sh:minCount 1 ;
+    ] ;
+
+    sh:property [
+        sh:path stapi:description ;
+        sh:datatype xsd:string ;
+        sh:minCount 1 ;
+    ] ;
+
+    sh:property [
+        sh:path stapi:name ;
+        sh:datatype xsd:string ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+    ] .
+
+#################################################################
+# Sensor
+#################################################################
+
+ex:SensorShape
+    a sh:NodeShape ;
+    sh:targetClass stapi:Sensor ;
+
+    sh:property [
+        sh:path stapi:description ;
+        sh:datatype xsd:string ;
+        sh:minCount 1 ;
+    ] ;
+
+    sh:property [
+        sh:path stapi:encodingType ;
+        sh:datatype xsd:string ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+    ] ;
+
+    sh:property [
+        sh:path stapi:metadata ;
+        sh:datatype rdf:JSON ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+    ] ;
+
+    sh:property [
+        sh:path stapi:name ;
+        sh:datatype xsd:string ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+    ] .
+
+#################################################################
+# Thing
+#################################################################
+
+ex:ThingShape
+    a sh:NodeShape ;
+    sh:targetClass stapi:Thing ;
+
+    sh:property [
+        sh:path stapi:description ;
+        sh:datatype xsd:string ;
+        sh:minCount 1 ;
+    ] ;
+
+    sh:property [
+        sh:path stapi:locations ;
+        sh:node ex:LocationShape ;
+        sh:nodeKind sh:IRI ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+    ] ;
+
+    sh:property [
+        sh:path stapi:name ;
+        sh:datatype xsd:string ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+    ] .
+
+#################################################################
+# Location + Geometry
+#################################################################
+
+ex:LocationShape
+    a sh:NodeShape ;
+    sh:targetClass stapi:Location ;
+
+    sh:property [
+        sh:path geosparql:hasGeometry ;
+        sh:node ex:GeometryShape ;
+        sh:nodeKind sh:IRI ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+    ] ;
+
+    sh:property [
+        sh:path stapi:description ;
+        sh:datatype xsd:string ;
+        sh:minCount 1 ;
+    ] ;
+
+    sh:property [
+        sh:path stapi:name ;
+        sh:datatype xsd:string ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+    ] .
+
+ex:GeometryShape
+    a sh:NodeShape ;
+    sh:targetClass geosparql:Geometry ;
+
+    # Must also be a Point in your data, so we check that too
+    sh:property [
+        sh:path rdf:type ;
+        sh:hasValue sf:Point ;
+        sh:minCount 1 ;
+    ] ;
+
+    sh:property [
+        sh:path geosparql:asWKT ;
+        sh:datatype geosparql:wktLiteral ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+    ] ;
+
+    # Latitude / longitude as numeric-looking strings
+    sh:property [
+        sh:path geo:lat ;
+        sh:datatype xsd:string ;
+        sh:pattern "^-?[0-9]+(\\.[0-9]+)?$" ;
+        sh:minCount 0 ;
+        sh:maxCount 1 ;
+    ] ;
+
+    sh:property [
+        sh:path geo:long ;
+        sh:datatype xsd:string ;
+        sh:pattern "^-?[0-9]+(\\.[0-9]+)?$" ;
+        sh:minCount 0 ;
+        sh:maxCount 1 ;
+    ] .

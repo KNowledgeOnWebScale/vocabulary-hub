@@ -1,0 +1,272 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://iot.hamburg.de/schema/sensorthings-1.1.json",
+  "title": "OGC SensorThings API v1.1",
+  "type": "object",
+  "$defs": {
+    "count": {
+      "type": "integer",
+      "minimum": 0
+    },
+
+    "nextLink": {
+      "type": "string",
+      "format": "uri"
+    },
+
+    "navigationLink": {
+      "type": "string",
+      "format": "uri"
+    },
+
+    "properties": {
+      "type": "object",
+      "additionalProperties": true
+    },
+
+    "Datastream": {
+      "type": "object",
+      "required": ["name", "description", "observationType", "unitOfMeasurement"],
+      "properties": {
+        "@iot.id": {
+          "type": "integer"
+        },
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "observationType": {
+          "type": "string"
+        },
+        "unitOfMeasurement": {
+          "type": "object",
+          "required": ["name", "symbol", "definition"],
+          "properties": {
+            "name": { "type": "string" },
+            "symbol": { "type": "string" },
+            "definition": { "type": "string" }
+          }
+        },
+        "phenomenonTime": {
+          "type": "string"
+        },
+        "resultTime": {
+          "type": "string"
+        },
+        "observedArea": {
+          "type": "object"
+        },
+        "properties": {
+          "$ref": "#/$defs/properties"
+        },
+
+        "ObservedProperty": {
+          "$ref": "#/$defs/ObservedProperty"
+        },
+        "Sensor": {
+          "$ref": "#/$defs/Sensor"
+        },
+        "Thing": {
+          "$ref": "#/$defs/Thing"
+        },
+
+        "Observations": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/Observation" }
+        }
+      },
+      "additionalProperties": false
+    },
+
+    "Observation": {
+      "type": "object",
+      "required": ["phenomenonTime", "result"],
+      "properties": {
+        "@iot.id": {
+          "type": "integer"
+        },
+        "phenomenonTime": {
+          "type": "string"
+        },
+        "resultTime": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "validTime": {
+          "type": "string"
+        },
+        "result": {},
+        "parameters": {
+          "type": "object"
+        },
+        "resultQuality": {
+          "type": "object"
+        },
+        "Datastream": {
+          "$ref": "#/$defs/Datastream"
+        },
+        "FeatureOfInterest": {
+          "$ref": "#/$defs/FeatureOfInterest"
+        }
+      },
+      "additionalProperties": false
+    },
+
+    "ObservedProperty": {
+      "type": "object",
+      "required": ["name", "definition"],
+      "properties": {
+        "@iot.id": {
+          "type": "integer"
+        },
+        "name": {
+          "type": "string"
+        },
+        "definition": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "properties": {
+          "$ref": "#/$defs/properties"
+        }
+      },
+      "additionalProperties": false
+    },
+
+    "Sensor": {
+      "type": "object",
+      "required": ["name", "encodingType"],
+      "properties": {
+        "@iot.id": {
+          "type": "integer"
+        },
+        "name": {
+          "type": "string"
+        },
+        "encodingType": {
+          "type": "string"
+        },
+        "metadata": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "properties": {
+          "$ref": "#/$defs/properties"
+        }
+      },
+      "additionalProperties": false
+    },
+
+    "Thing": {
+      "type": "object",
+      "required": ["name"],
+      "properties": {
+        "@iot.id": {
+          "type": "integer"
+        },
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "properties": {
+          "$ref": "#/$defs/properties"
+        },
+        "Datastreams": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/Datastream" }
+        },
+        "Locations": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/Location" }
+        }
+      },
+      "additionalProperties": false
+    },
+
+    "Location": {
+      "type": "object",
+      "required": ["name", "encodingType", "location"],
+      "properties": {
+        "@iot.id": {
+          "type": "integer"
+        },
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "encodingType": {
+          "type": "string"
+        },
+        "location": {
+          "type": "object"
+        },
+        "properties": {
+          "$ref": "#/$defs/properties"
+        }
+      },
+      "additionalProperties": false
+    },
+
+    "FeatureOfInterest": {
+      "type": "object",
+      "required": ["name", "encodingType", "feature"],
+      "properties": {
+        "@iot.id": {
+          "type": "integer"
+        },
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "encodingType": {
+          "type": "string"
+        },
+        "feature": {
+          "type": "object"
+        },
+        "properties": {
+          "$ref": "#/$defs/properties"
+        }
+      },
+      "additionalProperties": false
+    },
+
+    "DatastreamCollection": {
+      "type": "object",
+      "required": ["value"],
+      "properties": {
+        "@iot.count": { "$ref": "#/$defs/count" },
+        "@iot.nextLink": { "$ref": "#/$defs/nextLink" },
+        "value": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/Datastream" }
+        }
+      }
+    },
+
+    "ObservationCollection": {
+      "type": "object",
+      "required": ["value"],
+      "properties": {
+        "@iot.count": { "$ref": "#/$defs/count" },
+        "@iot.nextLink": { "$ref": "#/$defs/nextLink" },
+        "value": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/Observation" }
+        }
+      }
+    }
+  }
+}

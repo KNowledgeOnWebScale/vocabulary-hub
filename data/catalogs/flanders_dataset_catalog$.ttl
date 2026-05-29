@@ -1,0 +1,58 @@
+@prefix : <https://pod.rubendedecker.be/scholar/deployEMDS/data/catalogs/flanders_dataset_catalog#> .
+@prefix as: <https://www.w3.org/ns/activitystreams#> .
+@prefix dcat: <http://www.w3.org/ns/dcat#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix dctype: <http://publications.europa.eu/resource/authority/distribution-type/> .
+@prefix deployEMDS: <urn:projects:deployEMDS:events:> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix ldes: <https://w3id.org/ldes#> .
+@prefix mt: <http://www.iana.org/assignments/media-types/> .
+@prefix prof: <http://www.w3.org/ns/dx/prof/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix tree: <https://w3id.org/tree#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:catalog a dcat:Catalog;
+  dct:title: "Flanders catalog"@en;
+  dct:description: "Traffic counting datasets published in Flanders"@en;
+  dcat:publisher [
+    a foaf:Organization;
+    foaf:name "Ghent University"
+  ];
+  dct:spatial [
+    a dct:Location;
+    dct:identifier <http://publications.europa.eu/resource/authority/country/BEL>;
+    dct:inScheme <http://publications.europa.eu/resource/authority/country>
+  ];
+  dcat:dataset :telraam_dataset, .
+
+:telraam_dataset a dcat:Dataset ;
+  dct:title "Telraam verkeerstellingen Belgie"@en ;
+  dct:description "Traffic counting observations for Belgium from the Telraam service."@en ;
+  dcat:keyword "mobility", "traffic", "Belgium" ;
+  dct:issued "2023-06-01T00:00:00Z"^^xsd:dateTime ;
+
+  dcat:distribution :telraam_dataset_distribution.
+
+:telraam_dataset_distribution a dcat:Distribution ;
+    dct:title "Telraam traffic counts – LDES"@en ;
+    dct:description "Traffic counting observations for Belgium from the Telraam service, exposed via an LDES endpoint."@en ;
+    # Publication method = LDES web service
+    dct:type dctype:WEB_SERVICE ;
+
+    # Access URL of the LDES collection / view
+    dcat:accessURL <https://ldes.telraam-api.net/measurements> ;
+
+    # RDF format (machine-readable)
+    dcat:mediaType "text/turtle" ;
+
+    # Optional: same info in DCAT-AP-ish dct:format node
+    dct:format _:format.
+
+_:format a dct:MediaTypeOrExtent ;
+  dct:identifier "text/turtle" ;
+  rdfs:label "RDF Turtle"@en .
+
+
+    # Say that this distribution implements LDES
+:telraam_dataset_distribution dct:conformsTo <https://data.vlaanderen.be/doc/applicatieprofiel/verkeersmetingen/erkendestandaard/2024-04-17/>, <https://w3id.org/ldes/specification> .

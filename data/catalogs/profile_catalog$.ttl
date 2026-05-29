@@ -1,0 +1,125 @@
+@prefix : <https://pod.rubendedecker.be/scholar/deployEMDS/data/catalogs/profile_catalog#> .
+@prefix as: <https://www.w3.org/ns/activitystreams#> .
+@prefix dcat: <http://www.w3.org/ns/dcat#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix dctype: <http://publications.europa.eu/resource/authority/distribution-type/> .
+@prefix deployEMDS: <urn:projects:deployEMDS:events:> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix ldes: <https://w3id.org/ldes#> .
+@prefix mt: <http://www.iana.org/assignments/media-types/> .
+@prefix prof: <http://www.w3.org/ns/dx/prof/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix tree: <https://w3id.org/tree#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix role: <http://www.w3.org/ns/dx/prof/role/> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+
+:catalog a dcat:Catalog;
+  dct:title: "Profile catalog"@en;
+  dct:description: "Profile catalog published by the vocabulary hub / metadata broker."@en;
+  dcat:publisher [
+    a foaf:Organization;
+    foaf:name "Ghent University"
+  ];
+  dcat:resource :sensorthings-api-profile, :oslo-verkeersmetingen-profile, :telraam-ldes-profile.
+
+:sensorthings-api-profile a prof:Profile ;
+    dct:title "SensorThings API LDES Profile"@en ;
+    dct:publisher <https://urbandataplatform.hamburg> ;
+    prof:isProfileOf <https://docs.ogc.org/is/18-088/18-088.html>;
+    prof:hasResource [
+        prof:hasRole role:schema, role:validation ;
+        prof:hasArtifact <https://data.vlaanderen.be/ns/verkeersmetingen>;
+        dct:format <https://www.iana.org/assignments/media-types/text/turtle> ;
+        dct:conformsTo <https://json-schema.org/> ;
+    ] .
+
+:sensorthings-api-rdf-ldes-profile a prof:Profile ;
+    dct:title "SensorThings API LDES Profile"@en ;
+    dct:publisher <https://urbandataplatform.hamburg> ;
+    prof:isProfileOf :sensorthings-api-profile;
+    prof:hasResource [
+        prof:hasRole role:schema, role:validation ;
+        prof:hasArtifact <https://pod.rubendedecker.be/projects/deployEMDS/data/schemas/sensorthings_rdf_shape>;
+        dct:format <https://www.iana.org/assignments/media-types/text/turtle> ;
+        dct:conformsTo sh: ;
+    ] , [
+        a prof:ResourceDescriptor ;
+        dct:title "SensorThings ontology"@en ;
+        dct:format <https://www.iana.org/assignments/media-types/text/turtle> ;
+        prof:hasRole prof:Vocabulary ;
+        dct:conformsTo <http://www.w3.org/TR/rdf-schema/> ;
+        prof:hasArtifact <http://www.w3id.org/stapi/>
+    ].
+
+:oslo-verkeersmetingen-profile
+    a prof:Profile ;
+    dct:title "OSLO Application Profile – Verkeersmetingen"@nl ;
+    dct:title "OSLO Application Profile – Traffic Measurements"@en ;
+    dct:description """
+    This profile specifies how traffic counting measurements
+    must be described and exchanged according to the Flemish
+    OSLO standard, including semantic vocabularies and SHACL
+    validation constraints.
+    """@en ;
+    dct:publisher <https://data.vlaanderen.be/id/organisatie/informatievlaanderen> ;
+    dct:issued "2024-04-17"^^<http://www.w3.org/2001/XMLSchema#date> ;
+    dct:language <http://publications.europa.eu/resource/authority/language/NLD> ;
+
+    ## Constraint resources
+    prof:hasResource [
+        a prof:ResourceDescriptor ;
+        dct:title "SHACL constraints for OSLO Verkeersmetingen"@en ;
+        dct:format <https://www.iana.org/assignments/media-types/text/turtle> ;
+        prof:hasRole prof:Validation ;
+        dct:conformsTo sh: ;
+        prof:hasArtifact <https://data.vlaanderen.be/doc/applicatieprofiel/verkeersmetingen/erkendestandaard/2024-04-17/shacl/Verkeersmetingen-ap-SHACL.ttl>
+    ], [
+        a prof:ResourceDescriptor ;
+        dct:title "Verkeersmetingen vocabulary"@en ;
+        dct:format <https://www.iana.org/assignments/media-types/text/turtle> ;
+        prof:hasRole prof:Vocabulary ;
+        dct:conformsTo <http://www.w3.org/TR/rdf-schema/> ;
+        prof:hasArtifact <https://data.vlaanderen.be/ns/verkeersmetingen>
+    ].
+
+:telraam-ldes-profile
+    a prof:Profile ;
+    dct:title "Telraam Traffic Measurements Profile"@en ;
+    dct:title "Telraam Profiel Verkeersmetingen"@nl ;
+    dct:description """
+    This profile describes the structure and constraints of Telraam
+    traffic measurement events as published via a Linked Data Event
+    Stream (LDES). Measurements are aggregated over time intervals
+    and may include multiple modal traffic counts per event.
+    """@en ;
+    dct:publisher <https://telraam.net/id/organization/telraam> ;
+    dct:issued "2024-01-01"^^xsd:date ;
+    dct:language <http://publications.europa.eu/resource/authority/language/NLD> ;
+
+    ## Base standards this profile depends on
+    prof:isProfileOf <https://w3id.org/ldes/specification> ;
+
+    ## Profile resources (artifacts)
+    prof:hasResource [
+        a prof:ResourceDescriptor ;
+        dct:title "SHACL constraints for OSLO Verkeersmetingen"@en ;
+        dct:format <https://www.iana.org/assignments/media-types/text/turtle> ;
+        prof:hasRole prof:Validation ;
+        dct:conformsTo sh: ;
+        prof:hasArtifact <https://pod.rubendedecker.be/projects/deployEMDS/data/schemas/telraam_shape>
+    ], [
+        a prof:ResourceDescriptor ;
+        dct:title "Verkeersmetingen vocabulary"@en ;
+        dct:format <https://www.iana.org/assignments/media-types/text/turtle> ;
+        prof:hasRole prof:Vocabulary ;
+        dct:conformsTo <http://www.w3.org/TR/rdf-schema/> ;
+        prof:hasArtifact <https://data.vlaanderen.be/ns/verkeersmetingen>
+    ], [
+        a prof:ResourceDescriptor ;
+        dct:title "SensorThings ontology"@en ;
+        dct:format <https://www.iana.org/assignments/media-types/text/turtle> ;
+        prof:hasRole prof:Vocabulary ;
+        dct:conformsTo <http://www.w3.org/TR/rdf-schema/> ;
+        prof:hasArtifact <http://www.w3.org/ns/sosa/>, <http://www.w3.org/ns/ssn/>
+    ].

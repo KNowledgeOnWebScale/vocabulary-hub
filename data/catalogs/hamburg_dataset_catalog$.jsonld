@@ -1,0 +1,2925 @@
+{
+  "@context": {
+    "@base": "https://pod.rubendedecker.be/scholar/deployEMDS/data/datasets/catalog",
+    "@vocab": "http://www.w3.org/ns/dcat#",
+    "dct": "http://purl.org/dc/terms/",
+    "dcat": "http://www.w3.org/ns/dcat#",
+    "foaf": "http://xmlns.com/foaf/0.1/",
+    "skos": "http://www.w3.org/2004/02/skos/core#",
+    "locn": "http://www.w3.org/ns/locn#",
+    "geo": "http://www.opengis.net/ont/geosparql#",
+    "xsd": "http://www.w3.org/2001/XMLSchema#",
+    "mobilitydcatap": "https://w3id.org/mobilitydcat-ap#",
+    "Catalog": "dcat:Catalog",
+    "Dataset": "dcat:Dataset",
+    "Distribution": "dcat:Distribution",
+    "CatalogRecord": "dcat:CatalogRecord",
+    "Location": "dct:Location",
+    "Organization": "foaf:Organization",
+    "PeriodOfTime": "dct:PeriodOfTime",
+    "title": {
+      "@id": "dct:title",
+      "@language": "de"
+    },
+    "description": {
+      "@id": "dct:description",
+      "@language": "de"
+    },
+    "name": {
+      "@id": "foaf:name",
+      "@language": "de"
+    },
+    "keyword": {
+      "@id": "dcat:keyword",
+      "@language": "en"
+    },
+    "homepage": {
+      "@id": "foaf:homepage",
+      "@type": "@id"
+    },
+    "landingPage": {
+      "@id": "dcat:landingPage",
+      "@type": "@id"
+    },
+    "accessURL": {
+      "@id": "dcat:accessURL",
+      "@type": "@id"
+    },
+    "identifier": {
+      "@id": "dct:identifier",
+      "@type": "@id"
+    },
+    "inScheme": {
+      "@id": "skos:inScheme",
+      "@type": "@id"
+    },
+    "format": {
+      "@id": "dct:format",
+      "@type": "@id"
+    },
+    "language": {
+      "@id": "dct:language",
+      "@type": "@id"
+    },
+    "accrualPeriodicity": {
+      "@id": "dct:accrualPeriodicity",
+      "@type": "@id"
+    },
+    "created": {
+      "@id": "dct:created",
+      "@type": "xsd:dateTime"
+    },
+    "modified": {
+      "@id": "dct:modified",
+      "@type": "xsd:dateTime"
+    },
+    "spatial": "dct:spatial",
+    "geometry": {
+      "@id": "locn:geometry",
+      "@type": "geo:wktLiteral"
+    },
+    "temporal": "dct:temporal",
+    "publisher": "dct:publisher",
+    "primaryTopic": "foaf:primaryTopic",
+    "distribution": "dcat:distribution",
+    "record": "dcat:record",
+    "dataset": "dcat:dataset",
+    "relation": {
+      "@id": "dct:relation",
+      "@type": "@id"
+    },
+    "mobilityTheme": {
+      "@id": "mobilitydcatap:mobilityTheme",
+      "@type": "@id"
+    },
+    "mobilityDataStandard": {
+      "@id": "mobilitydcatap:mobilityDataStandard",
+      "@type": "@id"
+    }
+  },
+  "@id": "#catalog",
+  "@type": "Catalog",
+  "dct:description": {
+    "@language": "en",
+    "@value": "Traffic counting datasets published via OGC SensorThings API"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Freie und Hansestadt Hamburg"
+  },
+  "spatial": {
+    "@id": "#location_251340e6-c6c1-4727-81e8-a5e87ad3b02c",
+    "@type": "Location",
+    "identifier": "http://publications.europa.eu/resource/authority/place/DEU_HAM",
+    "inScheme": "http://publications.europa.eu/resource/authority/place"
+  },
+  "dct:title": {
+    "@language": "en",
+    "@value": "Hamburg Traffic Counting Datasets"
+  },
+  "dataset": [
+    {
+      "@id": "https://iot.hamburg.de/v1.1/Datastreams(31682)"
+    },
+    {
+      "@id": "https://iot.hamburg.de/v1.1/Datastreams(35778)"
+    },
+    {
+      "@id": "https://iot.hamburg.de/v1.1/Datastreams(26855)"
+    },
+    {
+      "@id": "https://iot.hamburg.de/v1.1/Datastreams(26542)"
+    },
+    {
+      "@id": "https://iot.hamburg.de/v1.1/Datastreams(26491)"
+    },
+    {
+      "@id": "https://iot.hamburg.de/v1.1/Datastreams(35723)"
+    },
+    {
+      "@id": "https://iot.hamburg.de/v1.1/Datastreams(28593)"
+    },
+    {
+      "@id": "https://iot.hamburg.de/v1.1/Datastreams(34975)"
+    },
+    {
+      "@id": "https://iot.hamburg.de/v1.1/Datastreams(31398)"
+    },
+    {
+      "@id": "https://iot.hamburg.de/v1.1/Datastreams(32080)"
+    },
+    {
+      "@id": "https://iot.hamburg.de/v1.1/Datastreams(27200)"
+    },
+    {
+      "@id": "https://iot.hamburg.de/v1.1/Datastreams(36411)"
+    },
+    {
+      "@id": "https://iot.hamburg.de/v1.1/Datastreams(31611)"
+    },
+    {
+      "@id": "https://iot.hamburg.de/v1.1/Datastreams(31566)"
+    },
+    {
+      "@id": "https://iot.hamburg.de/v1.1/Datastreams(32945)"
+    },
+    {
+      "@id": "https://iot.hamburg.de/v1.1/Datastreams(35018)"
+    },
+    {
+      "@id": "https://iot.hamburg.de/v1.1/Datastreams(34570)"
+    },
+    {
+      "@id": "https://iot.hamburg.de/v1.1/Datastreams(33856)"
+    },
+    {
+      "@id": "https://iot.hamburg.de/v1.1/Datastreams(30936)"
+    },
+    {
+      "@id": "https://iot.hamburg.de/v1.1/Datastreams(27496)"
+    },
+    {
+      "@id": "https://iot.hamburg.de/v1.1/Datastreams(33073)"
+    },
+    {
+      "@id": "https://iot.hamburg.de/v1.1/Datastreams(35017)"
+    },
+    {
+      "@id": "https://iot.hamburg.de/v1.1/Datastreams(29470)"
+    },
+    {
+      "@id": "https://iot.hamburg.de/v1.1/Datastreams(28049)"
+    },
+    {
+      "@id": "https://iot.hamburg.de/v1.1/Datastreams(31111)"
+    },
+    {
+      "@id": "https://iot.hamburg.de/v1.1/Datastreams(29999)"
+    },
+    {
+      "@id": "https://iot.hamburg.de/v1.1/Datastreams(31307)"
+    },
+    {
+      "@id": "https://iot.hamburg.de/v1.1/Datastreams(32397)"
+    },
+    {
+      "@id": "https://iot.hamburg.de/v1.1/Datastreams(29297)"
+    },
+    {
+      "@id": "https://iot.hamburg.de/v1.1/Datastreams(33670)"
+    },
+    {
+      "@id": "https://iot.hamburg.de/v1.1/Datastreams(34523)"
+    },
+    {
+      "@id": "https://iot.hamburg.de/v1.1/Datastreams(36593)"
+    },
+    {
+      "@id": "https://iot.hamburg.de/v1.1/Datastreams(26598)"
+    },
+    {
+      "@id": "https://iot.hamburg.de/v1.1/Datastreams(27985)"
+    },
+    {
+      "@id": "https://iot.hamburg.de/v1.1/Datastreams(33041)"
+    },
+    {
+      "@id": "https://iot.hamburg.de/v1.1/Datastreams(34037)"
+    },
+    {
+      "@id": "https://iot.hamburg.de/v1.1/Datastreams(29720)"
+    },
+    {
+      "@id": "https://iot.hamburg.de/v1.1/Datastreams(28798)"
+    },
+    {
+      "@id": "https://iot.hamburg.de/v1.1/Datastreams(32322)"
+    },
+    {
+      "@id": "https://iot.hamburg.de/v1.1/Datastreams(35838)"
+    },
+    {
+      "@id": "https://iot.hamburg.de/v1.1/Datastreams(34219)"
+    },
+    {
+      "@id": "https://iot.hamburg.de/v1.1/Datastreams(34188)"
+    },
+    {
+      "@id": "https://iot.hamburg.de/v1.1/Datastreams(32286)"
+    },
+    {
+      "@id": "https://iot.hamburg.de/v1.1/Datastreams(33170)"
+    },
+    {
+      "@id": "https://iot.hamburg.de/v1.1/Datastreams(30827)"
+    },
+    {
+      "@id": "https://iot.hamburg.de/v1.1/Datastreams(30823)"
+    },
+    {
+      "@id": "https://iot.hamburg.de/v1.1/Datastreams(31564)"
+    },
+    {
+      "@id": "https://iot.hamburg.de/v1.1/Datastreams(33435)"
+    },
+    {
+      "@id": "https://iot.hamburg.de/v1.1/Datastreams(27822)"
+    },
+    {
+      "@id": "https://iot.hamburg.de/v1.1/Datastreams(30251)"
+    }
+  ],
+  "record": [
+    {
+      "@id": "#catalogrecord_e6602f17-e80a-4811-8813-8fdea1cd3809",
+      "@type": "CatalogRecord",
+      "created": "2025-12-04T08:37:50.805Z",
+      "dct:language": "de",
+      "modified": "2025-12-04T08:37:50.805Z",
+      "primaryTopic": {
+        "@id": "https://iot.hamburg.de/v1.1/Datastreams(31682)",
+        "@type": "Dataset",
+        "accrualPeriodicity": "http://publications.europa.eu/resource/authority/frequency/undefined",
+        "created": "2025-12-04T08:37:50.805Z",
+        "description": "Die Anzahl der von dem Infrarotdetektor erfassten Kfz wird für ein 1-Tag-Intervall aufsummiert.",
+        "modified": "2025-12-04T08:37:50.805Z",
+        "publisher": {
+          "@type": "Organization",
+          "name": "Freie und Hansestadt Hamburg"
+        },
+        "relation": [
+          "https://iot.hamburg.de/v1.1/Datastreams(31682)/Sensor",
+          "https://iot.hamburg.de/v1.1/Datastreams(31682)/Thing",
+          "https://iot.hamburg.de/v1.1/Datastreams(31682)/ObservedProperty"
+        ],
+        "spatial": {
+          "@id": "#location_6c567176-8e79-4b67-bd10-fc090cb146a7",
+          "@type": "Location",
+          "geometry": "POINT(10.080923 53.619694)"
+        },
+        "temporal": {
+          "@type": "PeriodOfTime",
+          "dct:description": "Aggregation interval: undefined"
+        },
+        "title": "Kfz-Aufkommen an Verkehrszählstelle 0241931 im 1-Tag-Intervall",
+        "distribution": {
+          "@type": "Distribution",
+          "dct:conformsTo": {
+            "@id": "../catalogs/profile_catalog#sensorthings-api-profile"
+          },
+          "format": "http://publications.europa.eu/resource/authority/file-type/JSON",
+          "dct:rights": {
+            "@id": "http://publications.europa.eu/resource/authority/access-right/PUBLIC"
+          },
+          "accessURL": "https://iot.hamburg.de/v1.1/Datastreams(31682)/Observations",
+          "mobilityDataStandard": "../catalogs/profile_catalog#sensorthings-api-profile"
+        },
+        "dcat:keyword": [
+          "mobility",
+          "traffic",
+          "Hamburg"
+        ],
+        "landingPage": {},
+        "mobilityTheme": "https://w3id.org/mobilitydcat-ap/mobility-theme/traffic-volume"
+      }
+    },
+    {
+      "@id": "#catalogrecord_089aef5b-2cfb-4d13-bfcf-dc15dcda050b",
+      "@type": "CatalogRecord",
+      "created": "2025-12-04T08:37:39.513Z",
+      "dct:language": "de",
+      "modified": "2025-12-04T08:37:39.513Z",
+      "primaryTopic": {
+        "@id": "https://iot.hamburg.de/v1.1/Datastreams(35778)",
+        "@type": "Dataset",
+        "accrualPeriodicity": "http://publications.europa.eu/resource/authority/frequency/undefined",
+        "created": "2025-12-04T08:37:39.513Z",
+        "description": "Die Anzahl der von dem Infrarotdetektor erfassten Kfz wird für ein 1-Tag-Intervall aufsummiert.",
+        "modified": "2025-12-04T08:37:39.513Z",
+        "publisher": {
+          "@type": "Organization",
+          "name": "Freie und Hansestadt Hamburg"
+        },
+        "relation": [
+          "https://iot.hamburg.de/v1.1/Datastreams(35778)/Sensor",
+          "https://iot.hamburg.de/v1.1/Datastreams(35778)/Thing",
+          "https://iot.hamburg.de/v1.1/Datastreams(35778)/ObservedProperty"
+        ],
+        "spatial": {
+          "@id": "#location_d0046fea-7d21-4ace-9fdd-e764139a6c87",
+          "@type": "Location",
+          "geometry": "POINT(10.081027 53.61963)"
+        },
+        "temporal": {
+          "@type": "PeriodOfTime",
+          "dct:description": "Aggregation interval: undefined"
+        },
+        "title": "Kfz-Aufkommen an Verkehrszählstelle 0241930 im 1-Tag-Intervall",
+        "distribution": {
+          "@type": "Distribution",
+          "dct:conformsTo": {
+            "@id": "../catalogs/profile_catalog#sensorthings-api-profile"
+          },
+          "format": "http://publications.europa.eu/resource/authority/file-type/JSON",
+          "dct:rights": {
+            "@id": "http://publications.europa.eu/resource/authority/access-right/PUBLIC"
+          },
+          "accessURL": "https://iot.hamburg.de/v1.1/Datastreams(35778)/Observations",
+          "mobilityDataStandard": "../catalogs/profile_catalog#sensorthings-api-profile"
+        },
+        "dcat:keyword": [
+          "mobility",
+          "traffic",
+          "Hamburg"
+        ],
+        "landingPage": {},
+        "mobilityTheme": "https://w3id.org/mobilitydcat-ap/mobility-theme/traffic-volume"
+      }
+    },
+    {
+      "@id": "#catalogrecord_a2f8adba-3388-48a7-ae01-78b299f51955",
+      "@type": "CatalogRecord",
+      "created": "2025-12-04T11:58:10.775Z",
+      "dct:language": "de",
+      "modified": "2025-12-04T11:58:10.775Z",
+      "primaryTopic": {
+        "@id": "https://iot.hamburg.de/v1.1/Datastreams(26855)",
+        "@type": "Dataset",
+        "accrualPeriodicity": "http://publications.europa.eu/resource/authority/frequency/undefined",
+        "created": "2025-12-04T11:58:10.775Z",
+        "description": "Die Anzahl der von dem Infrarotdetektor erfassten Schwerverkehrs wird für ein 1-Tag-Intervall aufsummiert.",
+        "modified": "2025-12-04T11:58:10.775Z",
+        "publisher": {
+          "@type": "Organization",
+          "name": "Freie und Hansestadt Hamburg"
+        },
+        "relation": [
+          "https://iot.hamburg.de/v1.1/Datastreams(26855)/Sensor",
+          "https://iot.hamburg.de/v1.1/Datastreams(26855)/Thing",
+          "https://iot.hamburg.de/v1.1/Datastreams(26855)/ObservedProperty"
+        ],
+        "spatial": {
+          "@id": "#location_0840532d-75e3-47fe-826b-c679a0593de5",
+          "@type": "Location",
+          "geometry": "POINT(10.081563 53.618709)"
+        },
+        "temporal": {
+          "@type": "PeriodOfTime",
+          "dct:description": "Aggregation interval: undefined"
+        },
+        "title": "Schwerverkehr-Aufkommen an Verkehrszählstelle 0241940 im 1-Tag-Intervall",
+        "distribution": {
+          "@type": "Distribution",
+          "dct:conformsTo": {
+            "@id": "../catalogs/profile_catalog#sensorthings-api-profile"
+          },
+          "format": "http://publications.europa.eu/resource/authority/file-type/JSON",
+          "dct:rights": {
+            "@id": "http://publications.europa.eu/resource/authority/access-right/PUBLIC"
+          },
+          "accessURL": "https://iot.hamburg.de/v1.1/Datastreams(26855)/Observations",
+          "mobilityDataStandard": "../catalogs/profile_catalog#sensorthings-api-profile"
+        },
+        "dcat:keyword": [
+          "mobility",
+          "traffic",
+          "Hamburg"
+        ],
+        "landingPage": {},
+        "mobilityTheme": "https://w3id.org/mobilitydcat-ap/mobility-theme/traffic-volume"
+      }
+    },
+    {
+      "@id": "#catalogrecord_182ab36d-d096-4403-91d0-302327027819",
+      "@type": "CatalogRecord",
+      "created": "2025-12-04T08:37:39.513Z",
+      "dct:language": "de",
+      "modified": "2025-12-04T08:37:39.513Z",
+      "primaryTopic": {
+        "@id": "https://iot.hamburg.de/v1.1/Datastreams(26542)",
+        "@type": "Dataset",
+        "accrualPeriodicity": "http://publications.europa.eu/resource/authority/frequency/undefined",
+        "created": "2025-12-04T08:37:39.513Z",
+        "description": "Die Anzahl der von dem Infrarotdetektor erfassten Schwerverkehrs wird für ein 1-Tag-Intervall aufsummiert.",
+        "modified": "2025-12-04T08:37:39.513Z",
+        "publisher": {
+          "@type": "Organization",
+          "name": "Freie und Hansestadt Hamburg"
+        },
+        "relation": [
+          "https://iot.hamburg.de/v1.1/Datastreams(26542)/Sensor",
+          "https://iot.hamburg.de/v1.1/Datastreams(26542)/Thing",
+          "https://iot.hamburg.de/v1.1/Datastreams(26542)/ObservedProperty"
+        ],
+        "spatial": {
+          "@id": "#location_06e6b1b2-07e0-4264-bfa8-cd8aaaeca3f9",
+          "@type": "Location",
+          "geometry": "POINT(10.081027 53.61963)"
+        },
+        "temporal": {
+          "@type": "PeriodOfTime",
+          "dct:description": "Aggregation interval: undefined"
+        },
+        "title": "Schwerverkehr-Aufkommen an Verkehrszählstelle 0241930 im 1-Tag-Intervall",
+        "distribution": {
+          "@type": "Distribution",
+          "dct:conformsTo": {
+            "@id": "../catalogs/profile_catalog#sensorthings-api-profile"
+          },
+          "format": "http://publications.europa.eu/resource/authority/file-type/JSON",
+          "dct:rights": {
+            "@id": "http://publications.europa.eu/resource/authority/access-right/PUBLIC"
+          },
+          "accessURL": "https://iot.hamburg.de/v1.1/Datastreams(26542)/Observations",
+          "mobilityDataStandard": "../catalogs/profile_catalog#sensorthings-api-profile"
+        },
+        "dcat:keyword": [
+          "mobility",
+          "traffic",
+          "Hamburg"
+        ],
+        "landingPage": {},
+        "mobilityTheme": "https://w3id.org/mobilitydcat-ap/mobility-theme/traffic-volume"
+      }
+    },
+    {
+      "@id": "#catalogrecord_2c643082-26b8-4c55-b631-a3c8e67dc2d3",
+      "@type": "CatalogRecord",
+      "created": "2025-12-04T11:58:23.288Z",
+      "dct:language": "de",
+      "modified": "2025-12-04T11:58:23.288Z",
+      "primaryTopic": {
+        "@id": "https://iot.hamburg.de/v1.1/Datastreams(26491)",
+        "@type": "Dataset",
+        "accrualPeriodicity": "http://publications.europa.eu/resource/authority/frequency/undefined",
+        "created": "2025-12-04T11:58:23.288Z",
+        "description": "Die Anzahl der von dem Infrarotdetektor erfassten Schwerverkehrs wird für ein 1-Tag-Intervall aufsummiert.",
+        "modified": "2025-12-04T11:58:23.288Z",
+        "publisher": {
+          "@type": "Organization",
+          "name": "Freie und Hansestadt Hamburg"
+        },
+        "relation": [
+          "https://iot.hamburg.de/v1.1/Datastreams(26491)/Sensor",
+          "https://iot.hamburg.de/v1.1/Datastreams(26491)/Thing",
+          "https://iot.hamburg.de/v1.1/Datastreams(26491)/ObservedProperty"
+        ],
+        "spatial": {
+          "@id": "#location_43edafd9-930e-4082-99ce-6c7ff384ece0",
+          "@type": "Location",
+          "geometry": "POINT(10.081561 53.618619)"
+        },
+        "temporal": {
+          "@type": "PeriodOfTime",
+          "dct:description": "Aggregation interval: undefined"
+        },
+        "title": "Schwerverkehr-Aufkommen an Verkehrszählstelle 0241942 im 1-Tag-Intervall",
+        "distribution": {
+          "@type": "Distribution",
+          "dct:conformsTo": {
+            "@id": "../catalogs/profile_catalog#sensorthings-api-profile"
+          },
+          "format": "http://publications.europa.eu/resource/authority/file-type/JSON",
+          "dct:rights": {
+            "@id": "http://publications.europa.eu/resource/authority/access-right/PUBLIC"
+          },
+          "accessURL": "https://iot.hamburg.de/v1.1/Datastreams(26491)/Observations",
+          "mobilityDataStandard": "../catalogs/profile_catalog#sensorthings-api-profile"
+        },
+        "dcat:keyword": [
+          "mobility",
+          "traffic",
+          "Hamburg"
+        ],
+        "landingPage": {},
+        "mobilityTheme": "https://w3id.org/mobilitydcat-ap/mobility-theme/traffic-volume"
+      }
+    },
+    {
+      "@id": "#catalogrecord_2edc2e58-481a-4e30-9a1d-0eaf8adba544",
+      "@type": "CatalogRecord",
+      "created": "2025-12-04T08:37:50.805Z",
+      "dct:language": "de",
+      "modified": "2025-12-04T08:37:50.805Z",
+      "primaryTopic": {
+        "@id": "https://iot.hamburg.de/v1.1/Datastreams(35723)",
+        "@type": "Dataset",
+        "accrualPeriodicity": "http://publications.europa.eu/resource/authority/frequency/undefined",
+        "created": "2025-12-04T08:37:50.805Z",
+        "description": "Die Anzahl der von dem Infrarotdetektor erfassten Schwerverkehrs wird für ein 1-Tag-Intervall aufsummiert.",
+        "modified": "2025-12-04T08:37:50.805Z",
+        "publisher": {
+          "@type": "Organization",
+          "name": "Freie und Hansestadt Hamburg"
+        },
+        "relation": [
+          "https://iot.hamburg.de/v1.1/Datastreams(35723)/Sensor",
+          "https://iot.hamburg.de/v1.1/Datastreams(35723)/Thing",
+          "https://iot.hamburg.de/v1.1/Datastreams(35723)/ObservedProperty"
+        ],
+        "spatial": {
+          "@id": "#location_d878b18a-4244-4ebb-af4c-4388f18d2f8a",
+          "@type": "Location",
+          "geometry": "POINT(10.080923 53.619694)"
+        },
+        "temporal": {
+          "@type": "PeriodOfTime",
+          "dct:description": "Aggregation interval: undefined"
+        },
+        "title": "Schwerverkehr-Aufkommen an Verkehrszählstelle 0241931 im 1-Tag-Intervall",
+        "distribution": {
+          "@type": "Distribution",
+          "dct:conformsTo": {
+            "@id": "../catalogs/profile_catalog#sensorthings-api-profile"
+          },
+          "format": "http://publications.europa.eu/resource/authority/file-type/JSON",
+          "dct:rights": {
+            "@id": "http://publications.europa.eu/resource/authority/access-right/PUBLIC"
+          },
+          "accessURL": "https://iot.hamburg.de/v1.1/Datastreams(35723)/Observations",
+          "mobilityDataStandard": "../catalogs/profile_catalog#sensorthings-api-profile"
+        },
+        "dcat:keyword": [
+          "mobility",
+          "traffic",
+          "Hamburg"
+        ],
+        "landingPage": {},
+        "mobilityTheme": "https://w3id.org/mobilitydcat-ap/mobility-theme/traffic-volume"
+      }
+    },
+    {
+      "@id": "#catalogrecord_7cbd0a26-7a75-4f58-8780-045411e6c196",
+      "@type": "CatalogRecord",
+      "created": "2026-01-13T12:49:55.513Z",
+      "dct:language": "de",
+      "modified": "2026-01-13T12:49:55.513Z",
+      "primaryTopic": {
+        "@id": "https://iot.hamburg.de/v1.1/Datastreams(28593)",
+        "@type": "Dataset",
+        "accrualPeriodicity": "http://publications.europa.eu/resource/authority/frequency/undefined",
+        "created": "2026-01-13T12:49:55.513Z",
+        "description": "Die Anzahl der von dem Infrarotdetektor erfassten Schwerverkehrs wird für ein 1-Tag-Intervall aufsummiert.",
+        "modified": "2026-01-13T12:49:55.513Z",
+        "publisher": {
+          "@type": "Organization",
+          "name": "Freie und Hansestadt Hamburg"
+        },
+        "relation": [
+          "https://iot.hamburg.de/v1.1/Datastreams(28593)/Sensor",
+          "https://iot.hamburg.de/v1.1/Datastreams(28593)/Thing",
+          "https://iot.hamburg.de/v1.1/Datastreams(28593)/ObservedProperty"
+        ],
+        "spatial": {
+          "@id": "#location_2ab15fe0-1e06-4e3f-95c1-e65f5ddca0ce",
+          "@type": "Location",
+          "geometry": "POINT(10.082922 53.555989)"
+        },
+        "temporal": {
+          "@type": "PeriodOfTime",
+          "dct:description": "Aggregation interval: undefined"
+        },
+        "title": "Schwerverkehr-Aufkommen an Verkehrszählstelle 0315920 im 1-Tag-Intervall",
+        "distribution": {
+          "@type": "Distribution",
+          "dct:conformsTo": {
+            "@id": "../catalogs/profile_catalog#sensorthings-api-profile"
+          },
+          "format": "http://publications.europa.eu/resource/authority/file-type/JSON",
+          "dct:rights": {
+            "@id": "http://publications.europa.eu/resource/authority/access-right/PUBLIC"
+          },
+          "accessURL": "https://iot.hamburg.de/v1.1/Datastreams(28593)/Observations",
+          "mobilityDataStandard": "../catalogs/profile_catalog#sensorthings-api-profile"
+        },
+        "dcat:keyword": [
+          "mobility",
+          "traffic",
+          "Hamburg"
+        ],
+        "landingPage": {},
+        "mobilityTheme": "https://w3id.org/mobilitydcat-ap/mobility-theme/traffic-volume"
+      }
+    },
+    {
+      "@id": "#catalogrecord_d1cfd45b-0b96-41c4-bbb7-962b2b359427",
+      "@type": "CatalogRecord",
+      "created": "2026-01-13T12:45:36.390Z",
+      "dct:language": "de",
+      "modified": "2026-01-13T12:45:36.390Z",
+      "primaryTopic": {
+        "@id": "https://iot.hamburg.de/v1.1/Datastreams(34975)",
+        "@type": "Dataset",
+        "accrualPeriodicity": "http://publications.europa.eu/resource/authority/frequency/undefined",
+        "created": "2026-01-13T12:45:36.390Z",
+        "description": "Die Anzahl der von dem Infrarotdetektor erfassten Schwerverkehrs wird für ein 1-Tag-Intervall aufsummiert.",
+        "modified": "2026-01-13T12:45:36.390Z",
+        "publisher": {
+          "@type": "Organization",
+          "name": "Freie und Hansestadt Hamburg"
+        },
+        "relation": [
+          "https://iot.hamburg.de/v1.1/Datastreams(34975)/Sensor",
+          "https://iot.hamburg.de/v1.1/Datastreams(34975)/Thing",
+          "https://iot.hamburg.de/v1.1/Datastreams(34975)/ObservedProperty"
+        ],
+        "spatial": {
+          "@id": "#location_4211c555-fa7b-4a4b-908c-8b538b5468a1",
+          "@type": "Location",
+          "geometry": "POINT(10.082093 53.555466)"
+        },
+        "temporal": {
+          "@type": "PeriodOfTime",
+          "dct:description": "Aggregation interval: undefined"
+        },
+        "title": "Schwerverkehr-Aufkommen an Verkehrszählstelle 0315910 im 1-Tag-Intervall",
+        "distribution": {
+          "@type": "Distribution",
+          "dct:conformsTo": {
+            "@id": "../catalogs/profile_catalog#sensorthings-api-profile"
+          },
+          "format": "http://publications.europa.eu/resource/authority/file-type/JSON",
+          "dct:rights": {
+            "@id": "http://publications.europa.eu/resource/authority/access-right/PUBLIC"
+          },
+          "accessURL": "https://iot.hamburg.de/v1.1/Datastreams(34975)/Observations",
+          "mobilityDataStandard": "../catalogs/profile_catalog#sensorthings-api-profile"
+        },
+        "dcat:keyword": [
+          "mobility",
+          "traffic",
+          "Hamburg"
+        ],
+        "landingPage": {},
+        "mobilityTheme": "https://w3id.org/mobilitydcat-ap/mobility-theme/traffic-volume"
+      }
+    },
+    {
+      "@id": "#catalogrecord_065dd621-e2cf-478b-bd55-783ab0d34496",
+      "@type": "CatalogRecord",
+      "created": "2026-01-13T12:51:18.844Z",
+      "dct:language": "de",
+      "modified": "2026-01-13T12:51:18.844Z",
+      "primaryTopic": {
+        "@id": "https://iot.hamburg.de/v1.1/Datastreams(31398)",
+        "@type": "Dataset",
+        "accrualPeriodicity": "http://publications.europa.eu/resource/authority/frequency/undefined",
+        "created": "2026-01-13T12:51:18.844Z",
+        "description": "Die Anzahl der von dem Infrarotdetektor erfassten Schwerverkehrs wird für ein 1-Tag-Intervall aufsummiert.",
+        "modified": "2026-01-13T12:51:18.844Z",
+        "publisher": {
+          "@type": "Organization",
+          "name": "Freie und Hansestadt Hamburg"
+        },
+        "relation": [
+          "https://iot.hamburg.de/v1.1/Datastreams(31398)/Sensor",
+          "https://iot.hamburg.de/v1.1/Datastreams(31398)/Thing",
+          "https://iot.hamburg.de/v1.1/Datastreams(31398)/ObservedProperty"
+        ],
+        "spatial": {
+          "@id": "#location_f5979cfb-f6cd-41a3-b496-e0bce391c7f3",
+          "@type": "Location",
+          "geometry": "POINT(10.082771 53.55599)"
+        },
+        "temporal": {
+          "@type": "PeriodOfTime",
+          "dct:description": "Aggregation interval: undefined"
+        },
+        "title": "Schwerverkehr-Aufkommen an Verkehrszählstelle 0315921 im 1-Tag-Intervall",
+        "distribution": {
+          "@type": "Distribution",
+          "dct:conformsTo": {
+            "@id": "../catalogs/profile_catalog#sensorthings-api-profile"
+          },
+          "format": "http://publications.europa.eu/resource/authority/file-type/JSON",
+          "dct:rights": {
+            "@id": "http://publications.europa.eu/resource/authority/access-right/PUBLIC"
+          },
+          "accessURL": "https://iot.hamburg.de/v1.1/Datastreams(31398)/Observations",
+          "mobilityDataStandard": "../catalogs/profile_catalog#sensorthings-api-profile"
+        },
+        "dcat:keyword": [
+          "mobility",
+          "traffic",
+          "Hamburg"
+        ],
+        "landingPage": {},
+        "mobilityTheme": "https://w3id.org/mobilitydcat-ap/mobility-theme/traffic-volume"
+      }
+    },
+    {
+      "@id": "#catalogrecord_25b6dbed-5805-4f1c-994d-6117cd3221cd",
+      "@type": "CatalogRecord",
+      "created": "2026-01-13T12:48:05.930Z",
+      "dct:language": "de",
+      "modified": "2026-01-13T12:48:05.930Z",
+      "primaryTopic": {
+        "@id": "https://iot.hamburg.de/v1.1/Datastreams(32080)",
+        "@type": "Dataset",
+        "accrualPeriodicity": "http://publications.europa.eu/resource/authority/frequency/undefined",
+        "created": "2026-01-13T12:48:05.930Z",
+        "description": "Die Anzahl der von dem Infrarotdetektor erfassten Kfz wird für ein 1-Tag-Intervall aufsummiert.",
+        "modified": "2026-01-13T12:48:05.930Z",
+        "publisher": {
+          "@type": "Organization",
+          "name": "Freie und Hansestadt Hamburg"
+        },
+        "relation": [
+          "https://iot.hamburg.de/v1.1/Datastreams(32080)/Sensor",
+          "https://iot.hamburg.de/v1.1/Datastreams(32080)/Thing",
+          "https://iot.hamburg.de/v1.1/Datastreams(32080)/ObservedProperty"
+        ],
+        "spatial": {
+          "@id": "#location_66ba666a-7fb0-4e75-a78f-386658363d39",
+          "@type": "Location",
+          "geometry": "POINT(10.082201 53.555528)"
+        },
+        "temporal": {
+          "@type": "PeriodOfTime",
+          "dct:description": "Aggregation interval: undefined"
+        },
+        "title": "Kfz-Aufkommen an Verkehrszählstelle 0315912 im 1-Tag-Intervall",
+        "distribution": {
+          "@type": "Distribution",
+          "dct:conformsTo": {
+            "@id": "../catalogs/profile_catalog#sensorthings-api-profile"
+          },
+          "format": "http://publications.europa.eu/resource/authority/file-type/JSON",
+          "dct:rights": {
+            "@id": "http://publications.europa.eu/resource/authority/access-right/PUBLIC"
+          },
+          "accessURL": "https://iot.hamburg.de/v1.1/Datastreams(32080)/Observations",
+          "mobilityDataStandard": "../catalogs/profile_catalog#sensorthings-api-profile"
+        },
+        "dcat:keyword": [
+          "mobility",
+          "traffic",
+          "Hamburg"
+        ],
+        "landingPage": {},
+        "mobilityTheme": "https://w3id.org/mobilitydcat-ap/mobility-theme/traffic-volume"
+      }
+    },
+    {
+      "@id": "#catalogrecord_62a06748-459c-4a07-8b7b-d9c5a0ea1618",
+      "@type": "CatalogRecord",
+      "created": "2026-01-13T12:52:26.219Z",
+      "dct:language": "de",
+      "modified": "2026-01-13T12:52:26.219Z",
+      "primaryTopic": {
+        "@id": "https://iot.hamburg.de/v1.1/Datastreams(27200)",
+        "@type": "Dataset",
+        "accrualPeriodicity": "http://publications.europa.eu/resource/authority/frequency/undefined",
+        "created": "2026-01-13T12:52:26.219Z",
+        "description": "Die Anzahl der von dem Infrarotdetektor erfassten Kfz wird für ein 1-Tag-Intervall aufsummiert.",
+        "modified": "2026-01-13T12:52:26.219Z",
+        "publisher": {
+          "@type": "Organization",
+          "name": "Freie und Hansestadt Hamburg"
+        },
+        "relation": [
+          "https://iot.hamburg.de/v1.1/Datastreams(27200)/Sensor",
+          "https://iot.hamburg.de/v1.1/Datastreams(27200)/Thing",
+          "https://iot.hamburg.de/v1.1/Datastreams(27200)/ObservedProperty"
+        ],
+        "spatial": {
+          "@id": "#location_4cc6d9db-5ba4-4d0e-a91f-a8bfb0c50eb4",
+          "@type": "Location",
+          "geometry": "POINT(10.083073 53.555988)"
+        },
+        "temporal": {
+          "@type": "PeriodOfTime",
+          "dct:description": "Aggregation interval: undefined"
+        },
+        "title": "Kfz-Aufkommen an Verkehrszählstelle 0315922 im 1-Tag-Intervall",
+        "distribution": {
+          "@type": "Distribution",
+          "dct:conformsTo": {
+            "@id": "../catalogs/profile_catalog#sensorthings-api-profile"
+          },
+          "format": "http://publications.europa.eu/resource/authority/file-type/JSON",
+          "dct:rights": {
+            "@id": "http://publications.europa.eu/resource/authority/access-right/PUBLIC"
+          },
+          "accessURL": "https://iot.hamburg.de/v1.1/Datastreams(27200)/Observations",
+          "mobilityDataStandard": "../catalogs/profile_catalog#sensorthings-api-profile"
+        },
+        "dcat:keyword": [
+          "mobility",
+          "traffic",
+          "Hamburg"
+        ],
+        "landingPage": {},
+        "mobilityTheme": "https://w3id.org/mobilitydcat-ap/mobility-theme/traffic-volume"
+      }
+    },
+    {
+      "@id": "#catalogrecord_b119bc59-a113-472a-8528-8927c885bfb3",
+      "@type": "CatalogRecord",
+      "created": "2026-01-13T12:52:26.219Z",
+      "dct:language": "de",
+      "modified": "2026-01-13T12:52:26.219Z",
+      "primaryTopic": {
+        "@id": "https://iot.hamburg.de/v1.1/Datastreams(36411)",
+        "@type": "Dataset",
+        "accrualPeriodicity": "http://publications.europa.eu/resource/authority/frequency/undefined",
+        "created": "2026-01-13T12:52:26.219Z",
+        "description": "Die Anzahl der von dem Infrarotdetektor erfassten Schwerverkehrs wird für ein 1-Tag-Intervall aufsummiert.",
+        "modified": "2026-01-13T12:52:26.219Z",
+        "publisher": {
+          "@type": "Organization",
+          "name": "Freie und Hansestadt Hamburg"
+        },
+        "relation": [
+          "https://iot.hamburg.de/v1.1/Datastreams(36411)/Sensor",
+          "https://iot.hamburg.de/v1.1/Datastreams(36411)/Thing",
+          "https://iot.hamburg.de/v1.1/Datastreams(36411)/ObservedProperty"
+        ],
+        "spatial": {
+          "@id": "#location_fdaec949-5368-45f7-b3e7-7ba1daa82407",
+          "@type": "Location",
+          "geometry": "POINT(10.083073 53.555988)"
+        },
+        "temporal": {
+          "@type": "PeriodOfTime",
+          "dct:description": "Aggregation interval: undefined"
+        },
+        "title": "Schwerverkehr-Aufkommen an Verkehrszählstelle 0315922 im 1-Tag-Intervall",
+        "distribution": {
+          "@type": "Distribution",
+          "dct:conformsTo": {
+            "@id": "../catalogs/profile_catalog#sensorthings-api-profile"
+          },
+          "format": "http://publications.europa.eu/resource/authority/file-type/JSON",
+          "dct:rights": {
+            "@id": "http://publications.europa.eu/resource/authority/access-right/PUBLIC"
+          },
+          "accessURL": "https://iot.hamburg.de/v1.1/Datastreams(36411)/Observations",
+          "mobilityDataStandard": "../catalogs/profile_catalog#sensorthings-api-profile"
+        },
+        "dcat:keyword": [
+          "mobility",
+          "traffic",
+          "Hamburg"
+        ],
+        "landingPage": {},
+        "mobilityTheme": "https://w3id.org/mobilitydcat-ap/mobility-theme/traffic-volume"
+      }
+    },
+    {
+      "@id": "#catalogrecord_6d4bd05e-38f6-495f-b008-4669559a7ffe",
+      "@type": "CatalogRecord",
+      "created": "2026-01-13T10:27:45.938Z",
+      "dct:language": "de",
+      "modified": "2026-01-13T10:27:45.938Z",
+      "primaryTopic": {
+        "@id": "https://iot.hamburg.de/v1.1/Datastreams(31611)",
+        "@type": "Dataset",
+        "accrualPeriodicity": "http://publications.europa.eu/resource/authority/frequency/undefined",
+        "created": "2026-01-13T10:27:45.938Z",
+        "description": "Die Anzahl der von dem Infrarotdetektor erfassten Kfz wird für ein 1-Tag-Intervall aufsummiert.",
+        "modified": "2026-01-13T10:27:45.938Z",
+        "publisher": {
+          "@type": "Organization",
+          "name": "Freie und Hansestadt Hamburg"
+        },
+        "relation": [
+          "https://iot.hamburg.de/v1.1/Datastreams(31611)/Sensor",
+          "https://iot.hamburg.de/v1.1/Datastreams(31611)/Thing",
+          "https://iot.hamburg.de/v1.1/Datastreams(31611)/ObservedProperty"
+        ],
+        "spatial": {
+          "@id": "#location_fbbb828b-416a-4ab5-a7a3-19834d55b6e0",
+          "@type": "Location",
+          "geometry": "POINT(10.10891 53.714271)"
+        },
+        "temporal": {
+          "@type": "PeriodOfTime",
+          "dct:description": "Aggregation interval: undefined"
+        },
+        "title": "Kfz-Aufkommen an Verkehrszählstelle 0400920 im 1-Tag-Intervall",
+        "distribution": {
+          "@type": "Distribution",
+          "dct:conformsTo": {
+            "@id": "../catalogs/profile_catalog#sensorthings-api-profile"
+          },
+          "format": "http://publications.europa.eu/resource/authority/file-type/JSON",
+          "dct:rights": {
+            "@id": "http://publications.europa.eu/resource/authority/access-right/PUBLIC"
+          },
+          "accessURL": "https://iot.hamburg.de/v1.1/Datastreams(31611)/Observations",
+          "mobilityDataStandard": "../catalogs/profile_catalog#sensorthings-api-profile"
+        },
+        "dcat:keyword": [
+          "mobility",
+          "traffic",
+          "Hamburg"
+        ],
+        "landingPage": {},
+        "mobilityTheme": "https://w3id.org/mobilitydcat-ap/mobility-theme/traffic-volume"
+      }
+    },
+    {
+      "@id": "#catalogrecord_3672b1bc-16c4-4187-8cc3-7824d74cf04f",
+      "@type": "CatalogRecord",
+      "created": "2026-01-13T10:28:05.843Z",
+      "dct:language": "de",
+      "modified": "2026-01-13T10:28:05.843Z",
+      "primaryTopic": {
+        "@id": "https://iot.hamburg.de/v1.1/Datastreams(31566)",
+        "@type": "Dataset",
+        "accrualPeriodicity": "http://publications.europa.eu/resource/authority/frequency/undefined",
+        "created": "2026-01-13T10:28:05.843Z",
+        "description": "Die Anzahl der von dem Infrarotdetektor erfassten Schwerverkehrs wird für ein 1-Tag-Intervall aufsummiert.",
+        "modified": "2026-01-13T10:28:05.843Z",
+        "publisher": {
+          "@type": "Organization",
+          "name": "Freie und Hansestadt Hamburg"
+        },
+        "relation": [
+          "https://iot.hamburg.de/v1.1/Datastreams(31566)/Sensor",
+          "https://iot.hamburg.de/v1.1/Datastreams(31566)/Thing",
+          "https://iot.hamburg.de/v1.1/Datastreams(31566)/ObservedProperty"
+        ],
+        "spatial": {
+          "@id": "#location_d8195f94-a348-45e7-b96c-fbaf20419aa4",
+          "@type": "Location",
+          "geometry": "POINT(10.109061 53.71427)"
+        },
+        "temporal": {
+          "@type": "PeriodOfTime",
+          "dct:description": "Aggregation interval: undefined"
+        },
+        "title": "Schwerverkehr-Aufkommen an Verkehrszählstelle 0400922 im 1-Tag-Intervall",
+        "distribution": {
+          "@type": "Distribution",
+          "dct:conformsTo": {
+            "@id": "../catalogs/profile_catalog#sensorthings-api-profile"
+          },
+          "format": "http://publications.europa.eu/resource/authority/file-type/JSON",
+          "dct:rights": {
+            "@id": "http://publications.europa.eu/resource/authority/access-right/PUBLIC"
+          },
+          "accessURL": "https://iot.hamburg.de/v1.1/Datastreams(31566)/Observations",
+          "mobilityDataStandard": "../catalogs/profile_catalog#sensorthings-api-profile"
+        },
+        "dcat:keyword": [
+          "mobility",
+          "traffic",
+          "Hamburg"
+        ],
+        "landingPage": {},
+        "mobilityTheme": "https://w3id.org/mobilitydcat-ap/mobility-theme/traffic-volume"
+      }
+    },
+    {
+      "@id": "#catalogrecord_2cd7e1c8-5d2b-411a-98c1-9fd1e6b811cc",
+      "@type": "CatalogRecord",
+      "created": "2026-01-13T10:28:05.843Z",
+      "dct:language": "de",
+      "modified": "2026-01-13T10:28:05.843Z",
+      "primaryTopic": {
+        "@id": "https://iot.hamburg.de/v1.1/Datastreams(32945)",
+        "@type": "Dataset",
+        "accrualPeriodicity": "http://publications.europa.eu/resource/authority/frequency/undefined",
+        "created": "2026-01-13T10:28:05.843Z",
+        "description": "Die Anzahl der von dem Infrarotdetektor erfassten Kfz wird für ein 1-Tag-Intervall aufsummiert.",
+        "modified": "2026-01-13T10:28:05.843Z",
+        "publisher": {
+          "@type": "Organization",
+          "name": "Freie und Hansestadt Hamburg"
+        },
+        "relation": [
+          "https://iot.hamburg.de/v1.1/Datastreams(32945)/Sensor",
+          "https://iot.hamburg.de/v1.1/Datastreams(32945)/Thing",
+          "https://iot.hamburg.de/v1.1/Datastreams(32945)/ObservedProperty"
+        ],
+        "spatial": {
+          "@id": "#location_583a638b-55cc-4ef5-87e8-bd92fe74f93e",
+          "@type": "Location",
+          "geometry": "POINT(10.109061 53.71427)"
+        },
+        "temporal": {
+          "@type": "PeriodOfTime",
+          "dct:description": "Aggregation interval: undefined"
+        },
+        "title": "Kfz-Aufkommen an Verkehrszählstelle 0400922 im 1-Tag-Intervall",
+        "distribution": {
+          "@type": "Distribution",
+          "dct:conformsTo": {
+            "@id": "../catalogs/profile_catalog#sensorthings-api-profile"
+          },
+          "format": "http://publications.europa.eu/resource/authority/file-type/JSON",
+          "dct:rights": {
+            "@id": "http://publications.europa.eu/resource/authority/access-right/PUBLIC"
+          },
+          "accessURL": "https://iot.hamburg.de/v1.1/Datastreams(32945)/Observations",
+          "mobilityDataStandard": "../catalogs/profile_catalog#sensorthings-api-profile"
+        },
+        "dcat:keyword": [
+          "mobility",
+          "traffic",
+          "Hamburg"
+        ],
+        "landingPage": {},
+        "mobilityTheme": "https://w3id.org/mobilitydcat-ap/mobility-theme/traffic-volume"
+      }
+    },
+    {
+      "@id": "#catalogrecord_304b5ac0-4aca-4447-bfae-5c063d17c357",
+      "@type": "CatalogRecord",
+      "created": "2026-01-13T12:01:34.431Z",
+      "dct:language": "de",
+      "modified": "2026-01-13T12:01:34.431Z",
+      "primaryTopic": {
+        "@id": "https://iot.hamburg.de/v1.1/Datastreams(35018)",
+        "@type": "Dataset",
+        "accrualPeriodicity": "http://publications.europa.eu/resource/authority/frequency/undefined",
+        "created": "2026-01-13T12:01:34.431Z",
+        "description": "Die Anzahl der von dem Infrarotdetektor erfassten Kfz wird für ein 1-Tag-Intervall aufsummiert.",
+        "modified": "2026-01-13T12:01:34.431Z",
+        "publisher": {
+          "@type": "Organization",
+          "name": "Freie und Hansestadt Hamburg"
+        },
+        "relation": [
+          "https://iot.hamburg.de/v1.1/Datastreams(35018)/Sensor",
+          "https://iot.hamburg.de/v1.1/Datastreams(35018)/Thing",
+          "https://iot.hamburg.de/v1.1/Datastreams(35018)/ObservedProperty"
+        ],
+        "spatial": {
+          "@id": "#location_7bcd6b2c-60e4-410d-9ea1-6ab758b0baa9",
+          "@type": "Location",
+          "geometry": "POINT(10.022181 53.533071)"
+        },
+        "temporal": {
+          "@type": "PeriodOfTime",
+          "dct:description": "Aggregation interval: undefined"
+        },
+        "title": "Kfz-Aufkommen an Verkehrszählstelle 0333960 im 1-Tag-Intervall",
+        "distribution": {
+          "@type": "Distribution",
+          "dct:conformsTo": {
+            "@id": "../catalogs/profile_catalog#sensorthings-api-profile"
+          },
+          "format": "http://publications.europa.eu/resource/authority/file-type/JSON",
+          "dct:rights": {
+            "@id": "http://publications.europa.eu/resource/authority/access-right/PUBLIC"
+          },
+          "accessURL": "https://iot.hamburg.de/v1.1/Datastreams(35018)/Observations",
+          "mobilityDataStandard": "../catalogs/profile_catalog#sensorthings-api-profile"
+        },
+        "dcat:keyword": [
+          "mobility",
+          "traffic",
+          "Hamburg"
+        ],
+        "landingPage": {},
+        "mobilityTheme": "https://w3id.org/mobilitydcat-ap/mobility-theme/traffic-volume"
+      }
+    },
+    {
+      "@id": "#catalogrecord_3425b756-b3e7-4e55-a382-5d2eed9b5f38",
+      "@type": "CatalogRecord",
+      "created": "2025-11-25T09:31:20.803Z",
+      "dct:language": "de",
+      "modified": "2025-11-25T09:31:20.803Z",
+      "primaryTopic": {
+        "@id": "https://iot.hamburg.de/v1.1/Datastreams(34570)",
+        "@type": "Dataset",
+        "accrualPeriodicity": "http://publications.europa.eu/resource/authority/frequency/undefined",
+        "created": "2025-11-25T09:31:20.803Z",
+        "description": "Die Anzahl der von dem Infrarotdetektor erfassten Kfz wird für ein 1-Tag-Intervall aufsummiert.",
+        "modified": "2025-11-25T09:31:20.803Z",
+        "publisher": {
+          "@type": "Organization",
+          "name": "Freie und Hansestadt Hamburg"
+        },
+        "relation": [
+          "https://iot.hamburg.de/v1.1/Datastreams(34570)/Sensor",
+          "https://iot.hamburg.de/v1.1/Datastreams(34570)/Thing",
+          "https://iot.hamburg.de/v1.1/Datastreams(34570)/ObservedProperty"
+        ],
+        "spatial": {
+          "@id": "#location_0f48e30d-0977-4a98-8334-1afc5919cd8e",
+          "@type": "Location",
+          "geometry": "POINT(10.110107 53.592748)"
+        },
+        "temporal": {
+          "@type": "PeriodOfTime",
+          "dct:description": "Aggregation interval: undefined"
+        },
+        "title": "Kfz-Aufkommen an Verkehrszählstelle 0348971 im 1-Tag-Intervall",
+        "distribution": {
+          "@type": "Distribution",
+          "dct:conformsTo": {
+            "@id": "../catalogs/profile_catalog#sensorthings-api-profile"
+          },
+          "format": "http://publications.europa.eu/resource/authority/file-type/JSON",
+          "dct:rights": {
+            "@id": "http://publications.europa.eu/resource/authority/access-right/PUBLIC"
+          },
+          "accessURL": "https://iot.hamburg.de/v1.1/Datastreams(34570)/Observations",
+          "mobilityDataStandard": "../catalogs/profile_catalog#sensorthings-api-profile"
+        },
+        "dcat:keyword": [
+          "mobility",
+          "traffic",
+          "Hamburg"
+        ],
+        "landingPage": {},
+        "mobilityTheme": "https://w3id.org/mobilitydcat-ap/mobility-theme/traffic-volume"
+      }
+    },
+    {
+      "@id": "#catalogrecord_87895b01-35a4-42c4-a060-cb7c549ae97e",
+      "@type": "CatalogRecord",
+      "created": "2026-01-13T12:01:42.696Z",
+      "dct:language": "de",
+      "modified": "2026-01-13T12:01:42.696Z",
+      "primaryTopic": {
+        "@id": "https://iot.hamburg.de/v1.1/Datastreams(33856)",
+        "@type": "Dataset",
+        "accrualPeriodicity": "http://publications.europa.eu/resource/authority/frequency/undefined",
+        "created": "2026-01-13T12:01:42.696Z",
+        "description": "Die Anzahl der von dem Infrarotdetektor erfassten Kfz wird für ein 1-Tag-Intervall aufsummiert.",
+        "modified": "2026-01-13T12:01:42.696Z",
+        "publisher": {
+          "@type": "Organization",
+          "name": "Freie und Hansestadt Hamburg"
+        },
+        "relation": [
+          "https://iot.hamburg.de/v1.1/Datastreams(33856)/Sensor",
+          "https://iot.hamburg.de/v1.1/Datastreams(33856)/Thing",
+          "https://iot.hamburg.de/v1.1/Datastreams(33856)/ObservedProperty"
+        ],
+        "spatial": {
+          "@id": "#location_df84880b-a7a3-47e1-bee0-557acee2e593",
+          "@type": "Location",
+          "geometry": "POINT(10.02203 53.533072)"
+        },
+        "temporal": {
+          "@type": "PeriodOfTime",
+          "dct:description": "Aggregation interval: undefined"
+        },
+        "title": "Kfz-Aufkommen an Verkehrszählstelle 0333961 im 1-Tag-Intervall",
+        "distribution": {
+          "@type": "Distribution",
+          "dct:conformsTo": {
+            "@id": "../catalogs/profile_catalog#sensorthings-api-profile"
+          },
+          "format": "http://publications.europa.eu/resource/authority/file-type/JSON",
+          "dct:rights": {
+            "@id": "http://publications.europa.eu/resource/authority/access-right/PUBLIC"
+          },
+          "accessURL": "https://iot.hamburg.de/v1.1/Datastreams(33856)/Observations",
+          "mobilityDataStandard": "../catalogs/profile_catalog#sensorthings-api-profile"
+        },
+        "dcat:keyword": [
+          "mobility",
+          "traffic",
+          "Hamburg"
+        ],
+        "landingPage": {},
+        "mobilityTheme": "https://w3id.org/mobilitydcat-ap/mobility-theme/traffic-volume"
+      }
+    },
+    {
+      "@id": "#catalogrecord_9e660d5c-8d96-410a-9a19-58bf9a8f37a2",
+      "@type": "CatalogRecord",
+      "created": "2026-01-13T10:35:56.043Z",
+      "dct:language": "de",
+      "modified": "2026-01-13T10:35:56.043Z",
+      "primaryTopic": {
+        "@id": "https://iot.hamburg.de/v1.1/Datastreams(30936)",
+        "@type": "Dataset",
+        "accrualPeriodicity": "http://publications.europa.eu/resource/authority/frequency/undefined",
+        "created": "2026-01-13T10:35:56.043Z",
+        "description": "Die Anzahl der von dem Infrarotdetektor erfassten Kfz wird für ein 1-Tag-Intervall aufsummiert.",
+        "modified": "2026-01-13T10:35:56.043Z",
+        "publisher": {
+          "@type": "Organization",
+          "name": "Freie und Hansestadt Hamburg"
+        },
+        "relation": [
+          "https://iot.hamburg.de/v1.1/Datastreams(30936)/Sensor",
+          "https://iot.hamburg.de/v1.1/Datastreams(30936)/Thing",
+          "https://iot.hamburg.de/v1.1/Datastreams(30936)/ObservedProperty"
+        ],
+        "spatial": {
+          "@id": "#location_18a4faae-5052-47a6-a536-1340f6d2a8c5",
+          "@type": "Location",
+          "geometry": "POINT(9.99823 53.544357)"
+        },
+        "temporal": {
+          "@type": "PeriodOfTime",
+          "dct:description": "Aggregation interval: undefined"
+        },
+        "title": "Kfz-Aufkommen an Verkehrszählstelle 0408931 im 1-Tag-Intervall",
+        "distribution": {
+          "@type": "Distribution",
+          "dct:conformsTo": {
+            "@id": "../catalogs/profile_catalog#sensorthings-api-profile"
+          },
+          "format": "http://publications.europa.eu/resource/authority/file-type/JSON",
+          "dct:rights": {
+            "@id": "http://publications.europa.eu/resource/authority/access-right/PUBLIC"
+          },
+          "accessURL": "https://iot.hamburg.de/v1.1/Datastreams(30936)/Observations",
+          "mobilityDataStandard": "../catalogs/profile_catalog#sensorthings-api-profile"
+        },
+        "dcat:keyword": [
+          "mobility",
+          "traffic",
+          "Hamburg"
+        ],
+        "landingPage": {},
+        "mobilityTheme": "https://w3id.org/mobilitydcat-ap/mobility-theme/traffic-volume"
+      }
+    },
+    {
+      "@id": "#catalogrecord_58909346-1760-439e-92fe-9e05e8ac7290",
+      "@type": "CatalogRecord",
+      "created": "2025-10-16T19:12:59.181Z",
+      "dct:language": "de",
+      "modified": "2025-10-16T19:12:59.181Z",
+      "primaryTopic": {
+        "@id": "https://iot.hamburg.de/v1.1/Datastreams(27496)",
+        "@type": "Dataset",
+        "accrualPeriodicity": "http://publications.europa.eu/resource/authority/frequency/undefined",
+        "created": "2025-10-16T19:12:59.181Z",
+        "description": "Die Anzahl der von dem Infrarotdetektor erfassten Schwerverkehrs wird für ein 1-Tag-Intervall aufsummiert.",
+        "modified": "2025-10-16T19:12:59.181Z",
+        "publisher": {
+          "@type": "Organization",
+          "name": "Freie und Hansestadt Hamburg"
+        },
+        "relation": [
+          "https://iot.hamburg.de/v1.1/Datastreams(27496)/Sensor",
+          "https://iot.hamburg.de/v1.1/Datastreams(27496)/Thing",
+          "https://iot.hamburg.de/v1.1/Datastreams(27496)/ObservedProperty"
+        ],
+        "spatial": {
+          "@id": "#location_e8dae56a-45b5-4458-9e7b-7af69b0eee3d",
+          "@type": "Location",
+          "geometry": "POINT(9.988141 53.584855)"
+        },
+        "temporal": {
+          "@type": "PeriodOfTime",
+          "dct:description": "Aggregation interval: undefined"
+        },
+        "title": "Schwerverkehr-Aufkommen an Verkehrszählstelle 0280921 im 1-Tag-Intervall",
+        "distribution": {
+          "@type": "Distribution",
+          "dct:conformsTo": {
+            "@id": "../catalogs/profile_catalog#sensorthings-api-profile"
+          },
+          "format": "http://publications.europa.eu/resource/authority/file-type/JSON",
+          "dct:rights": {
+            "@id": "http://publications.europa.eu/resource/authority/access-right/PUBLIC"
+          },
+          "accessURL": "https://iot.hamburg.de/v1.1/Datastreams(27496)/Observations",
+          "mobilityDataStandard": "../catalogs/profile_catalog#sensorthings-api-profile"
+        },
+        "dcat:keyword": [
+          "mobility",
+          "traffic",
+          "Hamburg"
+        ],
+        "landingPage": {},
+        "mobilityTheme": "https://w3id.org/mobilitydcat-ap/mobility-theme/traffic-volume"
+      }
+    },
+    {
+      "@id": "#catalogrecord_464efc13-1e89-4bd1-bb7a-53e9f52e4373",
+      "@type": "CatalogRecord",
+      "created": "2025-11-21T09:54:50.509Z",
+      "dct:language": "de",
+      "modified": "2025-11-21T09:54:50.509Z",
+      "primaryTopic": {
+        "@id": "https://iot.hamburg.de/v1.1/Datastreams(33073)",
+        "@type": "Dataset",
+        "accrualPeriodicity": "http://publications.europa.eu/resource/authority/frequency/undefined",
+        "created": "2025-11-21T09:54:50.509Z",
+        "description": "Die Anzahl der von dem Infrarotdetektor erfassten Kfz wird für ein 1-Tag-Intervall aufsummiert.",
+        "modified": "2025-11-21T09:54:50.509Z",
+        "publisher": {
+          "@type": "Organization",
+          "name": "Freie und Hansestadt Hamburg"
+        },
+        "relation": [
+          "https://iot.hamburg.de/v1.1/Datastreams(33073)/Sensor",
+          "https://iot.hamburg.de/v1.1/Datastreams(33073)/Thing",
+          "https://iot.hamburg.de/v1.1/Datastreams(33073)/ObservedProperty"
+        ],
+        "spatial": {
+          "@id": "#location_11df4493-4a4d-4233-80df-c5d53e1aac4e",
+          "@type": "Location",
+          "geometry": "POINT(9.934083 53.566682)"
+        },
+        "temporal": {
+          "@type": "PeriodOfTime",
+          "dct:description": "Aggregation interval: undefined"
+        },
+        "title": "Kfz-Aufkommen an Verkehrszählstelle 0288942 im 1-Tag-Intervall",
+        "distribution": {
+          "@type": "Distribution",
+          "dct:conformsTo": {
+            "@id": "../catalogs/profile_catalog#sensorthings-api-profile"
+          },
+          "format": "http://publications.europa.eu/resource/authority/file-type/JSON",
+          "dct:rights": {
+            "@id": "http://publications.europa.eu/resource/authority/access-right/PUBLIC"
+          },
+          "accessURL": "https://iot.hamburg.de/v1.1/Datastreams(33073)/Observations",
+          "mobilityDataStandard": "../catalogs/profile_catalog#sensorthings-api-profile"
+        },
+        "dcat:keyword": [
+          "mobility",
+          "traffic",
+          "Hamburg"
+        ],
+        "landingPage": {},
+        "mobilityTheme": "https://w3id.org/mobilitydcat-ap/mobility-theme/traffic-volume"
+      }
+    },
+    {
+      "@id": "#catalogrecord_a58b7cc5-931f-4af4-aecb-67dee206309b",
+      "@type": "CatalogRecord",
+      "created": "2025-10-16T19:12:59.181Z",
+      "dct:language": "de",
+      "modified": "2025-10-16T19:12:59.181Z",
+      "primaryTopic": {
+        "@id": "https://iot.hamburg.de/v1.1/Datastreams(35017)",
+        "@type": "Dataset",
+        "accrualPeriodicity": "http://publications.europa.eu/resource/authority/frequency/undefined",
+        "created": "2025-10-16T19:12:59.181Z",
+        "description": "Die Anzahl der von dem Infrarotdetektor erfassten Kfz wird für ein 1-Tag-Intervall aufsummiert.",
+        "modified": "2025-10-16T19:12:59.181Z",
+        "publisher": {
+          "@type": "Organization",
+          "name": "Freie und Hansestadt Hamburg"
+        },
+        "relation": [
+          "https://iot.hamburg.de/v1.1/Datastreams(35017)/Sensor",
+          "https://iot.hamburg.de/v1.1/Datastreams(35017)/Thing",
+          "https://iot.hamburg.de/v1.1/Datastreams(35017)/ObservedProperty"
+        ],
+        "spatial": {
+          "@id": "#location_ba9f2fc4-e0ff-4c36-8fdc-febd2eeb5803",
+          "@type": "Location",
+          "geometry": "POINT(9.988141 53.584855)"
+        },
+        "temporal": {
+          "@type": "PeriodOfTime",
+          "dct:description": "Aggregation interval: undefined"
+        },
+        "title": "Kfz-Aufkommen an Verkehrszählstelle 0280921 im 1-Tag-Intervall",
+        "distribution": {
+          "@type": "Distribution",
+          "dct:conformsTo": {
+            "@id": "../catalogs/profile_catalog#sensorthings-api-profile"
+          },
+          "format": "http://publications.europa.eu/resource/authority/file-type/JSON",
+          "dct:rights": {
+            "@id": "http://publications.europa.eu/resource/authority/access-right/PUBLIC"
+          },
+          "accessURL": "https://iot.hamburg.de/v1.1/Datastreams(35017)/Observations",
+          "mobilityDataStandard": "../catalogs/profile_catalog#sensorthings-api-profile"
+        },
+        "dcat:keyword": [
+          "mobility",
+          "traffic",
+          "Hamburg"
+        ],
+        "landingPage": {},
+        "mobilityTheme": "https://w3id.org/mobilitydcat-ap/mobility-theme/traffic-volume"
+      }
+    },
+    {
+      "@id": "#catalogrecord_976b3b7c-8188-4955-8a38-e10c4b0eab9e",
+      "@type": "CatalogRecord",
+      "created": "2025-11-20T19:43:28.003Z",
+      "dct:language": "de",
+      "modified": "2025-11-20T19:43:28.003Z",
+      "primaryTopic": {
+        "@id": "https://iot.hamburg.de/v1.1/Datastreams(29470)",
+        "@type": "Dataset",
+        "accrualPeriodicity": "http://publications.europa.eu/resource/authority/frequency/undefined",
+        "created": "2025-11-20T19:43:28.003Z",
+        "description": "Die Anzahl der von dem Infrarotdetektor erfassten Kfz wird für ein 1-Tag-Intervall aufsummiert.",
+        "modified": "2025-11-20T19:43:28.003Z",
+        "publisher": {
+          "@type": "Organization",
+          "name": "Freie und Hansestadt Hamburg"
+        },
+        "relation": [
+          "https://iot.hamburg.de/v1.1/Datastreams(29470)/Sensor",
+          "https://iot.hamburg.de/v1.1/Datastreams(29470)/Thing",
+          "https://iot.hamburg.de/v1.1/Datastreams(29470)/ObservedProperty"
+        ],
+        "spatial": {
+          "@id": "#location_74ea7443-dfd8-47bd-9d04-c50bcfc13c76",
+          "@type": "Location",
+          "geometry": "POINT(10.067453 53.555589)"
+        },
+        "temporal": {
+          "@type": "PeriodOfTime",
+          "dct:description": "Aggregation interval: undefined"
+        },
+        "title": "Kfz-Aufkommen an Verkehrszählstelle 0360941 im 1-Tag-Intervall",
+        "distribution": {
+          "@type": "Distribution",
+          "dct:conformsTo": {
+            "@id": "../catalogs/profile_catalog#sensorthings-api-profile"
+          },
+          "format": "http://publications.europa.eu/resource/authority/file-type/JSON",
+          "dct:rights": {
+            "@id": "http://publications.europa.eu/resource/authority/access-right/PUBLIC"
+          },
+          "accessURL": "https://iot.hamburg.de/v1.1/Datastreams(29470)/Observations",
+          "mobilityDataStandard": "../catalogs/profile_catalog#sensorthings-api-profile"
+        },
+        "dcat:keyword": [
+          "mobility",
+          "traffic",
+          "Hamburg"
+        ],
+        "landingPage": {},
+        "mobilityTheme": "https://w3id.org/mobilitydcat-ap/mobility-theme/traffic-volume"
+      }
+    },
+    {
+      "@id": "#catalogrecord_a56d31a7-b854-4f12-9bb3-3ba27945edf0",
+      "@type": "CatalogRecord",
+      "created": "2025-11-25T11:10:05.985Z",
+      "dct:language": "de",
+      "modified": "2025-11-25T11:10:05.985Z",
+      "primaryTopic": {
+        "@id": "https://iot.hamburg.de/v1.1/Datastreams(28049)",
+        "@type": "Dataset",
+        "accrualPeriodicity": "http://publications.europa.eu/resource/authority/frequency/undefined",
+        "created": "2025-11-25T11:10:05.985Z",
+        "description": "Die Anzahl der von dem Infrarotdetektor erfassten Schwerverkehrs wird für ein 1-Tag-Intervall aufsummiert.",
+        "modified": "2025-11-25T11:10:05.985Z",
+        "publisher": {
+          "@type": "Organization",
+          "name": "Freie und Hansestadt Hamburg"
+        },
+        "relation": [
+          "https://iot.hamburg.de/v1.1/Datastreams(28049)/Sensor",
+          "https://iot.hamburg.de/v1.1/Datastreams(28049)/Thing",
+          "https://iot.hamburg.de/v1.1/Datastreams(28049)/ObservedProperty"
+        ],
+        "spatial": {
+          "@id": "#location_da6fe144-dec8-44d3-86ac-10678a7e07b0",
+          "@type": "Location",
+          "geometry": "POINT(9.968099 53.546025)"
+        },
+        "temporal": {
+          "@type": "PeriodOfTime",
+          "dct:description": "Aggregation interval: undefined"
+        },
+        "title": "Schwerverkehr-Aufkommen an Verkehrszählstelle 0284982 im 1-Tag-Intervall",
+        "distribution": {
+          "@type": "Distribution",
+          "dct:conformsTo": {
+            "@id": "../catalogs/profile_catalog#sensorthings-api-profile"
+          },
+          "format": "http://publications.europa.eu/resource/authority/file-type/JSON",
+          "dct:rights": {
+            "@id": "http://publications.europa.eu/resource/authority/access-right/PUBLIC"
+          },
+          "accessURL": "https://iot.hamburg.de/v1.1/Datastreams(28049)/Observations",
+          "mobilityDataStandard": "../catalogs/profile_catalog#sensorthings-api-profile"
+        },
+        "dcat:keyword": [
+          "mobility",
+          "traffic",
+          "Hamburg"
+        ],
+        "landingPage": {},
+        "mobilityTheme": "https://w3id.org/mobilitydcat-ap/mobility-theme/traffic-volume"
+      }
+    },
+    {
+      "@id": "#catalogrecord_8f9c3c7b-df40-44a0-9d3a-55f33eb47f03",
+      "@type": "CatalogRecord",
+      "created": "2025-11-20T19:48:09.493Z",
+      "dct:language": "de",
+      "modified": "2025-11-20T19:48:09.493Z",
+      "primaryTopic": {
+        "@id": "https://iot.hamburg.de/v1.1/Datastreams(31111)",
+        "@type": "Dataset",
+        "accrualPeriodicity": "http://publications.europa.eu/resource/authority/frequency/undefined",
+        "created": "2025-11-20T19:48:09.493Z",
+        "description": "Die Anzahl der von dem Infrarotdetektor erfassten Kfz wird für ein 1-Tag-Intervall aufsummiert.",
+        "modified": "2025-11-20T19:48:09.493Z",
+        "publisher": {
+          "@type": "Organization",
+          "name": "Freie und Hansestadt Hamburg"
+        },
+        "relation": [
+          "https://iot.hamburg.de/v1.1/Datastreams(31111)/Sensor",
+          "https://iot.hamburg.de/v1.1/Datastreams(31111)/Thing",
+          "https://iot.hamburg.de/v1.1/Datastreams(31111)/ObservedProperty"
+        ],
+        "spatial": {
+          "@id": "#location_975ab45e-fde5-418c-ba6f-d9b08b787b26",
+          "@type": "Location",
+          "geometry": "POINT(9.82252 53.584275)"
+        },
+        "temporal": {
+          "@type": "PeriodOfTime",
+          "dct:description": "Aggregation interval: undefined"
+        },
+        "title": "Kfz-Aufkommen an Verkehrszählstelle 0252922 im 1-Tag-Intervall",
+        "distribution": {
+          "@type": "Distribution",
+          "dct:conformsTo": {
+            "@id": "../catalogs/profile_catalog#sensorthings-api-profile"
+          },
+          "format": "http://publications.europa.eu/resource/authority/file-type/JSON",
+          "dct:rights": {
+            "@id": "http://publications.europa.eu/resource/authority/access-right/PUBLIC"
+          },
+          "accessURL": "https://iot.hamburg.de/v1.1/Datastreams(31111)/Observations",
+          "mobilityDataStandard": "../catalogs/profile_catalog#sensorthings-api-profile"
+        },
+        "dcat:keyword": [
+          "mobility",
+          "traffic",
+          "Hamburg"
+        ],
+        "landingPage": {},
+        "mobilityTheme": "https://w3id.org/mobilitydcat-ap/mobility-theme/traffic-volume"
+      }
+    },
+    {
+      "@id": "#catalogrecord_5ff3b10a-d598-4c44-b0e8-eb9854865a7e",
+      "@type": "CatalogRecord",
+      "created": "2025-11-25T09:30:54.411Z",
+      "dct:language": "de",
+      "modified": "2025-11-25T09:30:54.411Z",
+      "primaryTopic": {
+        "@id": "https://iot.hamburg.de/v1.1/Datastreams(29999)",
+        "@type": "Dataset",
+        "accrualPeriodicity": "http://publications.europa.eu/resource/authority/frequency/undefined",
+        "created": "2025-11-25T09:30:54.411Z",
+        "description": "Die Anzahl der von dem Infrarotdetektor erfassten Kfz wird für ein 1-Tag-Intervall aufsummiert.",
+        "modified": "2025-11-25T09:30:54.411Z",
+        "publisher": {
+          "@type": "Organization",
+          "name": "Freie und Hansestadt Hamburg"
+        },
+        "relation": [
+          "https://iot.hamburg.de/v1.1/Datastreams(29999)/Sensor",
+          "https://iot.hamburg.de/v1.1/Datastreams(29999)/Thing",
+          "https://iot.hamburg.de/v1.1/Datastreams(29999)/ObservedProperty"
+        ],
+        "spatial": {
+          "@id": "#location_8a3579f7-01df-4f6d-a165-37f34e5c2db2",
+          "@type": "Location",
+          "geometry": "POINT(10.111287 53.593411)"
+        },
+        "temporal": {
+          "@type": "PeriodOfTime",
+          "dct:description": "Aggregation interval: undefined"
+        },
+        "title": "Kfz-Aufkommen an Verkehrszählstelle 0348931 im 1-Tag-Intervall",
+        "distribution": {
+          "@type": "Distribution",
+          "dct:conformsTo": {
+            "@id": "../catalogs/profile_catalog#sensorthings-api-profile"
+          },
+          "format": "http://publications.europa.eu/resource/authority/file-type/JSON",
+          "dct:rights": {
+            "@id": "http://publications.europa.eu/resource/authority/access-right/PUBLIC"
+          },
+          "accessURL": "https://iot.hamburg.de/v1.1/Datastreams(29999)/Observations",
+          "mobilityDataStandard": "../catalogs/profile_catalog#sensorthings-api-profile"
+        },
+        "dcat:keyword": [
+          "mobility",
+          "traffic",
+          "Hamburg"
+        ],
+        "landingPage": {},
+        "mobilityTheme": "https://w3id.org/mobilitydcat-ap/mobility-theme/traffic-volume"
+      }
+    },
+    {
+      "@id": "#catalogrecord_087921b3-5549-41c3-b51f-013a4d04ea0b",
+      "@type": "CatalogRecord",
+      "created": "2025-10-20T18:51:33.362Z",
+      "dct:language": "de",
+      "modified": "2025-10-20T18:51:33.362Z",
+      "primaryTopic": {
+        "@id": "https://iot.hamburg.de/v1.1/Datastreams(31307)",
+        "@type": "Dataset",
+        "accrualPeriodicity": "http://publications.europa.eu/resource/authority/frequency/undefined",
+        "created": "2025-10-20T18:51:33.362Z",
+        "description": "Die Anzahl der von dem Infrarotdetektor erfassten Kfz wird für ein 1-Tag-Intervall aufsummiert.",
+        "modified": "2025-10-20T18:51:33.362Z",
+        "publisher": {
+          "@type": "Organization",
+          "name": "Freie und Hansestadt Hamburg"
+        },
+        "relation": [
+          "https://iot.hamburg.de/v1.1/Datastreams(31307)/Sensor",
+          "https://iot.hamburg.de/v1.1/Datastreams(31307)/Thing",
+          "https://iot.hamburg.de/v1.1/Datastreams(31307)/ObservedProperty"
+        ],
+        "spatial": {
+          "@id": "#location_31a047a0-9aab-4c7e-8b0f-bd849ce08d72",
+          "@type": "Location",
+          "geometry": "POINT(9.930604 53.428045)"
+        },
+        "temporal": {
+          "@type": "PeriodOfTime",
+          "dct:description": "Aggregation interval: undefined"
+        },
+        "title": "Kfz-Aufkommen an Verkehrszählstelle 0378972 im 1-Tag-Intervall",
+        "distribution": {
+          "@type": "Distribution",
+          "dct:conformsTo": {
+            "@id": "../catalogs/profile_catalog#sensorthings-api-profile"
+          },
+          "format": "http://publications.europa.eu/resource/authority/file-type/JSON",
+          "dct:rights": {
+            "@id": "http://publications.europa.eu/resource/authority/access-right/PUBLIC"
+          },
+          "accessURL": "https://iot.hamburg.de/v1.1/Datastreams(31307)/Observations",
+          "mobilityDataStandard": "../catalogs/profile_catalog#sensorthings-api-profile"
+        },
+        "dcat:keyword": [
+          "mobility",
+          "traffic",
+          "Hamburg"
+        ],
+        "landingPage": {},
+        "mobilityTheme": "https://w3id.org/mobilitydcat-ap/mobility-theme/traffic-volume"
+      }
+    },
+    {
+      "@id": "#catalogrecord_71e2feff-7c62-4ddb-9339-d8ed03b5e016",
+      "@type": "CatalogRecord",
+      "created": "2025-12-04T12:44:05.262Z",
+      "dct:language": "de",
+      "modified": "2025-12-04T12:44:05.262Z",
+      "primaryTopic": {
+        "@id": "https://iot.hamburg.de/v1.1/Datastreams(32397)",
+        "@type": "Dataset",
+        "accrualPeriodicity": "http://publications.europa.eu/resource/authority/frequency/undefined",
+        "created": "2025-12-04T12:44:05.262Z",
+        "description": "Die Anzahl der von dem Infrarotdetektor erfassten Schwerverkehrs wird für ein 1-Tag-Intervall aufsummiert.",
+        "modified": "2025-12-04T12:44:05.262Z",
+        "publisher": {
+          "@type": "Organization",
+          "name": "Freie und Hansestadt Hamburg"
+        },
+        "relation": [
+          "https://iot.hamburg.de/v1.1/Datastreams(32397)/Sensor",
+          "https://iot.hamburg.de/v1.1/Datastreams(32397)/Thing",
+          "https://iot.hamburg.de/v1.1/Datastreams(32397)/ObservedProperty"
+        ],
+        "spatial": {
+          "@id": "#location_284f6da6-1207-4efa-b268-c757f0bdb17b",
+          "@type": "Location",
+          "geometry": "POINT(9.990844 53.500777)"
+        },
+        "temporal": {
+          "@type": "PeriodOfTime",
+          "dct:description": "Aggregation interval: undefined"
+        },
+        "title": "Schwerverkehr-Aufkommen an Verkehrszählstelle 0405981 im 1-Tag-Intervall",
+        "distribution": {
+          "@type": "Distribution",
+          "dct:conformsTo": {
+            "@id": "../catalogs/profile_catalog#sensorthings-api-profile"
+          },
+          "format": "http://publications.europa.eu/resource/authority/file-type/JSON",
+          "dct:rights": {
+            "@id": "http://publications.europa.eu/resource/authority/access-right/PUBLIC"
+          },
+          "accessURL": "https://iot.hamburg.de/v1.1/Datastreams(32397)/Observations",
+          "mobilityDataStandard": "../catalogs/profile_catalog#sensorthings-api-profile"
+        },
+        "dcat:keyword": [
+          "mobility",
+          "traffic",
+          "Hamburg"
+        ],
+        "landingPage": {},
+        "mobilityTheme": "https://w3id.org/mobilitydcat-ap/mobility-theme/traffic-volume"
+      }
+    },
+    {
+      "@id": "#catalogrecord_e34040c2-231a-46ba-827f-7cd49d60a3a4",
+      "@type": "CatalogRecord",
+      "created": "2025-10-16T06:55:40.483Z",
+      "dct:language": "de",
+      "modified": "2025-10-16T06:55:40.483Z",
+      "primaryTopic": {
+        "@id": "https://iot.hamburg.de/v1.1/Datastreams(29297)",
+        "@type": "Dataset",
+        "accrualPeriodicity": "http://publications.europa.eu/resource/authority/frequency/undefined",
+        "created": "2025-10-16T06:55:40.483Z",
+        "description": "Die Anzahl der von dem Infrarotdetektor erfassten Kfz wird für ein 1-Tag-Intervall aufsummiert.",
+        "modified": "2025-10-16T06:55:40.483Z",
+        "publisher": {
+          "@type": "Organization",
+          "name": "Freie und Hansestadt Hamburg"
+        },
+        "relation": [
+          "https://iot.hamburg.de/v1.1/Datastreams(29297)/Sensor",
+          "https://iot.hamburg.de/v1.1/Datastreams(29297)/Thing",
+          "https://iot.hamburg.de/v1.1/Datastreams(29297)/ObservedProperty"
+        ],
+        "spatial": {
+          "@id": "#location_5b9baeb9-72c1-4d53-9398-20b2a8cec006",
+          "@type": "Location",
+          "geometry": "POINT(9.963733 53.448763)"
+        },
+        "temporal": {
+          "@type": "PeriodOfTime",
+          "dct:description": "Aggregation interval: undefined"
+        },
+        "title": "Kfz-Aufkommen an Verkehrszählstelle 0372932 im 1-Tag-Intervall",
+        "distribution": {
+          "@type": "Distribution",
+          "dct:conformsTo": {
+            "@id": "../catalogs/profile_catalog#sensorthings-api-profile"
+          },
+          "format": "http://publications.europa.eu/resource/authority/file-type/JSON",
+          "dct:rights": {
+            "@id": "http://publications.europa.eu/resource/authority/access-right/PUBLIC"
+          },
+          "accessURL": "https://iot.hamburg.de/v1.1/Datastreams(29297)/Observations",
+          "mobilityDataStandard": "../catalogs/profile_catalog#sensorthings-api-profile"
+        },
+        "dcat:keyword": [
+          "mobility",
+          "traffic",
+          "Hamburg"
+        ],
+        "landingPage": {},
+        "mobilityTheme": "https://w3id.org/mobilitydcat-ap/mobility-theme/traffic-volume"
+      }
+    },
+    {
+      "@id": "#catalogrecord_8b7d5dbb-4004-4f5b-ace3-5f7272b6b5f2",
+      "@type": "CatalogRecord",
+      "created": "2025-12-04T12:44:05.262Z",
+      "dct:language": "de",
+      "modified": "2025-12-04T12:44:05.262Z",
+      "primaryTopic": {
+        "@id": "https://iot.hamburg.de/v1.1/Datastreams(33670)",
+        "@type": "Dataset",
+        "accrualPeriodicity": "http://publications.europa.eu/resource/authority/frequency/undefined",
+        "created": "2025-12-04T12:44:05.262Z",
+        "description": "Die Anzahl der von dem Infrarotdetektor erfassten Kfz wird für ein 1-Tag-Intervall aufsummiert.",
+        "modified": "2025-12-04T12:44:05.262Z",
+        "publisher": {
+          "@type": "Organization",
+          "name": "Freie und Hansestadt Hamburg"
+        },
+        "relation": [
+          "https://iot.hamburg.de/v1.1/Datastreams(33670)/Sensor",
+          "https://iot.hamburg.de/v1.1/Datastreams(33670)/Thing",
+          "https://iot.hamburg.de/v1.1/Datastreams(33670)/ObservedProperty"
+        ],
+        "spatial": {
+          "@id": "#location_5d5c13f2-7af9-408f-a5c1-3fa58e8ea8b2",
+          "@type": "Location",
+          "geometry": "POINT(9.990844 53.500777)"
+        },
+        "temporal": {
+          "@type": "PeriodOfTime",
+          "dct:description": "Aggregation interval: undefined"
+        },
+        "title": "Kfz-Aufkommen an Verkehrszählstelle 0405981 im 1-Tag-Intervall",
+        "distribution": {
+          "@type": "Distribution",
+          "dct:conformsTo": {
+            "@id": "../catalogs/profile_catalog#sensorthings-api-profile"
+          },
+          "format": "http://publications.europa.eu/resource/authority/file-type/JSON",
+          "dct:rights": {
+            "@id": "http://publications.europa.eu/resource/authority/access-right/PUBLIC"
+          },
+          "accessURL": "https://iot.hamburg.de/v1.1/Datastreams(33670)/Observations",
+          "mobilityDataStandard": "../catalogs/profile_catalog#sensorthings-api-profile"
+        },
+        "dcat:keyword": [
+          "mobility",
+          "traffic",
+          "Hamburg"
+        ],
+        "landingPage": {},
+        "mobilityTheme": "https://w3id.org/mobilitydcat-ap/mobility-theme/traffic-volume"
+      }
+    },
+    {
+      "@id": "#catalogrecord_691e9430-66fc-45f2-bd42-b4ec5fe6ac64",
+      "@type": "CatalogRecord",
+      "created": "2025-11-25T09:33:13.161Z",
+      "dct:language": "de",
+      "modified": "2025-11-25T09:33:13.161Z",
+      "primaryTopic": {
+        "@id": "https://iot.hamburg.de/v1.1/Datastreams(34523)",
+        "@type": "Dataset",
+        "accrualPeriodicity": "http://publications.europa.eu/resource/authority/frequency/undefined",
+        "created": "2025-11-25T09:33:13.161Z",
+        "description": "Die Anzahl der von dem Infrarotdetektor erfassten Kfz wird für ein 1-Tag-Intervall aufsummiert.",
+        "modified": "2025-11-25T09:33:13.161Z",
+        "publisher": {
+          "@type": "Organization",
+          "name": "Freie und Hansestadt Hamburg"
+        },
+        "relation": [
+          "https://iot.hamburg.de/v1.1/Datastreams(34523)/Sensor",
+          "https://iot.hamburg.de/v1.1/Datastreams(34523)/Thing",
+          "https://iot.hamburg.de/v1.1/Datastreams(34523)/ObservedProperty"
+        ],
+        "spatial": {
+          "@id": "#location_2693eb1f-f68f-46de-9218-482aeebf301e",
+          "@type": "Location",
+          "geometry": "POINT(9.91794 53.447991)"
+        },
+        "temporal": {
+          "@type": "PeriodOfTime",
+          "dct:description": "Aggregation interval: undefined"
+        },
+        "title": "Kfz-Aufkommen an Verkehrszählstelle 0370920 im 1-Tag-Intervall",
+        "distribution": {
+          "@type": "Distribution",
+          "dct:conformsTo": {
+            "@id": "../catalogs/profile_catalog#sensorthings-api-profile"
+          },
+          "format": "http://publications.europa.eu/resource/authority/file-type/JSON",
+          "dct:rights": {
+            "@id": "http://publications.europa.eu/resource/authority/access-right/PUBLIC"
+          },
+          "accessURL": "https://iot.hamburg.de/v1.1/Datastreams(34523)/Observations",
+          "mobilityDataStandard": "../catalogs/profile_catalog#sensorthings-api-profile"
+        },
+        "dcat:keyword": [
+          "mobility",
+          "traffic",
+          "Hamburg"
+        ],
+        "landingPage": {},
+        "mobilityTheme": "https://w3id.org/mobilitydcat-ap/mobility-theme/traffic-volume"
+      }
+    },
+    {
+      "@id": "#catalogrecord_80342c2b-af7b-4522-955a-d64090ae7efc",
+      "@type": "CatalogRecord",
+      "created": "2025-11-25T09:33:36.623Z",
+      "dct:language": "de",
+      "modified": "2025-11-25T09:33:36.623Z",
+      "primaryTopic": {
+        "@id": "https://iot.hamburg.de/v1.1/Datastreams(36593)",
+        "@type": "Dataset",
+        "accrualPeriodicity": "http://publications.europa.eu/resource/authority/frequency/undefined",
+        "created": "2025-11-25T09:33:36.623Z",
+        "description": "Die Anzahl der von dem Infrarotdetektor erfassten Kfz wird für ein 1-Tag-Intervall aufsummiert.",
+        "modified": "2025-11-25T09:33:36.623Z",
+        "publisher": {
+          "@type": "Organization",
+          "name": "Freie und Hansestadt Hamburg"
+        },
+        "relation": [
+          "https://iot.hamburg.de/v1.1/Datastreams(36593)/Sensor",
+          "https://iot.hamburg.de/v1.1/Datastreams(36593)/Thing",
+          "https://iot.hamburg.de/v1.1/Datastreams(36593)/ObservedProperty"
+        ],
+        "spatial": {
+          "@id": "#location_2b7a8335-c837-49b0-9b8c-749e80b4c6d9",
+          "@type": "Location",
+          "geometry": "POINT(9.918091 53.44799)"
+        },
+        "temporal": {
+          "@type": "PeriodOfTime",
+          "dct:description": "Aggregation interval: undefined"
+        },
+        "title": "Kfz-Aufkommen an Verkehrszählstelle 0370922 im 1-Tag-Intervall",
+        "distribution": {
+          "@type": "Distribution",
+          "dct:conformsTo": {
+            "@id": "../catalogs/profile_catalog#sensorthings-api-profile"
+          },
+          "format": "http://publications.europa.eu/resource/authority/file-type/JSON",
+          "dct:rights": {
+            "@id": "http://publications.europa.eu/resource/authority/access-right/PUBLIC"
+          },
+          "accessURL": "https://iot.hamburg.de/v1.1/Datastreams(36593)/Observations",
+          "mobilityDataStandard": "../catalogs/profile_catalog#sensorthings-api-profile"
+        },
+        "dcat:keyword": [
+          "mobility",
+          "traffic",
+          "Hamburg"
+        ],
+        "landingPage": {},
+        "mobilityTheme": "https://w3id.org/mobilitydcat-ap/mobility-theme/traffic-volume"
+      }
+    },
+    {
+      "@id": "#catalogrecord_d6edc90b-91c8-4b6d-957e-108c264fa1d9",
+      "@type": "CatalogRecord",
+      "created": "2025-11-25T09:33:30.701Z",
+      "dct:language": "de",
+      "modified": "2025-11-25T09:33:30.701Z",
+      "primaryTopic": {
+        "@id": "https://iot.hamburg.de/v1.1/Datastreams(26598)",
+        "@type": "Dataset",
+        "accrualPeriodicity": "http://publications.europa.eu/resource/authority/frequency/undefined",
+        "created": "2025-11-25T09:33:30.701Z",
+        "description": "Die Anzahl der von dem Infrarotdetektor erfassten Kfz wird für ein 1-Tag-Intervall aufsummiert.",
+        "modified": "2025-11-25T09:33:30.701Z",
+        "publisher": {
+          "@type": "Organization",
+          "name": "Freie und Hansestadt Hamburg"
+        },
+        "relation": [
+          "https://iot.hamburg.de/v1.1/Datastreams(26598)/Sensor",
+          "https://iot.hamburg.de/v1.1/Datastreams(26598)/Thing",
+          "https://iot.hamburg.de/v1.1/Datastreams(26598)/ObservedProperty"
+        ],
+        "spatial": {
+          "@id": "#location_d89a83de-ab82-445b-8e9b-2d50f099b17d",
+          "@type": "Location",
+          "geometry": "POINT(9.917789 53.447992)"
+        },
+        "temporal": {
+          "@type": "PeriodOfTime",
+          "dct:description": "Aggregation interval: undefined"
+        },
+        "title": "Kfz-Aufkommen an Verkehrszählstelle 0370921 im 1-Tag-Intervall",
+        "distribution": {
+          "@type": "Distribution",
+          "dct:conformsTo": {
+            "@id": "../catalogs/profile_catalog#sensorthings-api-profile"
+          },
+          "format": "http://publications.europa.eu/resource/authority/file-type/JSON",
+          "dct:rights": {
+            "@id": "http://publications.europa.eu/resource/authority/access-right/PUBLIC"
+          },
+          "accessURL": "https://iot.hamburg.de/v1.1/Datastreams(26598)/Observations",
+          "mobilityDataStandard": "../catalogs/profile_catalog#sensorthings-api-profile"
+        },
+        "dcat:keyword": [
+          "mobility",
+          "traffic",
+          "Hamburg"
+        ],
+        "landingPage": {},
+        "mobilityTheme": "https://w3id.org/mobilitydcat-ap/mobility-theme/traffic-volume"
+      }
+    },
+    {
+      "@id": "#catalogrecord_3b619087-9dc6-4d71-a329-6fb5c7a94507",
+      "@type": "CatalogRecord",
+      "created": "2025-11-20T19:21:55.141Z",
+      "dct:language": "de",
+      "modified": "2025-11-20T19:21:55.141Z",
+      "primaryTopic": {
+        "@id": "https://iot.hamburg.de/v1.1/Datastreams(27985)",
+        "@type": "Dataset",
+        "accrualPeriodicity": "http://publications.europa.eu/resource/authority/frequency/undefined",
+        "created": "2025-11-20T19:21:55.141Z",
+        "description": "Die Anzahl der von dem Infrarotdetektor erfassten Kfz wird für ein 1-Tag-Intervall aufsummiert.",
+        "modified": "2025-11-20T19:21:55.141Z",
+        "publisher": {
+          "@type": "Organization",
+          "name": "Freie und Hansestadt Hamburg"
+        },
+        "relation": [
+          "https://iot.hamburg.de/v1.1/Datastreams(27985)/Sensor",
+          "https://iot.hamburg.de/v1.1/Datastreams(27985)/Thing",
+          "https://iot.hamburg.de/v1.1/Datastreams(27985)/ObservedProperty"
+        ],
+        "spatial": {
+          "@id": "#location_30bf0b1f-55ae-44b9-a75d-5337173a396e",
+          "@type": "Location",
+          "geometry": "POINT(9.991415 53.598878)"
+        },
+        "temporal": {
+          "@type": "PeriodOfTime",
+          "dct:description": "Aggregation interval: undefined"
+        },
+        "title": "Kfz-Aufkommen an Verkehrszählstelle 0202981 im 1-Tag-Intervall",
+        "distribution": {
+          "@type": "Distribution",
+          "dct:conformsTo": {
+            "@id": "../catalogs/profile_catalog#sensorthings-api-profile"
+          },
+          "format": "http://publications.europa.eu/resource/authority/file-type/JSON",
+          "dct:rights": {
+            "@id": "http://publications.europa.eu/resource/authority/access-right/PUBLIC"
+          },
+          "accessURL": "https://iot.hamburg.de/v1.1/Datastreams(27985)/Observations",
+          "mobilityDataStandard": "../catalogs/profile_catalog#sensorthings-api-profile"
+        },
+        "dcat:keyword": [
+          "mobility",
+          "traffic",
+          "Hamburg"
+        ],
+        "landingPage": {},
+        "mobilityTheme": "https://w3id.org/mobilitydcat-ap/mobility-theme/traffic-volume"
+      }
+    },
+    {
+      "@id": "#catalogrecord_83009327-04ac-4967-9fb1-956e7ff9701f",
+      "@type": "CatalogRecord",
+      "created": "2025-10-16T18:44:41.483Z",
+      "dct:language": "de",
+      "modified": "2025-10-16T18:44:41.483Z",
+      "primaryTopic": {
+        "@id": "https://iot.hamburg.de/v1.1/Datastreams(33041)",
+        "@type": "Dataset",
+        "accrualPeriodicity": "http://publications.europa.eu/resource/authority/frequency/undefined",
+        "created": "2025-10-16T18:44:41.483Z",
+        "description": "Die Anzahl der von dem Infrarotdetektor erfassten Kfz wird für ein 1-Tag-Intervall aufsummiert.",
+        "modified": "2025-10-16T18:44:41.483Z",
+        "publisher": {
+          "@type": "Organization",
+          "name": "Freie und Hansestadt Hamburg"
+        },
+        "relation": [
+          "https://iot.hamburg.de/v1.1/Datastreams(33041)/Sensor",
+          "https://iot.hamburg.de/v1.1/Datastreams(33041)/Thing",
+          "https://iot.hamburg.de/v1.1/Datastreams(33041)/ObservedProperty"
+        ],
+        "spatial": {
+          "@id": "#location_786f0a24-5dfc-4992-b4cd-33dbd1bb9f50",
+          "@type": "Location",
+          "geometry": "POINT(10.02603 53.629822)"
+        },
+        "temporal": {
+          "@type": "PeriodOfTime",
+          "dct:description": "Aggregation interval: undefined"
+        },
+        "title": "Kfz-Aufkommen an Verkehrszählstelle 0221921 im 1-Tag-Intervall",
+        "distribution": {
+          "@type": "Distribution",
+          "dct:conformsTo": {
+            "@id": "../catalogs/profile_catalog#sensorthings-api-profile"
+          },
+          "format": "http://publications.europa.eu/resource/authority/file-type/JSON",
+          "dct:rights": {
+            "@id": "http://publications.europa.eu/resource/authority/access-right/PUBLIC"
+          },
+          "accessURL": "https://iot.hamburg.de/v1.1/Datastreams(33041)/Observations",
+          "mobilityDataStandard": "../catalogs/profile_catalog#sensorthings-api-profile"
+        },
+        "dcat:keyword": [
+          "mobility",
+          "traffic",
+          "Hamburg"
+        ],
+        "landingPage": {},
+        "mobilityTheme": "https://w3id.org/mobilitydcat-ap/mobility-theme/traffic-volume"
+      }
+    },
+    {
+      "@id": "#catalogrecord_edc4abe2-5454-4a18-8bf7-d5f831fc919e",
+      "@type": "CatalogRecord",
+      "created": "2026-02-26T11:42:40.747Z",
+      "dct:language": "de",
+      "modified": "2026-02-26T11:42:40.747Z",
+      "primaryTopic": {
+        "@id": "https://iot.hamburg.de/v1.1/Datastreams(34037)",
+        "@type": "Dataset",
+        "accrualPeriodicity": "http://publications.europa.eu/resource/authority/frequency/undefined",
+        "created": "2026-02-26T11:42:40.747Z",
+        "description": "Die Anzahl der von dem Infrarotdetektor erfassten Kfz wird für ein 1-Tag-Intervall aufsummiert.",
+        "modified": "2026-02-26T11:42:40.747Z",
+        "publisher": {
+          "@type": "Organization",
+          "name": "Freie und Hansestadt Hamburg"
+        },
+        "relation": [
+          "https://iot.hamburg.de/v1.1/Datastreams(34037)/Sensor",
+          "https://iot.hamburg.de/v1.1/Datastreams(34037)/Thing",
+          "https://iot.hamburg.de/v1.1/Datastreams(34037)/ObservedProperty"
+        ],
+        "spatial": {
+          "@id": "#location_7f4407e9-8f03-41c4-adbd-f742ff005f89",
+          "@type": "Location",
+          "geometry": "POINT(9.924018 53.470659)"
+        },
+        "temporal": {
+          "@type": "PeriodOfTime",
+          "dct:description": "Aggregation interval: undefined"
+        },
+        "title": "Kfz-Aufkommen an Verkehrszählstelle 0367980 im 1-Tag-Intervall",
+        "distribution": {
+          "@type": "Distribution",
+          "dct:conformsTo": {
+            "@id": "../catalogs/profile_catalog#sensorthings-api-profile"
+          },
+          "format": "http://publications.europa.eu/resource/authority/file-type/JSON",
+          "dct:rights": {
+            "@id": "http://publications.europa.eu/resource/authority/access-right/PUBLIC"
+          },
+          "accessURL": "https://iot.hamburg.de/v1.1/Datastreams(34037)/Observations",
+          "mobilityDataStandard": "../catalogs/profile_catalog#sensorthings-api-profile"
+        },
+        "dcat:keyword": [
+          "mobility",
+          "traffic",
+          "Hamburg"
+        ],
+        "landingPage": {},
+        "mobilityTheme": "https://w3id.org/mobilitydcat-ap/mobility-theme/traffic-volume"
+      }
+    },
+    {
+      "@id": "#catalogrecord_39d0b0dd-c887-46ca-965f-9ccdf55a7889",
+      "@type": "CatalogRecord",
+      "created": "2025-10-02T13:55:52.016Z",
+      "dct:language": "de",
+      "modified": "2025-10-02T13:55:52.016Z",
+      "primaryTopic": {
+        "@id": "https://iot.hamburg.de/v1.1/Datastreams(29720)",
+        "@type": "Dataset",
+        "accrualPeriodicity": "http://publications.europa.eu/resource/authority/frequency/undefined",
+        "created": "2025-10-02T13:55:52.016Z",
+        "description": "Die Anzahl der von dem Infrarotdetektor erfassten Kfz wird für ein 1-Tag-Intervall aufsummiert.",
+        "modified": "2025-10-02T13:55:52.016Z",
+        "publisher": {
+          "@type": "Organization",
+          "name": "Freie und Hansestadt Hamburg"
+        },
+        "relation": [
+          "https://iot.hamburg.de/v1.1/Datastreams(29720)/Sensor",
+          "https://iot.hamburg.de/v1.1/Datastreams(29720)/Thing",
+          "https://iot.hamburg.de/v1.1/Datastreams(29720)/ObservedProperty"
+        ],
+        "spatial": {
+          "@id": "#location_ed9a87e7-ea1a-4f82-bba0-d8aa51230db8",
+          "@type": "Location",
+          "geometry": "POINT(9.995189 53.59357)"
+        },
+        "temporal": {
+          "@type": "PeriodOfTime",
+          "dct:description": "Aggregation interval: undefined"
+        },
+        "title": "Kfz-Aufkommen an Verkehrszählstelle 0294972 im 1-Tag-Intervall",
+        "distribution": {
+          "@type": "Distribution",
+          "dct:conformsTo": {
+            "@id": "../catalogs/profile_catalog#sensorthings-api-profile"
+          },
+          "format": "http://publications.europa.eu/resource/authority/file-type/JSON",
+          "dct:rights": {
+            "@id": "http://publications.europa.eu/resource/authority/access-right/PUBLIC"
+          },
+          "accessURL": "https://iot.hamburg.de/v1.1/Datastreams(29720)/Observations",
+          "mobilityDataStandard": "../catalogs/profile_catalog#sensorthings-api-profile"
+        },
+        "dcat:keyword": [
+          "mobility",
+          "traffic",
+          "Hamburg"
+        ],
+        "landingPage": {},
+        "mobilityTheme": "https://w3id.org/mobilitydcat-ap/mobility-theme/traffic-volume"
+      }
+    },
+    {
+      "@id": "#catalogrecord_245b8d6c-e807-470a-9b77-98c83846bfb0",
+      "@type": "CatalogRecord",
+      "created": "2026-01-13T12:22:19.005Z",
+      "dct:language": "de",
+      "modified": "2026-01-13T12:22:19.005Z",
+      "primaryTopic": {
+        "@id": "https://iot.hamburg.de/v1.1/Datastreams(28798)",
+        "@type": "Dataset",
+        "accrualPeriodicity": "http://publications.europa.eu/resource/authority/frequency/undefined",
+        "created": "2026-01-13T12:22:19.005Z",
+        "description": "Die Anzahl der von dem Infrarotdetektor erfassten Kfz wird für ein 1-Tag-Intervall aufsummiert.",
+        "modified": "2026-01-13T12:22:19.005Z",
+        "publisher": {
+          "@type": "Organization",
+          "name": "Freie und Hansestadt Hamburg"
+        },
+        "relation": [
+          "https://iot.hamburg.de/v1.1/Datastreams(28798)/Sensor",
+          "https://iot.hamburg.de/v1.1/Datastreams(28798)/Thing",
+          "https://iot.hamburg.de/v1.1/Datastreams(28798)/ObservedProperty"
+        ],
+        "spatial": {
+          "@id": "#location_36fc872a-8e57-441b-b8ef-4715d8ebafe1",
+          "@type": "Location",
+          "geometry": "POINT(9.969558 53.551065)"
+        },
+        "temporal": {
+          "@type": "PeriodOfTime",
+          "dct:description": "Aggregation interval: undefined"
+        },
+        "title": "Kfz-Aufkommen an Verkehrszählstelle 0296952 im 1-Tag-Intervall",
+        "distribution": {
+          "@type": "Distribution",
+          "dct:conformsTo": {
+            "@id": "../catalogs/profile_catalog#sensorthings-api-profile"
+          },
+          "format": "http://publications.europa.eu/resource/authority/file-type/JSON",
+          "dct:rights": {
+            "@id": "http://publications.europa.eu/resource/authority/access-right/PUBLIC"
+          },
+          "accessURL": "https://iot.hamburg.de/v1.1/Datastreams(28798)/Observations",
+          "mobilityDataStandard": "../catalogs/profile_catalog#sensorthings-api-profile"
+        },
+        "dcat:keyword": [
+          "mobility",
+          "traffic",
+          "Hamburg"
+        ],
+        "landingPage": {},
+        "mobilityTheme": "https://w3id.org/mobilitydcat-ap/mobility-theme/traffic-volume"
+      }
+    },
+    {
+      "@id": "#catalogrecord_5c030e86-dc6a-4400-a0d0-c1c9a1f2bd32",
+      "@type": "CatalogRecord",
+      "created": "2025-10-20T18:49:17.447Z",
+      "dct:language": "de",
+      "modified": "2025-10-20T18:49:17.447Z",
+      "primaryTopic": {
+        "@id": "https://iot.hamburg.de/v1.1/Datastreams(32322)",
+        "@type": "Dataset",
+        "accrualPeriodicity": "http://publications.europa.eu/resource/authority/frequency/undefined",
+        "created": "2025-10-20T18:49:17.447Z",
+        "description": "Die Anzahl der von dem Infrarotdetektor erfassten Kfz wird für ein 1-Tag-Intervall aufsummiert.",
+        "modified": "2025-10-20T18:49:17.447Z",
+        "publisher": {
+          "@type": "Organization",
+          "name": "Freie und Hansestadt Hamburg"
+        },
+        "relation": [
+          "https://iot.hamburg.de/v1.1/Datastreams(32322)/Sensor",
+          "https://iot.hamburg.de/v1.1/Datastreams(32322)/Thing",
+          "https://iot.hamburg.de/v1.1/Datastreams(32322)/ObservedProperty"
+        ],
+        "spatial": {
+          "@id": "#location_f3e56d85-4ae5-4a2a-a455-66c497a49197",
+          "@type": "Location",
+          "geometry": "POINT(9.9309 53.425723)"
+        },
+        "temporal": {
+          "@type": "PeriodOfTime",
+          "dct:description": "Aggregation interval: undefined"
+        },
+        "title": "Kfz-Aufkommen an Verkehrszählstelle 0378960 im 1-Tag-Intervall",
+        "distribution": {
+          "@type": "Distribution",
+          "dct:conformsTo": {
+            "@id": "../catalogs/profile_catalog#sensorthings-api-profile"
+          },
+          "format": "http://publications.europa.eu/resource/authority/file-type/JSON",
+          "dct:rights": {
+            "@id": "http://publications.europa.eu/resource/authority/access-right/PUBLIC"
+          },
+          "accessURL": "https://iot.hamburg.de/v1.1/Datastreams(32322)/Observations",
+          "mobilityDataStandard": "../catalogs/profile_catalog#sensorthings-api-profile"
+        },
+        "dcat:keyword": [
+          "mobility",
+          "traffic",
+          "Hamburg"
+        ],
+        "landingPage": {},
+        "mobilityTheme": "https://w3id.org/mobilitydcat-ap/mobility-theme/traffic-volume"
+      }
+    },
+    {
+      "@id": "#catalogrecord_78156e17-6a4f-440a-a2b4-622d89f2a9b5",
+      "@type": "CatalogRecord",
+      "created": "2025-10-16T18:45:02.112Z",
+      "dct:language": "de",
+      "modified": "2025-10-16T18:45:02.112Z",
+      "primaryTopic": {
+        "@id": "https://iot.hamburg.de/v1.1/Datastreams(35838)",
+        "@type": "Dataset",
+        "accrualPeriodicity": "http://publications.europa.eu/resource/authority/frequency/undefined",
+        "created": "2025-10-16T18:45:02.112Z",
+        "description": "Die Anzahl der von dem Infrarotdetektor erfassten Kfz wird für ein 1-Tag-Intervall aufsummiert.",
+        "modified": "2025-10-16T18:45:02.112Z",
+        "publisher": {
+          "@type": "Organization",
+          "name": "Freie und Hansestadt Hamburg"
+        },
+        "relation": [
+          "https://iot.hamburg.de/v1.1/Datastreams(35838)/Sensor",
+          "https://iot.hamburg.de/v1.1/Datastreams(35838)/Thing",
+          "https://iot.hamburg.de/v1.1/Datastreams(35838)/ObservedProperty"
+        ],
+        "spatial": {
+          "@id": "#location_02f9b376-6087-4200-8081-9630766436a9",
+          "@type": "Location",
+          "geometry": "POINT(10.026333 53.62982)"
+        },
+        "temporal": {
+          "@type": "PeriodOfTime",
+          "dct:description": "Aggregation interval: undefined"
+        },
+        "title": "Kfz-Aufkommen an Verkehrszählstelle 0221922 im 1-Tag-Intervall",
+        "distribution": {
+          "@type": "Distribution",
+          "dct:conformsTo": {
+            "@id": "../catalogs/profile_catalog#sensorthings-api-profile"
+          },
+          "format": "http://publications.europa.eu/resource/authority/file-type/JSON",
+          "dct:rights": {
+            "@id": "http://publications.europa.eu/resource/authority/access-right/PUBLIC"
+          },
+          "accessURL": "https://iot.hamburg.de/v1.1/Datastreams(35838)/Observations",
+          "mobilityDataStandard": "../catalogs/profile_catalog#sensorthings-api-profile"
+        },
+        "dcat:keyword": [
+          "mobility",
+          "traffic",
+          "Hamburg"
+        ],
+        "landingPage": {},
+        "mobilityTheme": "https://w3id.org/mobilitydcat-ap/mobility-theme/traffic-volume"
+      }
+    },
+    {
+      "@id": "#catalogrecord_d3799e6f-17f9-495f-bd06-ac800c449efb",
+      "@type": "CatalogRecord",
+      "created": "2026-02-26T11:43:04.709Z",
+      "dct:language": "de",
+      "modified": "2026-02-26T11:43:04.709Z",
+      "primaryTopic": {
+        "@id": "https://iot.hamburg.de/v1.1/Datastreams(34219)",
+        "@type": "Dataset",
+        "accrualPeriodicity": "http://publications.europa.eu/resource/authority/frequency/undefined",
+        "created": "2026-02-26T11:43:04.709Z",
+        "description": "Die Anzahl der von dem Infrarotdetektor erfassten Kfz wird für ein 1-Tag-Intervall aufsummiert.",
+        "modified": "2026-02-26T11:43:04.709Z",
+        "publisher": {
+          "@type": "Organization",
+          "name": "Freie und Hansestadt Hamburg"
+        },
+        "relation": [
+          "https://iot.hamburg.de/v1.1/Datastreams(34219)/Sensor",
+          "https://iot.hamburg.de/v1.1/Datastreams(34219)/Thing",
+          "https://iot.hamburg.de/v1.1/Datastreams(34219)/ObservedProperty"
+        ],
+        "spatial": {
+          "@id": "#location_3f5af861-6adf-445c-8e21-8fc15ac83cc6",
+          "@type": "Location",
+          "geometry": "POINT(9.92402 53.470749)"
+        },
+        "temporal": {
+          "@type": "PeriodOfTime",
+          "dct:description": "Aggregation interval: undefined"
+        },
+        "title": "Kfz-Aufkommen an Verkehrszählstelle 0367981 im 1-Tag-Intervall",
+        "distribution": {
+          "@type": "Distribution",
+          "dct:conformsTo": {
+            "@id": "../catalogs/profile_catalog#sensorthings-api-profile"
+          },
+          "format": "http://publications.europa.eu/resource/authority/file-type/JSON",
+          "dct:rights": {
+            "@id": "http://publications.europa.eu/resource/authority/access-right/PUBLIC"
+          },
+          "accessURL": "https://iot.hamburg.de/v1.1/Datastreams(34219)/Observations",
+          "mobilityDataStandard": "../catalogs/profile_catalog#sensorthings-api-profile"
+        },
+        "dcat:keyword": [
+          "mobility",
+          "traffic",
+          "Hamburg"
+        ],
+        "landingPage": {},
+        "mobilityTheme": "https://w3id.org/mobilitydcat-ap/mobility-theme/traffic-volume"
+      }
+    },
+    {
+      "@id": "#catalogrecord_bd256f95-4abc-4a77-82fc-8b665b05c18b",
+      "@type": "CatalogRecord",
+      "created": "2025-12-04T12:37:57.178Z",
+      "dct:language": "de",
+      "modified": "2025-12-04T12:37:57.178Z",
+      "primaryTopic": {
+        "@id": "https://iot.hamburg.de/v1.1/Datastreams(34188)",
+        "@type": "Dataset",
+        "accrualPeriodicity": "http://publications.europa.eu/resource/authority/frequency/undefined",
+        "created": "2025-12-04T12:37:57.178Z",
+        "description": "Die Anzahl der von dem Infrarotdetektor erfassten Kfz wird für ein 1-Tag-Intervall aufsummiert.",
+        "modified": "2025-12-04T12:37:57.178Z",
+        "publisher": {
+          "@type": "Organization",
+          "name": "Freie und Hansestadt Hamburg"
+        },
+        "relation": [
+          "https://iot.hamburg.de/v1.1/Datastreams(34188)/Sensor",
+          "https://iot.hamburg.de/v1.1/Datastreams(34188)/Thing",
+          "https://iot.hamburg.de/v1.1/Datastreams(34188)/ObservedProperty"
+        ],
+        "spatial": {
+          "@id": "#location_47e769de-cb7a-4730-b2ed-7b0d0c55cbe3",
+          "@type": "Location",
+          "geometry": "POINT(9.991513 53.501023)"
+        },
+        "temporal": {
+          "@type": "PeriodOfTime",
+          "dct:description": "Aggregation interval: undefined"
+        },
+        "title": "Kfz-Aufkommen an Verkehrszählstelle 0405920 im 1-Tag-Intervall",
+        "distribution": {
+          "@type": "Distribution",
+          "dct:conformsTo": {
+            "@id": "../catalogs/profile_catalog#sensorthings-api-profile"
+          },
+          "format": "http://publications.europa.eu/resource/authority/file-type/JSON",
+          "dct:rights": {
+            "@id": "http://publications.europa.eu/resource/authority/access-right/PUBLIC"
+          },
+          "accessURL": "https://iot.hamburg.de/v1.1/Datastreams(34188)/Observations",
+          "mobilityDataStandard": "../catalogs/profile_catalog#sensorthings-api-profile"
+        },
+        "dcat:keyword": [
+          "mobility",
+          "traffic",
+          "Hamburg"
+        ],
+        "landingPage": {},
+        "mobilityTheme": "https://w3id.org/mobilitydcat-ap/mobility-theme/traffic-volume"
+      }
+    },
+    {
+      "@id": "#catalogrecord_05517766-de43-4945-86cd-4deb52dac7ae",
+      "@type": "CatalogRecord",
+      "created": "2025-11-25T09:28:20.682Z",
+      "dct:language": "de",
+      "modified": "2025-11-25T09:28:20.682Z",
+      "primaryTopic": {
+        "@id": "https://iot.hamburg.de/v1.1/Datastreams(32286)",
+        "@type": "Dataset",
+        "accrualPeriodicity": "http://publications.europa.eu/resource/authority/frequency/undefined",
+        "created": "2025-11-25T09:28:20.682Z",
+        "description": "Die Anzahl der von dem Infrarotdetektor erfassten Kfz wird für ein 1-Tag-Intervall aufsummiert.",
+        "modified": "2025-11-25T09:28:20.682Z",
+        "publisher": {
+          "@type": "Organization",
+          "name": "Freie und Hansestadt Hamburg"
+        },
+        "relation": [
+          "https://iot.hamburg.de/v1.1/Datastreams(32286)/Sensor",
+          "https://iot.hamburg.de/v1.1/Datastreams(32286)/Thing",
+          "https://iot.hamburg.de/v1.1/Datastreams(32286)/ObservedProperty"
+        ],
+        "spatial": {
+          "@id": "#location_514e24b8-71f2-4005-9b52-73e3e3262db8",
+          "@type": "Location",
+          "geometry": "POINT(10.091051 53.672367)"
+        },
+        "temporal": {
+          "@type": "PeriodOfTime",
+          "dct:description": "Aggregation interval: undefined"
+        },
+        "title": "Kfz-Aufkommen an Verkehrszählstelle 0236922 im 1-Tag-Intervall",
+        "distribution": {
+          "@type": "Distribution",
+          "dct:conformsTo": {
+            "@id": "../catalogs/profile_catalog#sensorthings-api-profile"
+          },
+          "format": "http://publications.europa.eu/resource/authority/file-type/JSON",
+          "dct:rights": {
+            "@id": "http://publications.europa.eu/resource/authority/access-right/PUBLIC"
+          },
+          "accessURL": "https://iot.hamburg.de/v1.1/Datastreams(32286)/Observations",
+          "mobilityDataStandard": "../catalogs/profile_catalog#sensorthings-api-profile"
+        },
+        "dcat:keyword": [
+          "mobility",
+          "traffic",
+          "Hamburg"
+        ],
+        "landingPage": {},
+        "mobilityTheme": "https://w3id.org/mobilitydcat-ap/mobility-theme/traffic-volume"
+      }
+    },
+    {
+      "@id": "#catalogrecord_2baad0a9-9a6f-4566-bbe7-1a60873f7188",
+      "@type": "CatalogRecord",
+      "created": "2025-10-16T18:44:25.770Z",
+      "dct:language": "de",
+      "modified": "2025-10-16T18:44:25.770Z",
+      "primaryTopic": {
+        "@id": "https://iot.hamburg.de/v1.1/Datastreams(33170)",
+        "@type": "Dataset",
+        "accrualPeriodicity": "http://publications.europa.eu/resource/authority/frequency/undefined",
+        "created": "2025-10-16T18:44:25.770Z",
+        "description": "Die Anzahl der von dem Infrarotdetektor erfassten Schwerverkehrs wird für ein 1-Tag-Intervall aufsummiert.",
+        "modified": "2025-10-16T18:44:25.770Z",
+        "publisher": {
+          "@type": "Organization",
+          "name": "Freie und Hansestadt Hamburg"
+        },
+        "relation": [
+          "https://iot.hamburg.de/v1.1/Datastreams(33170)/Sensor",
+          "https://iot.hamburg.de/v1.1/Datastreams(33170)/Thing",
+          "https://iot.hamburg.de/v1.1/Datastreams(33170)/ObservedProperty"
+        ],
+        "spatial": {
+          "@id": "#location_38e54f59-e1c8-4e85-9549-500bc099d932",
+          "@type": "Location",
+          "geometry": "POINT(10.026181 53.629821)"
+        },
+        "temporal": {
+          "@type": "PeriodOfTime",
+          "dct:description": "Aggregation interval: undefined"
+        },
+        "title": "Schwerverkehr-Aufkommen an Verkehrszählstelle 0221920 im 1-Tag-Intervall",
+        "distribution": {
+          "@type": "Distribution",
+          "dct:conformsTo": {
+            "@id": "../catalogs/profile_catalog#sensorthings-api-profile"
+          },
+          "format": "http://publications.europa.eu/resource/authority/file-type/JSON",
+          "dct:rights": {
+            "@id": "http://publications.europa.eu/resource/authority/access-right/PUBLIC"
+          },
+          "accessURL": "https://iot.hamburg.de/v1.1/Datastreams(33170)/Observations",
+          "mobilityDataStandard": "../catalogs/profile_catalog#sensorthings-api-profile"
+        },
+        "dcat:keyword": [
+          "mobility",
+          "traffic",
+          "Hamburg"
+        ],
+        "landingPage": {},
+        "mobilityTheme": "https://w3id.org/mobilitydcat-ap/mobility-theme/traffic-volume"
+      }
+    },
+    {
+      "@id": "#catalogrecord_691cb981-c1a4-4546-b022-d835aef7d681",
+      "@type": "CatalogRecord",
+      "created": "2026-01-13T13:10:53.148Z",
+      "dct:language": "de",
+      "modified": "2026-01-13T13:10:53.148Z",
+      "primaryTopic": {
+        "@id": "https://iot.hamburg.de/v1.1/Datastreams(30827)",
+        "@type": "Dataset",
+        "accrualPeriodicity": "http://publications.europa.eu/resource/authority/frequency/undefined",
+        "created": "2026-01-13T13:10:53.148Z",
+        "description": "Die Anzahl der von dem Infrarotdetektor erfassten Schwerverkehrs wird für ein 1-Tag-Intervall aufsummiert.",
+        "modified": "2026-01-13T13:10:53.148Z",
+        "publisher": {
+          "@type": "Organization",
+          "name": "Freie und Hansestadt Hamburg"
+        },
+        "relation": [
+          "https://iot.hamburg.de/v1.1/Datastreams(30827)/Sensor",
+          "https://iot.hamburg.de/v1.1/Datastreams(30827)/Thing",
+          "https://iot.hamburg.de/v1.1/Datastreams(30827)/ObservedProperty"
+        ],
+        "spatial": {
+          "@id": "#location_df469c73-1988-4a0f-a209-dcdcb6faa1bd",
+          "@type": "Location",
+          "geometry": "POINT(10.117484 53.607205)"
+        },
+        "temporal": {
+          "@type": "PeriodOfTime",
+          "dct:description": "Aggregation interval: undefined"
+        },
+        "title": "Schwerverkehr-Aufkommen an Verkehrszählstelle 0239952 im 1-Tag-Intervall",
+        "distribution": {
+          "@type": "Distribution",
+          "dct:conformsTo": {
+            "@id": "../catalogs/profile_catalog#sensorthings-api-profile"
+          },
+          "format": "http://publications.europa.eu/resource/authority/file-type/JSON",
+          "dct:rights": {
+            "@id": "http://publications.europa.eu/resource/authority/access-right/PUBLIC"
+          },
+          "accessURL": "https://iot.hamburg.de/v1.1/Datastreams(30827)/Observations",
+          "mobilityDataStandard": "../catalogs/profile_catalog#sensorthings-api-profile"
+        },
+        "dcat:keyword": [
+          "mobility",
+          "traffic",
+          "Hamburg"
+        ],
+        "landingPage": {},
+        "mobilityTheme": "https://w3id.org/mobilitydcat-ap/mobility-theme/traffic-volume"
+      }
+    },
+    {
+      "@id": "#catalogrecord_96211d1f-45ef-467d-a0e9-cf77956a38f1",
+      "@type": "CatalogRecord",
+      "created": "2025-12-04T12:49:14.474Z",
+      "dct:language": "de",
+      "modified": "2025-12-04T12:49:14.474Z",
+      "primaryTopic": {
+        "@id": "https://iot.hamburg.de/v1.1/Datastreams(30823)",
+        "@type": "Dataset",
+        "accrualPeriodicity": "http://publications.europa.eu/resource/authority/frequency/undefined",
+        "created": "2025-12-04T12:49:14.474Z",
+        "description": "Die Anzahl der von dem Infrarotdetektor erfassten Schwerverkehrs wird für ein 1-Tag-Intervall aufsummiert.",
+        "modified": "2025-12-04T12:49:14.474Z",
+        "publisher": {
+          "@type": "Organization",
+          "name": "Freie und Hansestadt Hamburg"
+        },
+        "relation": [
+          "https://iot.hamburg.de/v1.1/Datastreams(30823)/Sensor",
+          "https://iot.hamburg.de/v1.1/Datastreams(30823)/Thing",
+          "https://iot.hamburg.de/v1.1/Datastreams(30823)/ObservedProperty"
+        ],
+        "spatial": {
+          "@id": "#location_b3388dd8-ab73-44ae-b1bd-d1cfa0c5a7e5",
+          "@type": "Location",
+          "geometry": "POINT(9.838006 53.574486)"
+        },
+        "temporal": {
+          "@type": "PeriodOfTime",
+          "dct:description": "Aggregation interval: undefined"
+        },
+        "title": "Schwerverkehr-Aufkommen an Verkehrszählstelle 0271932 im 1-Tag-Intervall",
+        "distribution": {
+          "@type": "Distribution",
+          "dct:conformsTo": {
+            "@id": "../catalogs/profile_catalog#sensorthings-api-profile"
+          },
+          "format": "http://publications.europa.eu/resource/authority/file-type/JSON",
+          "dct:rights": {
+            "@id": "http://publications.europa.eu/resource/authority/access-right/PUBLIC"
+          },
+          "accessURL": "https://iot.hamburg.de/v1.1/Datastreams(30823)/Observations",
+          "mobilityDataStandard": "../catalogs/profile_catalog#sensorthings-api-profile"
+        },
+        "dcat:keyword": [
+          "mobility",
+          "traffic",
+          "Hamburg"
+        ],
+        "landingPage": {},
+        "mobilityTheme": "https://w3id.org/mobilitydcat-ap/mobility-theme/traffic-volume"
+      }
+    },
+    {
+      "@id": "#catalogrecord_274b1c8e-934c-45dd-b2da-5ffbfbb4a9a4",
+      "@type": "CatalogRecord",
+      "created": "2025-12-04T12:38:28.208Z",
+      "dct:language": "de",
+      "modified": "2025-12-04T12:38:28.208Z",
+      "primaryTopic": {
+        "@id": "https://iot.hamburg.de/v1.1/Datastreams(31564)",
+        "@type": "Dataset",
+        "accrualPeriodicity": "http://publications.europa.eu/resource/authority/frequency/undefined",
+        "created": "2025-12-04T12:38:28.208Z",
+        "description": "Die Anzahl der von dem Infrarotdetektor erfassten Kfz wird für ein 1-Tag-Intervall aufsummiert.",
+        "modified": "2025-12-04T12:38:28.208Z",
+        "publisher": {
+          "@type": "Organization",
+          "name": "Freie und Hansestadt Hamburg"
+        },
+        "relation": [
+          "https://iot.hamburg.de/v1.1/Datastreams(31564)/Sensor",
+          "https://iot.hamburg.de/v1.1/Datastreams(31564)/Thing",
+          "https://iot.hamburg.de/v1.1/Datastreams(31564)/ObservedProperty"
+        ],
+        "spatial": {
+          "@id": "#location_b5f989e3-b81e-4bf4-b858-51dae7308453",
+          "@type": "Location",
+          "geometry": "POINT(9.991362 53.501024)"
+        },
+        "temporal": {
+          "@type": "PeriodOfTime",
+          "dct:description": "Aggregation interval: undefined"
+        },
+        "title": "Kfz-Aufkommen an Verkehrszählstelle 0405921 im 1-Tag-Intervall",
+        "distribution": {
+          "@type": "Distribution",
+          "dct:conformsTo": {
+            "@id": "../catalogs/profile_catalog#sensorthings-api-profile"
+          },
+          "format": "http://publications.europa.eu/resource/authority/file-type/JSON",
+          "dct:rights": {
+            "@id": "http://publications.europa.eu/resource/authority/access-right/PUBLIC"
+          },
+          "accessURL": "https://iot.hamburg.de/v1.1/Datastreams(31564)/Observations",
+          "mobilityDataStandard": "../catalogs/profile_catalog#sensorthings-api-profile"
+        },
+        "dcat:keyword": [
+          "mobility",
+          "traffic",
+          "Hamburg"
+        ],
+        "landingPage": {},
+        "mobilityTheme": "https://w3id.org/mobilitydcat-ap/mobility-theme/traffic-volume"
+      }
+    },
+    {
+      "@id": "#catalogrecord_3e1e4e9f-11b3-40bb-8962-2babc03dec9c",
+      "@type": "CatalogRecord",
+      "created": "2025-12-03T06:38:03.233Z",
+      "dct:language": "de",
+      "modified": "2025-12-03T06:38:03.233Z",
+      "primaryTopic": {
+        "@id": "https://iot.hamburg.de/v1.1/Datastreams(33435)",
+        "@type": "Dataset",
+        "accrualPeriodicity": "http://publications.europa.eu/resource/authority/frequency/undefined",
+        "created": "2025-12-03T06:38:03.233Z",
+        "description": "Die Anzahl der von dem Infrarotdetektor erfassten Schwerverkehrs wird für ein 1-Tag-Intervall aufsummiert.",
+        "modified": "2025-12-03T06:38:03.233Z",
+        "publisher": {
+          "@type": "Organization",
+          "name": "Freie und Hansestadt Hamburg"
+        },
+        "relation": [
+          "https://iot.hamburg.de/v1.1/Datastreams(33435)/Sensor",
+          "https://iot.hamburg.de/v1.1/Datastreams(33435)/Thing",
+          "https://iot.hamburg.de/v1.1/Datastreams(33435)/ObservedProperty"
+        ],
+        "spatial": {
+          "@id": "#location_181605af-8641-4d6e-8e35-c86fdf046da7",
+          "@type": "Location",
+          "geometry": "POINT(9.970257 53.583617)"
+        },
+        "temporal": {
+          "@type": "PeriodOfTime",
+          "dct:description": "Aggregation interval: undefined"
+        },
+        "title": "Schwerverkehr-Aufkommen an Verkehrszählstelle 0270952 im 1-Tag-Intervall",
+        "distribution": {
+          "@type": "Distribution",
+          "dct:conformsTo": {
+            "@id": "../catalogs/profile_catalog#sensorthings-api-profile"
+          },
+          "format": "http://publications.europa.eu/resource/authority/file-type/JSON",
+          "dct:rights": {
+            "@id": "http://publications.europa.eu/resource/authority/access-right/PUBLIC"
+          },
+          "accessURL": "https://iot.hamburg.de/v1.1/Datastreams(33435)/Observations",
+          "mobilityDataStandard": "../catalogs/profile_catalog#sensorthings-api-profile"
+        },
+        "dcat:keyword": [
+          "mobility",
+          "traffic",
+          "Hamburg"
+        ],
+        "landingPage": {},
+        "mobilityTheme": "https://w3id.org/mobilitydcat-ap/mobility-theme/traffic-volume"
+      }
+    },
+    {
+      "@id": "#catalogrecord_6e1afaa1-1dd4-4bf8-901c-461d5ad6d2f3",
+      "@type": "CatalogRecord",
+      "created": "2025-11-20T18:16:39.703Z",
+      "dct:language": "de",
+      "modified": "2025-11-20T18:16:39.703Z",
+      "primaryTopic": {
+        "@id": "https://iot.hamburg.de/v1.1/Datastreams(27822)",
+        "@type": "Dataset",
+        "accrualPeriodicity": "http://publications.europa.eu/resource/authority/frequency/undefined",
+        "created": "2025-11-20T18:16:39.703Z",
+        "description": "Die Anzahl der von dem Infrarotdetektor erfassten Kfz wird für ein 1-Tag-Intervall aufsummiert.",
+        "modified": "2025-11-20T18:16:39.703Z",
+        "publisher": {
+          "@type": "Organization",
+          "name": "Freie und Hansestadt Hamburg"
+        },
+        "relation": [
+          "https://iot.hamburg.de/v1.1/Datastreams(27822)/Sensor",
+          "https://iot.hamburg.de/v1.1/Datastreams(27822)/Thing",
+          "https://iot.hamburg.de/v1.1/Datastreams(27822)/ObservedProperty"
+        ],
+        "spatial": {
+          "@id": "#location_79e09170-97da-4526-b04c-7d01747d41ae",
+          "@type": "Location",
+          "geometry": "POINT(9.985775 53.550672)"
+        },
+        "temporal": {
+          "@type": "PeriodOfTime",
+          "dct:description": "Aggregation interval: undefined"
+        },
+        "title": "Kfz-Aufkommen an Verkehrszählstelle 0274921 im 1-Tag-Intervall",
+        "distribution": {
+          "@type": "Distribution",
+          "dct:conformsTo": {
+            "@id": "../catalogs/profile_catalog#sensorthings-api-profile"
+          },
+          "format": "http://publications.europa.eu/resource/authority/file-type/JSON",
+          "dct:rights": {
+            "@id": "http://publications.europa.eu/resource/authority/access-right/PUBLIC"
+          },
+          "accessURL": "https://iot.hamburg.de/v1.1/Datastreams(27822)/Observations",
+          "mobilityDataStandard": "../catalogs/profile_catalog#sensorthings-api-profile"
+        },
+        "dcat:keyword": [
+          "mobility",
+          "traffic",
+          "Hamburg"
+        ],
+        "landingPage": {},
+        "mobilityTheme": "https://w3id.org/mobilitydcat-ap/mobility-theme/traffic-volume"
+      }
+    },
+    {
+      "@id": "#catalogrecord_9854fc2d-4d06-4c70-b32c-0163b1afd22d",
+      "@type": "CatalogRecord",
+      "created": "2025-10-20T18:50:05.576Z",
+      "dct:language": "de",
+      "modified": "2025-10-20T18:50:05.576Z",
+      "primaryTopic": {
+        "@id": "https://iot.hamburg.de/v1.1/Datastreams(30251)",
+        "@type": "Dataset",
+        "accrualPeriodicity": "http://publications.europa.eu/resource/authority/frequency/undefined",
+        "created": "2025-10-20T18:50:05.576Z",
+        "description": "Die Anzahl der von dem Infrarotdetektor erfassten Kfz wird für ein 1-Tag-Intervall aufsummiert.",
+        "modified": "2025-10-20T18:50:05.576Z",
+        "publisher": {
+          "@type": "Organization",
+          "name": "Freie und Hansestadt Hamburg"
+        },
+        "relation": [
+          "https://iot.hamburg.de/v1.1/Datastreams(30251)/Sensor",
+          "https://iot.hamburg.de/v1.1/Datastreams(30251)/Thing",
+          "https://iot.hamburg.de/v1.1/Datastreams(30251)/ObservedProperty"
+        ],
+        "spatial": {
+          "@id": "#location_a269a8eb-9c46-40b7-a5f8-c611cb7381d2",
+          "@type": "Location",
+          "geometry": "POINT(9.93105 53.425722)"
+        },
+        "temporal": {
+          "@type": "PeriodOfTime",
+          "dct:description": "Aggregation interval: undefined"
+        },
+        "title": "Kfz-Aufkommen an Verkehrszählstelle 0378962 im 1-Tag-Intervall",
+        "distribution": {
+          "@type": "Distribution",
+          "dct:conformsTo": {
+            "@id": "../catalogs/profile_catalog#sensorthings-api-profile"
+          },
+          "format": "http://publications.europa.eu/resource/authority/file-type/JSON",
+          "dct:rights": {
+            "@id": "http://publications.europa.eu/resource/authority/access-right/PUBLIC"
+          },
+          "accessURL": "https://iot.hamburg.de/v1.1/Datastreams(30251)/Observations",
+          "mobilityDataStandard": "../catalogs/profile_catalog#sensorthings-api-profile"
+        },
+        "dcat:keyword": [
+          "mobility",
+          "traffic",
+          "Hamburg"
+        ],
+        "landingPage": {},
+        "mobilityTheme": "https://w3id.org/mobilitydcat-ap/mobility-theme/traffic-volume"
+      }
+    }
+  ],
+  "homepage": "catalog"
+}

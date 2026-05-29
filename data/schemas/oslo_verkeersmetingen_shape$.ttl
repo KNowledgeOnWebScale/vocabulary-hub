@@ -1,0 +1,146 @@
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix sosa: <http://www.w3.org/ns/sosa/> .
+@prefix time: <http://www.w3.org/2006/time#> .
+@prefix geo:  <http://www.opengis.net/ont/geosparql#> .
+
+@prefix vm:   <https://data.vlaanderen.be/ns/verkeersmetingen#> .
+
+vm:VerkeersmetingShape
+    a sh:NodeShape ;
+    sh:targetClass vm:Verkeersmeting ;
+
+    ## Identificatie
+    sh:property [
+        sh:path dct:identifier ;
+        sh:datatype xsd:string ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+    ] ;
+
+    ## Tijdstip van waarneming
+    sh:property [
+        sh:path sosa:phenomenonTime ;
+        sh:datatype xsd:dateTime ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+    ] ;
+
+    ## Gemeten waarde (verplicht)
+    sh:property [
+        sh:path sosa:hasResult ;
+        sh:node vm:MeetwaardeShape ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+    ] ;
+
+    ## Meetpunt (verplicht)
+    sh:property [
+        sh:path sosa:madeBySensor ;
+        sh:class vm:Meetpunt ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+    ] ;
+.
+
+vm:MeetwaardeShape
+    a sh:NodeShape ;
+    sh:targetClass vm:Meetwaarde ;
+
+    sh:property [
+        sh:path rdf:value ;
+        sh:datatype xsd:integer ;
+        sh:minInclusive 0 ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+    ] ;
+
+    sh:property [
+        sh:path vm:eenheid ;
+        sh:datatype xsd:string ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+    ] ;
+
+    sh:property [
+        sh:path vm:grootheid ;
+        sh:datatype xsd:string ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+    ] ;
+.
+
+vm:MeetpuntShape
+    a sh:NodeShape ;
+    sh:targetClass vm:Meetpunt ;
+
+    sh:property [
+        sh:path dct:identifier ;
+        sh:datatype xsd:string ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+    ] ;
+
+    ## Ruimtelijke ligging
+    sh:property [
+        sh:path geo:hasGeometry ;
+        sh:node vm:GeometryShape ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+    ] ;
+
+    ## Sensor
+    sh:property [
+        sh:path sosa:hosts ;
+        sh:class vm:Sensor ;
+        sh:minCount 0 ;
+    ] ;
+.
+
+vm:SensorShape
+    a sh:NodeShape ;
+    sh:targetClass vm:Sensor ;
+
+    sh:property [
+        sh:path dct:identifier ;
+        sh:datatype xsd:string ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+    ] ;
+
+    sh:property [
+        sh:path dct:type ;
+        sh:datatype xsd:string ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+    ] ;
+
+    sh:property [
+        sh:path prov:wasAssociatedWith ;
+        sh:datatype xsd:string ;
+        sh:minCount 0 ;
+    ] ;
+.
+
+vm:GeometryShape
+    a sh:NodeShape ;
+    sh:targetClass geo:Geometry ;
+
+    sh:property [
+        sh:path geo:asWKT ;
+        sh:datatype geo:wktLiteral ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+    ] ;
+.
+
+vm:VerkeersmetingTypeConstraint
+    a sh:NodeShape ;
+    sh:targetSubjectsOf sosa:hasResult ;
+    sh:property [
+        sh:path rdf:type ;
+        sh:hasValue vm:Verkeersmeting ;
+    ] .

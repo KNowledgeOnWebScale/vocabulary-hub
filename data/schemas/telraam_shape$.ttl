@@ -1,0 +1,89 @@
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix time: <http://www.w3.org/2006/time#> .
+@prefix geo:  <http://www.opengis.net/ont/geosparql#> .
+
+@prefix tel:  <https://telraam.net/ns#> .
+
+tel:TelraamMeasurementShape
+    a sh:NodeShape ;
+    sh:targetClass tel:Measurement ;
+
+    ## Identifier (event ID in the LDES)
+    sh:property [
+        sh:path dct:identifier ;
+        sh:datatype xsd:string ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+    ] ;
+
+    ## Time interval (mandatory)
+    sh:property [
+        sh:path time:hasBeginning ;
+        sh:datatype xsd:dateTime ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+    ] ;
+    sh:property [
+        sh:path time:hasEnd ;
+        sh:datatype xsd:dateTime ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+    ] ;
+
+    ## Location / road segment
+    sh:property [
+        sh:path tel:roadSegment ;
+        sh:class tel:RoadSegment ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+    ] ;
+
+    ## Modal counts (aggregated)
+    sh:property [
+        sh:path tel:counts ;
+        sh:node tel:ModalCountsShape ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+    ] ;
+.
+
+tel:ModalCountsShape
+    a sh:NodeShape ;
+
+    ## Each modal property is optional but numeric
+    sh:property [
+        sh:path tel:pedestrianCount ;
+        sh:datatype xsd:integer ;
+        sh:minInclusive 0 ;
+    ] ;
+    sh:property [
+        sh:path tel:bikeCount ;
+        sh:datatype xsd:integer ;
+        sh:minInclusive 0 ;
+    ] ;
+    sh:property [
+        sh:path tel:carCount ;
+        sh:datatype xsd:integer ;
+        sh:minInclusive 0 ;
+    ] ;
+    sh:property [
+        sh:path tel:heavyVehicleCount ;
+        sh:datatype xsd:integer ;
+        sh:minInclusive 0 ;
+    ] ;
+.
+
+tel:RoadSegmentShape
+    a sh:NodeShape ;
+    sh:targetClass tel:RoadSegment ;
+
+    sh:property [
+        sh:path geo:hasGeometry ;
+        sh:class geo:Geometry ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+    ] ;
+.
