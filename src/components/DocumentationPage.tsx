@@ -50,7 +50,7 @@ services:
 To add an (LDES) DCAT-AP feed to the system
 
 1. Navigate tot he **Data Portal** page
-2. Click "Add Feed" button
+2. Click "Add Catalog" button
 3. Add the URL of the (LDES) DCAT-AP feed
 4. The system will automatically discover and list available datasets
 
