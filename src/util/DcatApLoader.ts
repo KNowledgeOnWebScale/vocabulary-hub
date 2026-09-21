@@ -10,9 +10,8 @@
 *
 * Works in modern browsers with a bundler (Vite/Webpack/Rollup) and in Node 18+.
 *
-* Optional dependencies (recommended):
-*   npm i n3 jsonld
-*   (optional) npm i rdfxml-streaming-parser
+* Fetching and parsing are delegated to `rdf-dereference`, which negotiates
+* content and selects a parser for whatever the server returns.
 *
 * Usage:
 *   import { DcatApClient } from "./dcatap-loader.js";
@@ -28,10 +27,10 @@
 *   }
 */
 
+import { dereferenceQuads } from "./rdf";
 import { Dataset } from "./types";
 
-// Minimal local shapes to avoid depending on external n3 types in this module
-// We only need a tiny subset of RDF/JS term/quad structure here.
+// Minimal local shapes covering the subset of RDF/JS terms and quads used here.
 type TermLike = {
     termType: string;
     value: string;
@@ -290,7 +289,7 @@ function parseLinkHeader(linkHeader: string, baseUrl: string): ParseLinkHeaderEn
 * Minimal RDF graph index around RDF/JS terms
 * - quads: {subject, predicate, object, graph}
 */
-class GraphIndex {
+export class GraphIndex {
     quads: QuadLike[];
     spo: Map<string, Map<string, TermLike[]>>;
     types: Map<string, Set<string>>
@@ -783,109 +782,11 @@ function findTreeViewBootstrap(graph: GraphIndex, baseUrl: string): string[] {
     return [...new Set(filtered)];
 }
 
-async function ensureParsers() {
-    // We use dynamic imports so the same file can be used in browsers with bundlers.
-    let N3 = null;
-    try {
-        N3 = await import("n3");
-    } catch {
-        // no-op
-    }
-    let jsonld = null;
-    try {
-        jsonld = await import("jsonld");
-    } catch {
-        // no-op
-    }
-    let rdfxmlParser = null;
-    try {
-        rdfxmlParser = await import("rdfxml-streaming-parser");
-    } catch {
-        // no-op
-    }
-    return { N3, jsonld, rdfxmlParser };
+function toHeaderRecord(headers: HeadersInit | undefined): Record<string, string> | undefined {
+  if (!headers) return undefined;
+  return Object.fromEntries(new Headers(headers).entries());
 }
 
-async function parseRdf(response: Response, url: string): Promise<QuadLike[]> {
-    const ct = (response.headers.get("content-type") || "").toLowerCase();
-    const { N3, jsonld, rdfxmlParser } = await ensureParsers();
-    
-    // JSON-LD
-    if (ct.includes("application/ld+json") || ct.includes("application/json") || ct.includes("+json")) {
-        const text = await response.text();
-        if (!jsonld || !N3) {
-            throw new Error("Parsing JSON-LD requires optional dependencies: `jsonld` and `n3`.");
-        }
-        const doc = JSON.parse(text);
-        const nquads = await jsonld.default.toRDF(doc, { format: "application/n-quads", base: url });
-        const parser = new N3.Parser({ format: "N-Quads", baseIRI: url });
-        return parser.parse(nquads);
-    }
-    
-    // RDF/XML (stream if possible)
-    if (ct.includes("rdf+xml") || ct.includes("application/xml") || ct.includes("text/xml")) {
-        if (!rdfxmlParser) {
-            throw new Error("Parsing RDF/XML requires optional dependency: `rdfxml-streaming-parser`.");
-        }
-        
-        const { RdfXmlParser } = rdfxmlParser;
-        const parser = new RdfXmlParser({ baseIRI: url });
-            const quads: QuadLike[] = [];
-        
-        await new Promise((resolve, reject) => {
-            parser.on("data", (q: any) => quads.push(q));
-            parser.on("error", reject);
-            parser.on("end", resolve);
-            
-            // Browser ReadableStream
-            if (response.body && typeof response.body.getReader === "function") {
-                const reader = response.body.getReader();
-                (async () => {
-                    try {
-                        for (;;) {
-                            const { value, done } = await reader.read();
-                            if (done) break;
-                            parser.write(value); // Uint8Array is OK
-                        }
-                        parser.end();
-                    } catch (e) {
-                        reject(e);
-                    }
-                })();
-                return;
-            }
-            
-            // Fallback: read as text (only if we can't stream)
-            (async () => {
-                try {
-                    const text = await response.text();
-                    parser.write(text);
-                    parser.end();
-                } catch (e) {
-                    reject(e);
-                }
-            })();
-        });
-        
-        return quads;
-    }
-    
-    // Turtle / TriG / N-Triples / N-Quads (default)
-    if (!N3) {
-        throw new Error("Parsing Turtle/N-Triples requires optional dependency: `n3`.");
-    }
-    
-    const text = await response.text();
-    const format =
-    ct.includes("trig") ? "application/trig" :
-    ct.includes("n-quads") ? "N-Quads" :
-    ct.includes("n-triples") ? "N-Triples" :
-    ct.includes("turtle") ? "text/turtle" :
-    undefined;
-    
-    const parser = new N3.Parser({ format, baseIRI: url });
-    return parser.parse(text);
-}
 export class DcatApClient {
   private _cache: Map<string, FetchRdfResult>;
   public options: Required<Omit<DcatApClientOptions, "fetchOptions">> & { fetchOptions: RequestInit };
@@ -904,28 +805,13 @@ export class DcatApClient {
   private async _fetchRdf(url: string): Promise<FetchRdfResult> {
     if (this._cache.has(url)) return this._cache.get(url)!;
 
-    const res = await fetch(url, {
-      ...this.options.fetchOptions,
-      headers: {
-        Accept: [
-          "application/ld+json",
-          "text/turtle",
-          "application/n-quads",
-          "application/n-triples",
-          "application/trig",
-          "application/rdf+xml",
-          "application/xml;q=0.8",
-          "*/*;q=0.1",
-        ].join(", "),
-        ...(this.options.fetchOptions.headers || {}),
-      },
+    const { quads, headers } = await dereferenceQuads(url, {
+      method: this.options.fetchOptions.method,
+      headers: toHeaderRecord(this.options.fetchOptions.headers),
     });
 
-    if (!res.ok) throw new Error(`Fetch failed (${res.status}) for ${url}`);
-
-    const quads = await parseRdf(res, url);
     const graph = new GraphIndex(quads);
-    const value: FetchRdfResult = { url, graph, headers: res.headers };
+    const value: FetchRdfResult = { url, graph, headers: headers ?? new Headers() };
     this._cache.set(url, value);
     return value;
   }
@@ -981,6 +867,15 @@ export class DcatApClient {
         if (next && !visitedPages.has(next)) queue.push(next);
       }
     }
+  }
+
+  /**
+   * Fetch (or return the cached) parsed graph for a page. Pages already visited
+   * by `iterDatasets` are served from the cache, so callers that need more than
+   * the dataset view do not pay for a second request.
+   */
+  public async fetchGraph(url: string): Promise<FetchRdfResult> {
+    return this._fetchRdf(url);
   }
 
   public async loadAllDatasets(startUrl: string): Promise<DcatApDatasetItem[]> {

@@ -11,6 +11,7 @@
 
 import {
   DcatApClient,
+  GraphIndex,
   // types
   DcatApClientOptions,
   DcatApDatasetItem,
@@ -61,13 +62,8 @@ export class LdesDcatApMaterializer {
   /**
    * Materialize an LDES-DCAT-AP feed.
    *
-   * Note: We need the action type, but your DcatApClient currently yields only
-   * dataset objects. So we infer action by *fetching the page once more* and
-   * analyzing ActivityStreams triples. For simplicity, we do that with `fetch()`
-   * + a tiny “string contains” approach on TriG/Turtle.
-   *
-   * If you'd like, we can instead expose `_fetchRdf()` / GraphIndex from the loader
-   * to do this properly without extra network calls.
+   * Actions are read from the ActivityStreams triples of each page, reusing the
+   * graph the client already parsed and cached while iterating datasets.
    */
   public async materialize(startUrl: string): Promise<LdesMaterializeResult> {
     const byId = new Map<string, MaterializedEntry>();
@@ -115,93 +111,43 @@ export class LdesDcatApMaterializer {
   }
 
   /**
-   * Build a mapping datasetIri -> action for a specific page.
-   *
-   * Minimal & robust enough for typical LDES-DCAT-AP feeds:
-   * - look for `a <...#Create|Update|Delete>`
-   * - look for `<...#object> <DATASET_IRI>`
-   *
-   * Works for TriG/Turtle content. If content is JSON-LD/RDFXML, you’ll want
-   * the “proper” graph-based approach (see note above).
+   * Build a mapping datasetIri -> action for a specific page, from the page's
+   * ActivityStreams triples. Works for every serialization the client can parse,
+   * and blank-node activities are handled like named ones.
    */
   private async buildActionMapForPage(pageUrl: string): Promise<Map<string, LdesAction>> {
-    const res = await fetch(pageUrl, {
-      headers: {
-        Accept: [
-          "application/trig",
-          "text/turtle",
-          "application/n-quads",
-          "application/n-triples",
-          "application/ld+json",
-          "application/rdf+xml",
-          "*/*;q=0.1",
-        ].join(", "),
-      },
-    });
-    if (!res.ok) return new Map();
+    const actionMap = new Map<string, LdesAction>();
 
-    const ct = (res.headers.get("content-type") || "").toLowerCase();
-    // This “simple version” targets trig/ttl. For JSON-LD/RDFXML, return UNKNOWN.
-    if (!(ct.includes("trig") || ct.includes("turtle") || ct.includes("n-quads") || ct.includes("n-triples"))) {
-      return new Map();
+    let graph: GraphIndex;
+    try {
+      ({ graph } = await this.client.fetchGraph(pageUrl));
+    } catch {
+      return actionMap;
     }
 
-    const text = await res.text();
-    return parseActionMapFromRdfText(text);
+    for (const subject of graph.subjects()) {
+      const action = actionForSubject(graph, subject);
+      if (action === "UNKNOWN") continue;
+
+      for (const object of graph.objects(subject, AS_OBJECT)) {
+        if (object?.termType !== "NamedNode") continue;
+        // Prefer DELETE > UPDATE > CREATE when a page states several actions.
+        actionMap.set(object.value, pickStronger(actionMap.get(object.value), action));
+      }
+    }
+
+    return actionMap;
   }
 }
 
-/** Minimal parser for Create/Update/Delete+object pairs in trig/ttl text */
-function parseActionMapFromRdfText(text: string): Map<string, LdesAction> {
-  const AS = "https://www.w3.org/ns/activitystreams#";
-  const createIri = `${AS}Create`;
-  const updateIri = `${AS}Update`;
-  const deleteIri = `${AS}Delete`;
-  const objectIri = `${AS}object`;
+const AS = "https://www.w3.org/ns/activitystreams#";
+const AS_OBJECT = `${AS}object`;
 
-  // Find blocks of the form:
-  // <member> a <...Create>; <...object> <dataset> ;
-  // We use a conservative regex to find dataset IRIs near object predicate
-  const actionMap = new Map<string, LdesAction>();
-
-  const typeRegex = /a\s*<([^>]+)>\s*;/g;
-  const objectRegex = new RegExp(`<${objectIri}>\\s*<([^>]+)>`, "g");
-
-  // We do a simple “window scan”: find each occurrence of as:object and look backwards
-  // a bit for the nearest as:Create/Update/Delete type.
-  const lines = text.split(/\r?\n/);
-
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i];
-
-    let om: RegExpExecArray | null;
-    objectRegex.lastIndex = 0;
-    while ((om = objectRegex.exec(line))) {
-      const datasetIri = om[1];
-
-      // scan a few lines backwards to find a type
-      let action: LdesAction = "UNKNOWN";
-      for (let j = i; j >= 0 && j >= i - 12; j--) {
-        const l = lines[j];
-        let tm: RegExpExecArray | null;
-        typeRegex.lastIndex = 0;
-        while ((tm = typeRegex.exec(l))) {
-          const t = tm[1];
-          if (t === createIri) action = "CREATE";
-          else if (t === updateIri) action = "UPDATE";
-          else if (t === deleteIri) action = "DELETE";
-          if (action !== "UNKNOWN") break;
-        }
-        if (action !== "UNKNOWN") break;
-      }
-
-      // Prefer DELETE > UPDATE > CREATE if multiple statements appear across the page
-      const prev = actionMap.get(datasetIri);
-      actionMap.set(datasetIri, pickStronger(prev, action));
-    }
-  }
-
-  return actionMap;
+function actionForSubject(graph: GraphIndex, subject: string): LdesAction {
+  if (graph.hasType(subject, `${AS}Delete`)) return "DELETE";
+  if (graph.hasType(subject, `${AS}Update`)) return "UPDATE";
+  if (graph.hasType(subject, `${AS}Create`)) return "CREATE";
+  return "UNKNOWN";
 }
 
 function pickStronger(a?: LdesAction, b?: LdesAction): LdesAction {

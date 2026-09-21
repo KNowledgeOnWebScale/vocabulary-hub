@@ -1,5 +1,6 @@
-import { Store, type BlankNode, type NamedNode, type Quad, type Term } from "n3";
-import { Pipeline, Dataset, CompactObject, Profile } from "./types";
+import type { Quad } from "@rdfjs/types";
+import { createStore } from "./rdf";
+import { Dataset, CompactObject, Profile } from "./types";
 import { extractObject, getMembers, isUrl } from "./util";
 
 // IRIs
@@ -19,7 +20,7 @@ export async function * extractDatasets(feedURL: string, feedId: string) {
         console.error('Could not find member quads for', member.value?.id)
         continue
     }
-    const store = new Store(quads)
+    const store = createStore(quads)
 
     const objectRoots = quads.filter(q => q.predicate.value === RDF_TYPE && q.object.value === DCAT_DATASET)
     if (!objectRoots || !Array.isArray(objectRoots) || objectRoots.length !== 1) {

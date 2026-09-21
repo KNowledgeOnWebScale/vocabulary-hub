@@ -1,6 +1,6 @@
 // Core type definitions for the Data Management Portal
 
-import type { Quad } from "n3";
+import type { Quad } from "@rdfjs/types";
 
 // ============================================================================
 // Pipeline Types

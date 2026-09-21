@@ -1,4 +1,4 @@
-import { Quad } from "n3"
+import type { Quad } from "@rdfjs/types"
 
 const DIRECT_PIPELINE_IMAGE = "ghcr.io/dexagod/ldes-to-graphstore-pipeline:latest"
 const DUMP_PIPELINE_IMAGE = "ghcr.io/dexagod/dump-sparql-graphstore-pipeline:latest"

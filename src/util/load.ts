@@ -40,7 +40,7 @@ export async function * loadFeed(feed: Feed) {
 
 
 // // dcat-compact.ts
-// import type { Quad, NamedNode, BlankNode, Literal } from "n3";
+// import type { Quad, NamedNode, BlankNode, Literal } from "@rdfjs/types";
 // import { replicateLDES } from "ldes-client";
 // import type { Dataset, Scalar, CompactObject, CompactDatasetJSON } from "./types";
 

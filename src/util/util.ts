@@ -1,8 +1,13 @@
-import { DataFactory, Quad, Store, Term } from "n3";
-import { rdfParser } from "rdf-parse"
+import type { Quad, Term } from "@rdfjs/types";
+import {
+  DataFactory,
+  createStore,
+  dereferenceQuads,
+  getObjects,
+  getSubjects,
+  type QuadStore,
+} from "./rdf";
 import { CompactObject, Feed, Scalar } from "./types";
-import { Stream } from "@rdfjs/types";
-import { getEnabledCategories } from "node:trace_events";
 
 const RDF_TYPE = "http://www.w3.org/1999/02/22-rdf-syntax-ns#type";
 const DCAT_DATASET = "http://www.w3.org/ns/dcat#Dataset";
@@ -26,7 +31,7 @@ const NUMERIC_DATATYPES = new Set<string>([
   "http://www.w3.org/2001/XMLSchema#float"
 ]);
 
-export function extractObject(root: Term, store: Store, followNamedNodes: boolean = true, visited = new Set()): CompactObject {
+export function extractObject(root: Term, store: QuadStore, followNamedNodes: boolean = true, visited = new Set()): CompactObject {
   let object = { id: root.value };
   if (visited.has(root.value)) return object
   visited.add(root.value)
@@ -121,19 +126,6 @@ function addValue(
   }
 }
 
-function guessFormat(contentType: string | null, url: string): string {
-  const ct = (contentType || "").toLowerCase();
-  
-  if (ct.includes("trig")) return "application/trig";
-  if (ct.includes("turtle")) return "text/turtle";
-  
-  if (url.endsWith(".trig")) return "application/trig";
-  if (url.endsWith(".ttl")) return "text/turtle";
-  
-  // Fallback: turtle is a safe default
-  return "text/turtle";
-}
-
 export async function getPipelineFeed(url: string){
   
   let quads = await fetchRDF(url)
@@ -143,11 +135,11 @@ export async function getPipelineFeed(url: string){
   ? DataFactory.quad(q.subject, q.predicate, DataFactory.namedNode(q.object.value.split(url)[1]), q.graph)
   : q)
   
-  const store = new Store();
-  store.addQuads(quads);
+  const store = createStore(quads);
   
   // TODO:: MAKE THIS FOLLOW RELATIONS OR STH
-  const feedIds = store.getSubjects(
+  const feedIds = getSubjects(
+      store,
     DataFactory.namedNode(RDF_TYPE), 
     DataFactory.namedNode("https://w3id.org/ldes#EventStream"), 
     null
@@ -158,7 +150,8 @@ export async function getPipelineFeed(url: string){
   
   const feed: Feed = {
     id: feedId.value,
-    name: store.getObjects(
+    name: getObjects(
+        store,
       feedId,
       DataFactory.namedNode('http://purl.org/dc/terms/title'), 
       null)[0]?.value,
@@ -172,21 +165,20 @@ export async function getPipelineFeed(url: string){
   export async function getFeed(url: string) {
     
     let quads = await fetchRDF(url)
-    const store = new Store();
-    store.addQuads(quads);
+    const store = createStore(quads);
     
     try {
       // try the catalog approach
-      const catalog = store.getQuads(null, RDF_TYPE, DCAT_CATALOG, null)[0]?.subject
-      const ldes = store.getQuads(null, RDF_TYPE, LDES_EVENTSTREAM, null)[0]?.subject
+      const catalog = store.getQuads(null, DataFactory.namedNode(RDF_TYPE), DataFactory.namedNode(DCAT_CATALOG), null)[0]?.subject
+      const ldes = store.getQuads(null, DataFactory.namedNode(RDF_TYPE), DataFactory.namedNode(LDES_EVENTSTREAM), null)[0]?.subject
       if (!catalog) throw new Error('No dcat:Catalog entity found.')
-        const titles = store.getQuads(catalog, "http://purl.org/dc/terms/title", null, null).map(q => q.object);
+        const titles = store.getQuads(catalog, DataFactory.namedNode('http://purl.org/dc/terms/title'), null, null).map(q => q.object);
       
       const languagedTitle = getLanguageString(titles)
       
       const feed: Feed = {
         id: catalog.value,
-        name: store.getObjects( catalog, DataFactory.namedNode('http://purl.org/dc/terms/title'),  null)[0]?.value,
+        name: getObjects(store, catalog, DataFactory.namedNode('http://purl.org/dc/terms/title'),  null)[0]?.value,
         url,
         active: true,
         quads,
@@ -207,7 +199,8 @@ export async function getPipelineFeed(url: string){
     
     
     // TODO:: MAKE THIS FOLLOW RELATIONS OR STH
-    const feedIds = store.getSubjects(
+    const feedIds = getSubjects(
+      store,
       DataFactory.namedNode(RDF_TYPE), 
       DataFactory.namedNode("https://w3id.org/ldes#EventStream"), 
       null
@@ -218,12 +211,14 @@ export async function getPipelineFeed(url: string){
     
     const feed: Feed = {
       id: feedId.value,
-      name: store.getObjects(
+      name: getObjects(
+        store,
         feedId,
         DataFactory.namedNode('http://purl.org/dc/terms/title'), 
         null)[0]?.value,
         url,
         active: true,
+        isLdesFeed: true,
       }
       return feed
     }
@@ -233,15 +228,14 @@ export async function getPipelineFeed(url: string){
       
       const quads = await fetchRDF(url);
       
-      const store = new Store();
-      store.addQuads(quads);
+      const store = createStore(quads);
       
       // TODO:: MAKE THIS FOLLOW RELATIONS OR STH
       
-      const members = store.getObjects(null, DataFactory.namedNode('https://w3id.org/tree#member'), null)
+      const members = getObjects(store, null, DataFactory.namedNode('https://w3id.org/tree#member'), null)
       let memberObjects = members.map(member => { 
         return ({ graph: member, object: 
-          store.getObjects(member, DataFactory.namedNode("https://www.w3.org/ns/activitystreams#object"), null)
+          getObjects(store, member, DataFactory.namedNode("https://www.w3.org/ns/activitystreams#object"), null)
         })
       })
       
@@ -264,8 +258,8 @@ export async function getPipelineFeed(url: string){
       }
     }
     
-    export function getDcatEntries(store: Store, exportedIds: string[] ) { 
-      const memberIds = store.getSubjects(DataFactory.namedNode(RDF_TYPE), DataFactory.namedNode(DCAT_DATASET), null)
+    export function getDcatEntries(store: QuadStore, exportedIds: string[] ) { 
+      const memberIds = getSubjects(store, DataFactory.namedNode(RDF_TYPE), DataFactory.namedNode(DCAT_DATASET), null)
       const entries = []
       for (const memberId of memberIds) {
         if (exportedIds.indexOf(memberId.value) === -1) {
@@ -277,7 +271,7 @@ export async function getPipelineFeed(url: string){
       return entries
     }
     
-    function extractEntityQuads(store: Store, root: Term, subjects: string[] = []) {
+    function extractEntityQuads(store: QuadStore, root: Term, subjects: string[] = []) {
       if (subjects.indexOf(root.value) !== -1) return [];
       const quads = store.getQuads(root, null, null, null);
       let newQuads: Quad[] = []
@@ -301,53 +295,13 @@ export async function getPipelineFeed(url: string){
     
     
     
-    function isNode() {
-      return typeof process !== "undefined" && !!process.versions?.node;
-    }
-    
-    async function stringToTextStream(text: string) {
-      if (isNode()) {
-        const { Readable } = await import("node:stream");
-        // Emits strings -> qualifies as a "text stream" for rdf-parse
-        return Readable.from([text]);
-      }
-      
-      // Browser: use a stream implementation that works in browsers
-      const { Readable } = await import("readable-stream"); // npm i readable-stream
-      const rs = new Readable({ read() {} });
-      rs.push(text);
-      rs.push(null);
-      return rs;
-    }
-    
-    export async function fetchRDF(url: string ) {
-      const res = await fetch(url, {
-        headers: {
-          accept: "application/rdf+xml, text/turtle;q=0.9, application/ld+json;q=0.9, */*;q=0.1",
-        },
-      });
-      if (!res.ok) throw new Error(`HTTP ${res.status} ${res.statusText}`);
-      
-      let contentType = (res.headers.get("content-type") ?? "").split(";")[0];
-      if (contentType === 'text/xml') contentType = "application/rdf+xml";
-      
-      const text = await res.text();
-      const textStream = await stringToTextStream(text);
-      
-      
-      const quadStream = rdfParser.parse(textStream, {
-        // For your DCAT.xml it’s often safest to force RDF/XML:
-        contentType: contentType || "application/rdf+xml",
-        baseIRI: res.url,
-        path: res.url,
-      });
-      
-      return new Promise((resolve, reject) => {
-        const quads: Quad[] = [];
-        quadStream.on("data", (q) => quads.push(q));
-        quadStream.on("error", reject);
-        quadStream.on("end", () => resolve(quads));
-      }) as Promise<Quad[]>;
+    /**
+     * Fetch and parse a remote RDF resource. Content negotiation and parser
+     * selection are handled by rdf-dereference.
+     */
+    export async function fetchRDF(url: string): Promise<Quad[]> {
+      const { quads } = await dereferenceQuads(url);
+      return quads;
     }
     
     export function getLanguageString(terms: Term[]): string {

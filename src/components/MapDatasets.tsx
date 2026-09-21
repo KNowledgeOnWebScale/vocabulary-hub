@@ -2,7 +2,6 @@ import { useState, useEffect } from 'react';
 import { Download, Package } from 'lucide-react';
 import { Profile, Pipeline, Dataset, Feed } from '../util/types';
 import { Textarea } from './ui/textarea';
-import * as N3 from "n3"
 import { createUpdateString, postResourceAndGetLocation, updateFeed } from '../util/FeedUpdater';
 
 // import { createRequire } from "node:module";

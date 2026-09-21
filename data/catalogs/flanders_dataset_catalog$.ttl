@@ -24,7 +24,7 @@
     dct:identifier <http://publications.europa.eu/resource/authority/country/BEL>;
     dct:inScheme <http://publications.europa.eu/resource/authority/country>
   ];
-  dcat:dataset :telraam_dataset, .
+  dcat:dataset :telraam_dataset .
 
 :telraam_dataset a dcat:Dataset ;
   dct:title "Telraam verkeerstellingen Belgie"@en ;

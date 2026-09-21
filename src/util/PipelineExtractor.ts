@@ -1,5 +1,6 @@
-import { Store, type BlankNode, type NamedNode, type Quad, type Term } from "n3";
-import { Pipeline, Dataset, CompactObject, Profile } from "./types";
+import type { Quad } from "@rdfjs/types";
+import { createStore } from "./rdf";
+import { Pipeline, Profile } from "./types";
 import { extractObject, getMembers, isUrl } from "./util";
 
 // IRIs
@@ -17,7 +18,7 @@ export async function * extractPipelines(feedURL: string, feedId: string) {
             console.error('Could not find member quads for', member.value?.id)
             continue
         }
-        const store = new Store(quads)
+        const store = createStore(quads)
 
         const objectRoots = quads.filter(q => q.predicate.value === RDF_TYPE && q.object.value === SMAP_ALIGNMENT_PIPELINE)
         if (!objectRoots || !Array.isArray(objectRoots) || objectRoots.length !== 1) {
