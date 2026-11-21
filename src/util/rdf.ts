@@ -7,7 +7,7 @@
  * format-specific parser has to be wired up anywhere else in this codebase.
  */
 
-import { rdfDereferencer, type IDereferenceOptions } from "rdf-dereference";
+import type { IDereferenceOptions } from "rdf-dereference";
 import { DataFactory as RdfDataFactory } from "rdf-data-factory";
 import { RdfStore } from "rdf-stores";
 import type { Quad, Term } from "@rdfjs/types";
@@ -46,11 +46,24 @@ const rdfFetch: typeof fetch = async (input, init) => {
   });
 };
 
+/**
+ * rdf-dereference pulls in the whole Comunica actor stack (~900 kB), which is
+ * only needed once the app actually fetches RDF. Loading it on first use keeps
+ * it out of the initial bundle; the module is cached after the first call.
+ */
+let dereferencerModule: Promise<typeof import("rdf-dereference")> | null = null;
+
+function loadDereferencer(): Promise<typeof import("rdf-dereference")> {
+  dereferencerModule ??= import("rdf-dereference");
+  return dereferencerModule;
+}
+
 /** Dereference a URL and collect the resulting quads. */
 export async function dereferenceQuads(
   url: string,
   options: IDereferenceOptions = {}
 ): Promise<DereferencedRdf> {
+  const { rdfDereferencer } = await loadDereferencer();
   const result = await rdfDereferencer.dereference(url, { fetch: rdfFetch, ...options });
 
   const quads = await new Promise<Quad[]>((resolve, reject) => {
