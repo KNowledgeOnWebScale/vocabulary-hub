@@ -1,0 +1,1 @@
+import{n as e}from"./rolldown-runtime-BCiCTKAo.js";import{Mj as t,jj as n}from"./standaloneServices-CXF9NsOa.js";var r,i=e((()=>{t(),r=n(`hostColorSchemeService`)})),a,o=e((()=>{t(),a=n(`preferencesService`)}));export{i,o as n,r,a as t};

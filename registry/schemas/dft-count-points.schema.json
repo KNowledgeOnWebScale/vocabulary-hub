@@ -1,0 +1,247 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DfT road traffic statistics: count points",
+  "description": "A page of the count points of the Department for Transport's road traffic statistics for Great Britain: the points on the road network where traffic is counted, with their road and location.",
+  "$comment": "A page of GET https://roadtraffic.dft.gov.uk/api/count-points. Field definitions from the Department for Transport's road traffic data metadata (https://storage.googleapis.com/dft-statistics/road-traffic/all-traffic-data-metadata.pdf); types and value lists checked against the API's responses on 2026-12-05.",
+  "type": "object",
+  "required": [
+    "current_page",
+    "data",
+    "first_page_url",
+    "from",
+    "last_page",
+    "last_page_url",
+    "links",
+    "next_page_url",
+    "path",
+    "per_page",
+    "prev_page_url",
+    "to",
+    "total"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "current_page": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "data": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/record"
+      }
+    },
+    "first_page_url": {
+      "type": "string",
+      "format": "uri"
+    },
+    "from": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1,
+      "description": "The position of the page's first record; null when the page is empty."
+    },
+    "last_page": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "last_page_url": {
+      "type": "string",
+      "format": "uri"
+    },
+    "links": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/pageLink"
+      }
+    },
+    "next_page_url": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "uri"
+    },
+    "path": {
+      "type": "string",
+      "format": "uri"
+    },
+    "per_page": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "prev_page_url": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "uri"
+    },
+    "to": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1,
+      "description": "The position of the page's last record; null when the page is empty."
+    },
+    "total": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "The number of records that match the request's filters."
+    }
+  },
+  "$defs": {
+    "record": {
+      "type": "object",
+      "description": "A count point.",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "description": "The record's identifier; the same as count_point_id."
+        },
+        "count_point_id": {
+          "type": "integer",
+          "description": "The count point: a unique reference for the road link that links the AADFs to the road network."
+        },
+        "aadf_year": {
+          "type": "integer",
+          "minimum": 2000,
+          "description": "The latest year with an annual average daily flow for the count point."
+        },
+        "region_id": {
+          "type": "integer",
+          "description": "The region the count point lies in (the website's region identifier, see /api/regions)."
+        },
+        "local_authority_id": {
+          "type": "integer",
+          "description": "The local authority the count point lies in (the website's local authority identifier, see /api/local-authorities)."
+        },
+        "road_name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The road name, for instance M25 or A3; C and U for class C and unclassified roads."
+        },
+        "road_category": {
+          "enum": [
+            "PM",
+            "PA",
+            "TM",
+            "TA",
+            "MB",
+            "MCU"
+          ],
+          "description": "The road category: PM, M or class A principal motorway; PA, class A principal road; TM, M or class A trunk motorway; TA, class A trunk road; MB, class B road; MCU, class C or unclassified road."
+        },
+        "road_type": {
+          "enum": [
+            "Major",
+            "Minor"
+          ],
+          "description": "Major roads are motorways and class A roads; minor roads are class B, class C and unclassified roads."
+        },
+        "start_junction_road_name": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The road name of the start junction of the road link."
+        },
+        "end_junction_road_name": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The road name of the end junction of the road link."
+        },
+        "easting": {
+          "type": "integer",
+          "description": "The count point's easting in the British National Grid (EPSG:27700), in metres."
+        },
+        "northing": {
+          "type": "integer",
+          "description": "The count point's northing in the British National Grid (EPSG:27700), in metres."
+        },
+        "latitude": {
+          "type": "string",
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+          "description": "The count point's latitude in WGS 84, as a decimal number in a string."
+        },
+        "longitude": {
+          "type": "string",
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+          "description": "The count point's longitude in WGS 84, as a decimal number in a string."
+        },
+        "link_length_km": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+          "description": "The total length of the road link of the count point, in kilometres, as a decimal number in a string."
+        },
+        "link_length_miles": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+          "description": "The total length of the road link of the count point, in miles, as a decimal number in a string."
+        }
+      },
+      "required": [
+        "id",
+        "count_point_id",
+        "aadf_year",
+        "region_id",
+        "local_authority_id",
+        "road_name",
+        "road_category",
+        "road_type",
+        "start_junction_road_name",
+        "end_junction_road_name",
+        "easting",
+        "northing",
+        "latitude",
+        "longitude",
+        "link_length_km",
+        "link_length_miles"
+      ],
+      "additionalProperties": false
+    },
+    "pageLink": {
+      "type": "object",
+      "description": "A link of the page navigation.",
+      "required": [
+        "url",
+        "label",
+        "active"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "url": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uri"
+        },
+        "label": {
+          "type": "string"
+        },
+        "page": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "active": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

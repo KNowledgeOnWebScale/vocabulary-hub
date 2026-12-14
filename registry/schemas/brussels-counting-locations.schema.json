@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Brussels Mobility traffic counts: counting locations (GeoJSON)",
+  "description": "The counting locations (traverses) of Brussels Mobility as a GeoJSON feature collection: a point per traverse, with its description, orientation, number of lanes and lane detectors.",
+  "$comment": "The answer to GET https://data.mobility.brussels/traffic/api/counts/?request=devices. Field definitions from the API's page; types and values checked against its answer on 2026-12-05. That answer deviates from its documentation in two places, which this schema accepts: two traverses have no location (coordinates [null, null], which GeoJSON, RFC 7946, does not allow), and one has the orientation 375, where the documentation says 360 is a full circle.",
+  "type": "object",
+  "required": ["requestDate", "type", "totalFeatures", "features"],
+  "additionalProperties": false,
+  "properties": {
+    "requestDate": {
+      "type": "string",
+      "pattern": "^[0-9]{4}/[0-9]{2}/[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}$",
+      "description": "When the API answered, as YYYY/MM/DD hh:mm:ss in Brussels time."
+    },
+    "type": { "const": "FeatureCollection" },
+    "totalFeatures": { "type": "integer", "minimum": 0, "description": "The number of traverses." },
+    "features": { "type": "array", "items": { "$ref": "#/$defs/traverse" } }
+  },
+  "$defs": {
+    "traverse": {
+      "type": "object",
+      "description": "A traverse: a set of lane detectors (loops or cameras) that covers all lanes of a road.",
+      "required": ["type", "id", "geometry", "properties"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "Feature" },
+        "id": { "type": "string", "pattern": "^traverse\\.[0-9]+$", "description": "The traverse's feature identifier, such as traverse.1049." },
+        "geometry": {
+          "type": "object",
+          "required": ["type", "coordinates"],
+          "additionalProperties": false,
+          "properties": {
+            "type": { "const": "Point" },
+            "coordinates": {
+              "type": "array",
+              "description": "Longitude and latitude in WGS 84; both null for a traverse without a location.",
+              "prefixItems": [
+                { "type": ["number", "null"], "minimum": -180, "maximum": 180 },
+                { "type": ["number", "null"], "minimum": -90, "maximum": 90 }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "geometry_name": { "const": "geom" }
+          }
+        },
+        "properties": {
+          "type": "object",
+          "required": ["traverse_name", "descr_nl", "descr_fr", "descr_en", "orientation", "number_of_lanes", "detectors"],
+          "additionalProperties": false,
+          "properties": {
+            "traverse_name": { "type": "string", "minLength": 1, "description": "The traverse's name, such as ARL_103: the key of its counts in the live counts." },
+            "descr_nl": { "type": "string", "description": "Description of the counting location, in Dutch." },
+            "descr_fr": { "type": "string", "description": "Description of the counting location, in French." },
+            "descr_en": { "type": "string", "description": "Description of the counting location, in English." },
+            "orientation": {
+              "type": ["number", "null"],
+              "minimum": 0,
+              "description": "The direction of the traffic, in degrees clockwise: traffic towards the south has 0, and 360 is a full circle."
+            },
+            "number_of_lanes": { "type": "integer", "minimum": 1, "description": "The number of lanes the traverse covers." },
+            "detectors": {
+              "type": "array",
+              "description": "The names of the traverse's lane detectors, such as ARL_103_1: one per lane.",
+              "items": { "type": "string", "minLength": 1 },
+              "minItems": 1
+            }
+          }
+        }
+      }
+    }
+  }
+}

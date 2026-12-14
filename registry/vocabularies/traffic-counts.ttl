@@ -1,0 +1,130 @@
+# Traffic counts in SOSA/SSN: the terms and code lists of the profile
+# <https://w3id.org/deployemds/traffic-counts> (see ../profiles.ttl).
+#
+# The namespace is a name holder: w3id.org does not redirect it (yet). The profile's alignments use these
+# terms to describe traffic counts of Telraam (OSLO Verkeersmetingen), Brussels Mobility and the UK
+# Department for Transport in one way, so that applications can query them together.
+
+@prefix tc:   <https://w3id.org/deployemds/traffic-counts#> .
+@prefix sosa: <http://www.w3.org/ns/sosa/> .
+@prefix ldv:  <https://inspire.ec.europa.eu/codelist/LinkDirectionValue/> .
+@prefix vrt:  <https://data.vlaanderen.be/doc/concept/VkmVoertuigType/> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+<https://w3id.org/deployemds/traffic-counts> a owl:Ontology ;
+    dct:title "Traffic counts in SOSA/SSN: terms and code lists"@en ;
+    dct:modified "2026-12-11"^^xsd:date .
+
+# ---------------------------------------------------------------------------------------------------------
+# Properties
+
+tc:direction a rdf:Property ;
+    rdfs:label "direction"@en ;
+    rdfs:comment "The direction of the traffic that a station counts: a concept of tc:directions. A station that counts both directions together has ldv:bothDirections."@en ;
+    rdfs:range skos:Concept .
+
+tc:aggregationDuration a rdf:Property ;
+    rdfs:label "aggregation duration"@en ;
+    rdfs:comment "The length of the interval that each observation of a series aggregates, in XSD canonical form (PT1H, PT15M, P1D). It equals the time:hasXSDDuration of the intervals of the series' observations."@en ;
+    rdfs:range xsd:duration .
+
+tc:vehicleType a rdf:Property ;
+    rdfs:label "vehicle type"@en ;
+    rdfs:comment "Links an observable property to the OSLO vehicle type (VkmVoertuigType) that it counts, where there is one."@en .
+
+# ---------------------------------------------------------------------------------------------------------
+# Observable properties. A count is a number of passages in an interval: its unit is unit:NUM, never a
+# rate per hour. Narrower counts have skos:broader tc:motorVehicleCount; nothing adds them up into it.
+
+tc:observableProperties a skos:ConceptScheme ;
+    skos:prefLabel "Observable properties of traffic counts"@en ;
+    skos:hasTopConcept tc:motorVehicleCount, tc:bicycleCount, tc:pedestrianCount, tc:averageSpeed, tc:occupancy .
+
+tc:motorVehicleCount a sosa:ObservableProperty, skos:Concept ;
+    skos:inScheme tc:observableProperties ;
+    skos:prefLabel "motor vehicle count"@en, "aantal motorvoertuigen"@nl ;
+    skos:definition "The number of motor vehicles of every class that passed."@en .
+
+tc:carCount a sosa:ObservableProperty, skos:Concept ;
+    skos:inScheme tc:observableProperties ;
+    skos:broader tc:motorVehicleCount ;
+    skos:prefLabel "car count"@en, "aantal auto's"@nl ;
+    skos:definition "The number of cars that passed. DfT counts cars and taxis together."@en ;
+    tc:vehicleType vrt:auto .
+
+tc:heavyVehicleCount a sosa:ObservableProperty, skos:Concept ;
+    skos:inScheme tc:observableProperties ;
+    skos:broader tc:motorVehicleCount ;
+    skos:prefLabel "heavy vehicle count"@en, "aantal vrachtwagens"@nl ;
+    skos:definition "The number of heavy goods vehicles that passed."@en ;
+    tc:vehicleType vrt:vrachtwagen .
+
+tc:lightGoodsVehicleCount a sosa:ObservableProperty, skos:Concept ;
+    skos:inScheme tc:observableProperties ;
+    skos:broader tc:motorVehicleCount ;
+    skos:prefLabel "light goods vehicle count"@en, "aantal bestelwagens"@nl ;
+    skos:definition "The number of light goods vehicles (vans) that passed."@en .
+
+tc:busCount a sosa:ObservableProperty, skos:Concept ;
+    skos:inScheme tc:observableProperties ;
+    skos:broader tc:motorVehicleCount ;
+    skos:prefLabel "bus and coach count"@en, "aantal bussen en autocars"@nl ;
+    skos:definition "The number of buses and coaches that passed."@en .
+
+tc:twoWheeledMotorVehicleCount a sosa:ObservableProperty, skos:Concept ;
+    skos:inScheme tc:observableProperties ;
+    skos:broader tc:motorVehicleCount ;
+    skos:prefLabel "two-wheeled motor vehicle count"@en, "aantal gemotoriseerde tweewielers"@nl ;
+    skos:definition "The number of motorcycles, scooters and mopeds that passed."@en .
+
+tc:bicycleCount a sosa:ObservableProperty, skos:Concept ;
+    skos:inScheme tc:observableProperties ;
+    skos:prefLabel "bicycle count"@en, "aantal fietsen"@nl ;
+    skos:definition "The number of bicycles that passed."@en ;
+    tc:vehicleType vrt:fiets .
+
+tc:pedestrianCount a sosa:ObservableProperty, skos:Concept ;
+    skos:inScheme tc:observableProperties ;
+    skos:prefLabel "pedestrian count"@en, "aantal voetgangers"@nl ;
+    skos:definition "The number of pedestrians that passed."@en ;
+    tc:vehicleType vrt:voetganger .
+
+tc:averageSpeed a sosa:ObservableProperty, skos:Concept ;
+    skos:inScheme tc:observableProperties ;
+    skos:prefLabel "average speed"@en, "gemiddelde snelheid"@nl ;
+    skos:definition "The average speed of the vehicles that passed, in km/h (unit:KiloM-PER-HR)."@en .
+
+tc:occupancy a sosa:ObservableProperty, skos:Concept ;
+    skos:inScheme tc:observableProperties ;
+    skos:prefLabel "detector occupancy"@en, "bezettingsgraad"@nl ;
+    skos:definition "The share of the interval during which a vehicle was over the detector, in percent (unit:PERCENT)."@en .
+
+# ---------------------------------------------------------------------------------------------------------
+# Directions. The INSPIRE values are relative to the digitised direction of the road link; the compass
+# values are those of DfT. Applications show these labels; they don't turn them into inbound or outbound.
+
+tc:directions a skos:ConceptScheme ;
+    skos:prefLabel "Directions of traffic counts"@en .
+
+ldv:inDirection a skos:Concept ;
+    skos:inScheme tc:directions ;
+    skos:prefLabel "in the direction of the road link"@en .
+
+ldv:inOppositeDirection a skos:Concept ;
+    skos:inScheme tc:directions ;
+    skos:prefLabel "against the direction of the road link"@en .
+
+ldv:bothDirections a skos:Concept ;
+    skos:inScheme tc:directions ;
+    skos:prefLabel "both directions (combined)"@en ;
+    skos:scopeNote "A series of both directions together. Applications that add up the stations of a location skip it, so that its traffic is not counted twice."@en .
+
+tc:northbound a skos:Concept ; skos:inScheme tc:directions ; skos:prefLabel "northbound"@en .
+tc:southbound a skos:Concept ; skos:inScheme tc:directions ; skos:prefLabel "southbound"@en .
+tc:eastbound  a skos:Concept ; skos:inScheme tc:directions ; skos:prefLabel "eastbound"@en .
+tc:westbound  a skos:Concept ; skos:inScheme tc:directions ; skos:prefLabel "westbound"@en .

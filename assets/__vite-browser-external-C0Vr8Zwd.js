@@ -1,0 +1,1 @@
+import{t as e}from"./client-C6nHGzJU.js";export default e();

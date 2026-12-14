@@ -1,0 +1,147 @@
+# Traffic counts in SOSA/SSN: example data of the profile <https://w3id.org/deployemds/traffic-counts>
+# (see ../profiles.ttl). It conforms to ../shapes/traffic-counts-sosa.shacl.ttl.
+#
+# The values, places and identifiers are made up to illustrate the pattern; they are not source data. The
+# three parts show a count per direction (in the shape of Telraam's hourly counts), a count of both
+# directions together (DfT's direction "C") and a measure (Brussels' 15-minute average speed).
+# <https://example.org/…> stands for the base IRI that a pipeline mints its resources under.
+
+@prefix tc:      <https://w3id.org/deployemds/traffic-counts#> .
+@prefix sosa:    <http://www.w3.org/ns/sosa/> .
+@prefix ssn-ext: <http://www.w3.org/ns/ssn/ext/> .
+@prefix time:    <http://www.w3.org/2006/time#> .
+@prefix geo:     <http://www.opengis.net/ont/geosparql#> .
+@prefix dct:     <http://purl.org/dc/terms/> .
+@prefix dcat:    <http://www.w3.org/ns/dcat#> .
+@prefix qudt:    <http://qudt.org/schema/qudt/> .
+@prefix unit:    <http://qudt.org/vocab/unit/> .
+@prefix ldv:     <https://inspire.ec.europa.eu/codelist/LinkDirectionValue/> .
+@prefix place:   <http://publications.europa.eu/resource/authority/place/> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos:    <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+
+# Cities: EU place authority IRIs, with the labels copied from the authority.
+place:BEL_ECH skos:prefLabel "Mechelen"@nl, "Mechelen"@en .
+place:BEL_BRU skos:prefLabel "Brussel"@nl, "Bruxelles"@fr, "Brussels"@en .
+place:GBR_LON skos:prefLabel "London"@en .
+
+# ---------------------------------------------------------------------------------------------------------
+# 1. A count per direction: cars on a road segment, hourly.
+
+<https://example.org/telraam/segment/1001> a sosa:FeatureOfInterest ;
+    rdfs:label "Example street"@en ;
+    geo:hasGeometry <https://example.org/telraam/segment/1001/geometry> ;
+    dct:spatial place:BEL_ECH .
+<https://example.org/telraam/segment/1001/geometry> geo:asWKT "LINESTRING(4.4800 51.0280, 4.4840 51.0290)"^^geo:wktLiteral .
+
+<https://example.org/telraam/segment/1001/rgt> a sosa:FeatureOfInterest ;
+    rdfs:label "Example street, in the direction of the segment"@en ;
+    dct:identifier "1001-rgt" ;
+    tc:direction ldv:inDirection ;
+    dct:isPartOf <https://example.org/telraam/segment/1001> .
+
+<https://example.org/telraam/segment/1001/car-rgt> a ssn-ext:ObservationCollection ;
+    sosa:hasFeatureOfInterest <https://example.org/telraam/segment/1001/rgt> ;
+    sosa:observedProperty tc:carCount ;
+    qudt:unit unit:NUM ;
+    tc:aggregationDuration "PT1H"^^xsd:duration ;
+    dct:temporal <https://example.org/telraam/segment/1001/car-rgt/coverage> ;
+    ssn-ext:hasMember <https://example.org/telraam/segment/1001/car-rgt/2026-01-07T08:00:00Z>,
+                      <https://example.org/telraam/segment/1001/car-rgt/2026-01-07T09:00:00Z> .
+
+<https://example.org/telraam/segment/1001/car-rgt/coverage> a dct:PeriodOfTime ;
+    dcat:startDate "2026-01-07T08:00:00Z"^^xsd:dateTimeStamp ;
+    dcat:endDate "2026-01-07T10:00:00Z"^^xsd:dateTimeStamp .
+
+<https://example.org/telraam/segment/1001/car-rgt/2026-01-07T08:00:00Z> a sosa:Observation ;
+    sosa:hasFeatureOfInterest <https://example.org/telraam/segment/1001/rgt> ;
+    sosa:observedProperty tc:carCount ;
+    sosa:phenomenonTime <https://w3id.org/deployemds/traffic-counts/interval/2026-01-07T08:00:00Z/PT1H> ;
+    sosa:hasSimpleResult 37 ;
+    dct:identifier "https://example.org/source/1001#car-rgt#2026-01-07T08:00:00+00:00" .
+
+<https://example.org/telraam/segment/1001/car-rgt/2026-01-07T09:00:00Z> a sosa:Observation ;
+    sosa:hasFeatureOfInterest <https://example.org/telraam/segment/1001/rgt> ;
+    sosa:observedProperty tc:carCount ;
+    sosa:phenomenonTime <https://w3id.org/deployemds/traffic-counts/interval/2026-01-07T09:00:00Z/PT1H> ;
+    sosa:hasSimpleResult 52 .
+
+# ---------------------------------------------------------------------------------------------------------
+# 2. A count of both directions together: all motor vehicles at a count point, hourly.
+
+<https://example.org/dft/count-point/9001> a sosa:FeatureOfInterest ;
+    rdfs:label "Example road, between two junctions"@en ;
+    geo:hasGeometry <https://example.org/dft/count-point/9001/geometry> ;
+    dct:spatial place:GBR_LON .
+<https://example.org/dft/count-point/9001/geometry> geo:asWKT "POINT(-0.1200 51.5000)"^^geo:wktLiteral .
+
+<https://example.org/dft/count-point/9001/C> a sosa:FeatureOfInterest ;
+    rdfs:label "Example road, both directions"@en ;
+    tc:direction ldv:bothDirections ;
+    dct:isPartOf <https://example.org/dft/count-point/9001> .
+
+<https://example.org/dft/count-point/9001/C/motor-vehicles> a ssn-ext:ObservationCollection ;
+    sosa:hasFeatureOfInterest <https://example.org/dft/count-point/9001/C> ;
+    sosa:observedProperty tc:motorVehicleCount ;
+    qudt:unit unit:NUM ;
+    tc:aggregationDuration "PT1H"^^xsd:duration ;
+    ssn-ext:hasMember <https://example.org/dft/count-point/9001/C/motor-vehicles/2025-06-12T07:00:00Z> .
+
+<https://example.org/dft/count-point/9001/C/motor-vehicles/2025-06-12T07:00:00Z> a sosa:Observation ;
+    sosa:hasFeatureOfInterest <https://example.org/dft/count-point/9001/C> ;
+    sosa:observedProperty tc:motorVehicleCount ;
+    sosa:phenomenonTime <https://w3id.org/deployemds/traffic-counts/interval/2025-06-12T07:00:00Z/PT1H> ;
+    sosa:hasSimpleResult 1240 .
+
+# ---------------------------------------------------------------------------------------------------------
+# 3. A measure: the average speed at a detector, per 15 minutes.
+
+<https://example.org/brussels/traverse/EXAMPLE_1> a sosa:FeatureOfInterest ;
+    rdfs:label "Example tunnel"@en ;
+    geo:hasGeometry <https://example.org/brussels/traverse/EXAMPLE_1/geometry> ;
+    dct:spatial place:BEL_BRU .
+<https://example.org/brussels/traverse/EXAMPLE_1/geometry> geo:asWKT "POINT(4.3600 50.8400)"^^geo:wktLiteral .
+
+<https://example.org/brussels/traverse/EXAMPLE_1/t1> a sosa:FeatureOfInterest ;
+    rdfs:label "Example tunnel, detector t1"@en ;
+    dct:isPartOf <https://example.org/brussels/traverse/EXAMPLE_1> .
+
+<https://example.org/brussels/traverse/EXAMPLE_1/t1/speed-15m> a ssn-ext:ObservationCollection ;
+    sosa:hasFeatureOfInterest <https://example.org/brussels/traverse/EXAMPLE_1/t1> ;
+    sosa:observedProperty tc:averageSpeed ;
+    qudt:unit unit:KiloM-PER-HR ;
+    tc:aggregationDuration "PT15M"^^xsd:duration ;
+    ssn-ext:hasMember <https://example.org/brussels/traverse/EXAMPLE_1/t1/speed-15m/2026-10-19T08:15:00Z> .
+
+<https://example.org/brussels/traverse/EXAMPLE_1/t1/speed-15m/2026-10-19T08:15:00Z> a sosa:Observation ;
+    sosa:hasFeatureOfInterest <https://example.org/brussels/traverse/EXAMPLE_1/t1> ;
+    sosa:observedProperty tc:averageSpeed ;
+    sosa:phenomenonTime <https://w3id.org/deployemds/traffic-counts/interval/2026-10-19T08:15:00Z/PT15M> ;
+    sosa:hasSimpleResult 41.5 ;
+    sosa:resultTime "2026-10-19T08:31:00Z"^^xsd:dateTimeStamp .
+
+# ---------------------------------------------------------------------------------------------------------
+# The intervals and instants that the observations share.
+
+<https://w3id.org/deployemds/traffic-counts/interval/2026-01-07T08:00:00Z/PT1H> a time:Interval ;
+    time:hasBeginning <https://w3id.org/deployemds/traffic-counts/instant/2026-01-07T08:00:00Z> ;
+    time:hasXSDDuration "PT1H"^^xsd:duration .
+<https://w3id.org/deployemds/traffic-counts/interval/2026-01-07T09:00:00Z/PT1H> a time:Interval ;
+    time:hasBeginning <https://w3id.org/deployemds/traffic-counts/instant/2026-01-07T09:00:00Z> ;
+    time:hasXSDDuration "PT1H"^^xsd:duration .
+<https://w3id.org/deployemds/traffic-counts/interval/2025-06-12T07:00:00Z/PT1H> a time:Interval ;
+    time:hasBeginning <https://w3id.org/deployemds/traffic-counts/instant/2025-06-12T07:00:00Z> ;
+    time:hasXSDDuration "PT1H"^^xsd:duration .
+<https://w3id.org/deployemds/traffic-counts/interval/2026-10-19T08:15:00Z/PT15M> a time:Interval ;
+    time:hasBeginning <https://w3id.org/deployemds/traffic-counts/instant/2026-10-19T08:15:00Z> ;
+    time:hasXSDDuration "PT15M"^^xsd:duration .
+
+<https://w3id.org/deployemds/traffic-counts/instant/2026-01-07T08:00:00Z> a time:Instant ;
+    time:inXSDDateTimeStamp "2026-01-07T08:00:00Z"^^xsd:dateTimeStamp .
+<https://w3id.org/deployemds/traffic-counts/instant/2026-01-07T09:00:00Z> a time:Instant ;
+    time:inXSDDateTimeStamp "2026-01-07T09:00:00Z"^^xsd:dateTimeStamp .
+<https://w3id.org/deployemds/traffic-counts/instant/2025-06-12T07:00:00Z> a time:Instant ;
+    time:inXSDDateTimeStamp "2025-06-12T07:00:00Z"^^xsd:dateTimeStamp .
+<https://w3id.org/deployemds/traffic-counts/instant/2026-10-19T08:15:00Z> a time:Instant ;
+    time:inXSDDateTimeStamp "2026-10-19T08:15:00Z"^^xsd:dateTimeStamp .

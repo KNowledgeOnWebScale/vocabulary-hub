@@ -1,0 +1,548 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OGC SensorThings API (JSON)",
+  "description": "An answer of an OGC SensorThings API service, version 1.0 or 1.1, in the standard's JSON encoding: one entity of its sensing data model, such as a Thing, a Datastream or an Observation, or a page of an entity set, such as the Observations of a Datastream.",
+  "$comment": "Written from the entity tables of OGC 18-088, SensorThings API Part 1: Sensing, version 1.1 (sections 8.2 and 14.2), as OGC publishes no JSON Schema for it. Version 1.1 adds optional properties to the entities of version 1.0 (OGC 15-078r6), so answers of 1.0 services pass it too. It covers answers with the query options $expand, $top, $skip, $orderby, $filter and $count, but not answers with $select, with $resultFormat=dataArray, or to a request for one property or its $value. The value codes, such as observationType and encodingType, are not checked against the standard's lists, because services use others: iot.hamburg.de gives the observationType http://www.opengis.net/def/ogc-om/OM_CountObservation. Checked on 2026-12-10 against answers of three FROST-Server services (iot.hamburg.de, sensors.bgs.ac.uk and gi3.gis.lrg.tum.de) for every entity type, at their v1.1 and v1.0 addresses, and against all 62,859 observations of 50 datastreams of iot.hamburg.de.",
+  "anyOf": [
+    { "$ref": "#/$defs/entitySet" },
+    { "$ref": "#/$defs/entity" }
+  ],
+  "$defs": {
+    "entitySet": {
+      "type": "object",
+      "description": "A page of an entity set, such as GET /Things or /Datastreams(1)/Observations.",
+      "required": ["value"],
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "type": "array",
+          "description": "The entities of this page.",
+          "items": { "$ref": "#/$defs/entity" }
+        },
+        "@iot.count": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "With $count=true: the number of entities that the request selects."
+        },
+        "@iot.nextLink": {
+          "$ref": "#/$defs/link",
+          "description": "The address of the next page; the last page has none."
+        }
+      }
+    },
+    "entity": {
+      "description": "An entity of any type of the sensing data model.",
+      "anyOf": [
+        { "$ref": "#/$defs/thing" },
+        { "$ref": "#/$defs/location" },
+        { "$ref": "#/$defs/historicalLocation" },
+        { "$ref": "#/$defs/datastream" },
+        { "$ref": "#/$defs/multiDatastream" },
+        { "$ref": "#/$defs/sensor" },
+        { "$ref": "#/$defs/observedProperty" },
+        { "$ref": "#/$defs/observation" },
+        { "$ref": "#/$defs/featureOfInterest" }
+      ]
+    },
+    "control": {
+      "type": "object",
+      "description": "The control information that every entity has (OGC 18-088, table 2).",
+      "required": ["@iot.id", "@iot.selfLink"],
+      "properties": {
+        "@iot.id": {
+          "description": "The identifier that the service gives the entity: any type, often an integer.",
+          "not": { "type": "null" }
+        },
+        "@iot.selfLink": {
+          "$ref": "#/$defs/link",
+          "description": "The absolute URL of the entity."
+        }
+      }
+    },
+    "link": {
+      "type": "string",
+      "minLength": 1
+    },
+    "text": { "type": "string" },
+    "valueCode": {
+      "type": "string",
+      "description": "A value code, such as an encodingType or an observationType. The standard lists the codes; services also use others."
+    },
+    "jsonObject": { "type": "object" },
+    "unitOfMeasurement": {
+      "type": "object",
+      "description": "The unit of measurement: its name, symbol and definition (a URI). They are null when the observations have no unit.",
+      "required": ["name", "symbol", "definition"],
+      "properties": {
+        "name": { "type": ["string", "null"] },
+        "symbol": { "type": ["string", "null"] },
+        "definition": { "type": ["string", "null"] }
+      }
+    },
+    "geometry": {
+      "type": "object",
+      "description": "A GeoJSON geometry, such as the bounding polygon of a Datastream's features of interest.",
+      "required": ["type"],
+      "properties": {
+        "type": { "type": "string" }
+      }
+    },
+    "timeInstant": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}(:[0-9]{2}(\\.[0-9]+)?)?(Z|[+-][0-9]{2}:[0-9]{2})$",
+      "description": "An ISO 8601 time, such as 2010-12-23T10:20:00.00-07:00."
+    },
+    "timeInterval": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}(:[0-9]{2}(\\.[0-9]+)?)?(Z|[+-][0-9]{2}:[0-9]{2})/[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}(:[0-9]{2}(\\.[0-9]+)?)?(Z|[+-][0-9]{2}:[0-9]{2})$",
+      "description": "An ISO 8601 time interval of two times, such as 2010-12-23T10:20:00.00-07:00/2010-12-23T12:20:00.00-07:00."
+    },
+    "timeObject": {
+      "anyOf": [
+        { "$ref": "#/$defs/timeInstant" },
+        { "$ref": "#/$defs/timeInterval" }
+      ]
+    },
+    "thing": {
+      "description": "A Thing: an object of the physical or the information world that can be identified and integrated into communication networks.",
+      "type": "object",
+      "allOf": [
+        { "$ref": "#/$defs/control" }
+      ],
+      "required": ["name", "description"],
+      "properties": {
+        "name": { "$ref": "#/$defs/text" },
+        "description": { "$ref": "#/$defs/text" },
+        "properties": {
+          "anyOf": [
+            { "$ref": "#/$defs/jsonObject" },
+            { "type": "null" }
+          ]
+        },
+        "Locations@iot.navigationLink": { "$ref": "#/$defs/link" },
+        "Locations": {
+          "type": "array",
+          "description": "With $expand=Locations: the related entities, or the first page of them.",
+          "items": { "$ref": "#/$defs/location" }
+        },
+        "Locations@iot.nextLink": { "$ref": "#/$defs/link" },
+        "Locations@iot.count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "HistoricalLocations@iot.navigationLink": { "$ref": "#/$defs/link" },
+        "HistoricalLocations": {
+          "type": "array",
+          "description": "With $expand=HistoricalLocations: the related entities, or the first page of them.",
+          "items": { "$ref": "#/$defs/historicalLocation" }
+        },
+        "HistoricalLocations@iot.nextLink": { "$ref": "#/$defs/link" },
+        "HistoricalLocations@iot.count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "Datastreams@iot.navigationLink": { "$ref": "#/$defs/link" },
+        "Datastreams": {
+          "type": "array",
+          "description": "With $expand=Datastreams: the related entities, or the first page of them.",
+          "items": { "$ref": "#/$defs/datastream" }
+        },
+        "Datastreams@iot.nextLink": { "$ref": "#/$defs/link" },
+        "Datastreams@iot.count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "MultiDatastreams@iot.navigationLink": { "$ref": "#/$defs/link" },
+        "MultiDatastreams": {
+          "type": "array",
+          "description": "With $expand=MultiDatastreams: the related entities, or the first page of them.",
+          "items": { "$ref": "#/$defs/multiDatastream" }
+        },
+        "MultiDatastreams@iot.nextLink": { "$ref": "#/$defs/link" },
+        "MultiDatastreams@iot.count": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "location": {
+      "description": "A Location: where a Thing is, in the encoding that encodingType names, such as a GeoJSON geometry for application/geo+json.",
+      "type": "object",
+      "allOf": [
+        { "$ref": "#/$defs/control" }
+      ],
+      "required": ["name", "description", "encodingType", "location"],
+      "properties": {
+        "name": { "$ref": "#/$defs/text" },
+        "description": { "$ref": "#/$defs/text" },
+        "encodingType": { "$ref": "#/$defs/valueCode" },
+        "location": {},
+        "properties": {
+          "anyOf": [
+            { "$ref": "#/$defs/jsonObject" },
+            { "type": "null" }
+          ]
+        },
+        "Things@iot.navigationLink": { "$ref": "#/$defs/link" },
+        "Things": {
+          "type": "array",
+          "description": "With $expand=Things: the related entities, or the first page of them.",
+          "items": { "$ref": "#/$defs/thing" }
+        },
+        "Things@iot.nextLink": { "$ref": "#/$defs/link" },
+        "Things@iot.count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "HistoricalLocations@iot.navigationLink": { "$ref": "#/$defs/link" },
+        "HistoricalLocations": {
+          "type": "array",
+          "description": "With $expand=HistoricalLocations: the related entities, or the first page of them.",
+          "items": { "$ref": "#/$defs/historicalLocation" }
+        },
+        "HistoricalLocations@iot.nextLink": { "$ref": "#/$defs/link" },
+        "HistoricalLocations@iot.count": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "historicalLocation": {
+      "description": "A HistoricalLocation: when a Thing was at its Locations.",
+      "type": "object",
+      "allOf": [
+        { "$ref": "#/$defs/control" }
+      ],
+      "required": ["time"],
+      "properties": {
+        "time": { "$ref": "#/$defs/timeInstant" },
+        "Thing@iot.navigationLink": { "$ref": "#/$defs/link" },
+        "Thing": {
+          "$ref": "#/$defs/thing",
+          "description": "With $expand=Thing: the related entity."
+        },
+        "Locations@iot.navigationLink": { "$ref": "#/$defs/link" },
+        "Locations": {
+          "type": "array",
+          "description": "With $expand=Locations: the related entities, or the first page of them.",
+          "items": { "$ref": "#/$defs/location" }
+        },
+        "Locations@iot.nextLink": { "$ref": "#/$defs/link" },
+        "Locations@iot.count": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "datastream": {
+      "description": "A Datastream: the Observations of one ObservedProperty, by one Sensor, of one Thing.",
+      "type": "object",
+      "allOf": [
+        { "$ref": "#/$defs/control" }
+      ],
+      "required": ["name", "description", "unitOfMeasurement", "observationType"],
+      "properties": {
+        "name": { "$ref": "#/$defs/text" },
+        "description": { "$ref": "#/$defs/text" },
+        "unitOfMeasurement": { "$ref": "#/$defs/unitOfMeasurement" },
+        "observationType": { "$ref": "#/$defs/valueCode" },
+        "properties": {
+          "anyOf": [
+            { "$ref": "#/$defs/jsonObject" },
+            { "type": "null" }
+          ]
+        },
+        "observedArea": {
+          "anyOf": [
+            { "$ref": "#/$defs/geometry" },
+            { "type": "null" }
+          ]
+        },
+        "phenomenonTime": {
+          "anyOf": [
+            { "$ref": "#/$defs/timeInterval" },
+            { "type": "null" }
+          ]
+        },
+        "resultTime": {
+          "anyOf": [
+            { "$ref": "#/$defs/timeInterval" },
+            { "type": "null" }
+          ]
+        },
+        "Thing@iot.navigationLink": { "$ref": "#/$defs/link" },
+        "Thing": {
+          "$ref": "#/$defs/thing",
+          "description": "With $expand=Thing: the related entity."
+        },
+        "Sensor@iot.navigationLink": { "$ref": "#/$defs/link" },
+        "Sensor": {
+          "$ref": "#/$defs/sensor",
+          "description": "With $expand=Sensor: the related entity."
+        },
+        "ObservedProperty@iot.navigationLink": { "$ref": "#/$defs/link" },
+        "ObservedProperty": {
+          "$ref": "#/$defs/observedProperty",
+          "description": "With $expand=ObservedProperty: the related entity."
+        },
+        "Observations@iot.navigationLink": { "$ref": "#/$defs/link" },
+        "Observations": {
+          "type": "array",
+          "description": "With $expand=Observations: the related entities, or the first page of them.",
+          "items": { "$ref": "#/$defs/observation" }
+        },
+        "Observations@iot.nextLink": { "$ref": "#/$defs/link" },
+        "Observations@iot.count": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "multiDatastream": {
+      "description": "A MultiDatastream (the MultiDatastream extension): the Observations of several ObservedProperties at once, with a result per ObservedProperty.",
+      "type": "object",
+      "allOf": [
+        { "$ref": "#/$defs/control" }
+      ],
+      "required": ["name", "description", "unitOfMeasurements", "observationType", "multiObservationDataTypes"],
+      "properties": {
+        "name": { "$ref": "#/$defs/text" },
+        "description": { "$ref": "#/$defs/text" },
+        "unitOfMeasurements": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/unitOfMeasurement" }
+        },
+        "observationType": { "$ref": "#/$defs/valueCode" },
+        "multiObservationDataTypes": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/valueCode" }
+        },
+        "properties": {
+          "anyOf": [
+            { "$ref": "#/$defs/jsonObject" },
+            { "type": "null" }
+          ]
+        },
+        "observedArea": {
+          "anyOf": [
+            { "$ref": "#/$defs/geometry" },
+            { "type": "null" }
+          ]
+        },
+        "phenomenonTime": {
+          "anyOf": [
+            { "$ref": "#/$defs/timeInterval" },
+            { "type": "null" }
+          ]
+        },
+        "resultTime": {
+          "anyOf": [
+            { "$ref": "#/$defs/timeInterval" },
+            { "type": "null" }
+          ]
+        },
+        "Thing@iot.navigationLink": { "$ref": "#/$defs/link" },
+        "Thing": {
+          "$ref": "#/$defs/thing",
+          "description": "With $expand=Thing: the related entity."
+        },
+        "Sensor@iot.navigationLink": { "$ref": "#/$defs/link" },
+        "Sensor": {
+          "$ref": "#/$defs/sensor",
+          "description": "With $expand=Sensor: the related entity."
+        },
+        "ObservedProperties@iot.navigationLink": { "$ref": "#/$defs/link" },
+        "ObservedProperties": {
+          "type": "array",
+          "description": "With $expand=ObservedProperties: the related entities, or the first page of them.",
+          "items": { "$ref": "#/$defs/observedProperty" }
+        },
+        "ObservedProperties@iot.nextLink": { "$ref": "#/$defs/link" },
+        "ObservedProperties@iot.count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "Observations@iot.navigationLink": { "$ref": "#/$defs/link" },
+        "Observations": {
+          "type": "array",
+          "description": "With $expand=Observations: the related entities, or the first page of them.",
+          "items": { "$ref": "#/$defs/observation" }
+        },
+        "Observations@iot.nextLink": { "$ref": "#/$defs/link" },
+        "Observations@iot.count": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "sensor": {
+      "description": "A Sensor: an instrument that observes a property, with its metadata in the encoding that encodingType names.",
+      "type": "object",
+      "allOf": [
+        { "$ref": "#/$defs/control" }
+      ],
+      "required": ["name", "description", "encodingType", "metadata"],
+      "properties": {
+        "name": { "$ref": "#/$defs/text" },
+        "description": { "$ref": "#/$defs/text" },
+        "encodingType": { "$ref": "#/$defs/valueCode" },
+        "metadata": {},
+        "properties": {
+          "anyOf": [
+            { "$ref": "#/$defs/jsonObject" },
+            { "type": "null" }
+          ]
+        },
+        "Datastreams@iot.navigationLink": { "$ref": "#/$defs/link" },
+        "Datastreams": {
+          "type": "array",
+          "description": "With $expand=Datastreams: the related entities, or the first page of them.",
+          "items": { "$ref": "#/$defs/datastream" }
+        },
+        "Datastreams@iot.nextLink": { "$ref": "#/$defs/link" },
+        "Datastreams@iot.count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "MultiDatastreams@iot.navigationLink": { "$ref": "#/$defs/link" },
+        "MultiDatastreams": {
+          "type": "array",
+          "description": "With $expand=MultiDatastreams: the related entities, or the first page of them.",
+          "items": { "$ref": "#/$defs/multiDatastream" }
+        },
+        "MultiDatastreams@iot.nextLink": { "$ref": "#/$defs/link" },
+        "MultiDatastreams@iot.count": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "observedProperty": {
+      "description": "An ObservedProperty: the phenomenon that a Datastream observes, defined by a URI.",
+      "type": "object",
+      "allOf": [
+        { "$ref": "#/$defs/control" }
+      ],
+      "required": ["name", "definition", "description"],
+      "properties": {
+        "name": { "$ref": "#/$defs/text" },
+        "definition": { "$ref": "#/$defs/text" },
+        "description": { "$ref": "#/$defs/text" },
+        "properties": {
+          "anyOf": [
+            { "$ref": "#/$defs/jsonObject" },
+            { "type": "null" }
+          ]
+        },
+        "Datastreams@iot.navigationLink": { "$ref": "#/$defs/link" },
+        "Datastreams": {
+          "type": "array",
+          "description": "With $expand=Datastreams: the related entities, or the first page of them.",
+          "items": { "$ref": "#/$defs/datastream" }
+        },
+        "Datastreams@iot.nextLink": { "$ref": "#/$defs/link" },
+        "Datastreams@iot.count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "MultiDatastreams@iot.navigationLink": { "$ref": "#/$defs/link" },
+        "MultiDatastreams": {
+          "type": "array",
+          "description": "With $expand=MultiDatastreams: the related entities, or the first page of them.",
+          "items": { "$ref": "#/$defs/multiDatastream" }
+        },
+        "MultiDatastreams@iot.nextLink": { "$ref": "#/$defs/link" },
+        "MultiDatastreams@iot.count": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "observation": {
+      "description": "An Observation: the result of observing a property at a time; its type depends on the Datastream's observationType.",
+      "type": "object",
+      "allOf": [
+        { "$ref": "#/$defs/control" }
+      ],
+      "required": ["phenomenonTime", "result", "resultTime"],
+      "properties": {
+        "phenomenonTime": { "$ref": "#/$defs/timeObject" },
+        "result": {},
+        "resultTime": {
+          "anyOf": [
+            { "$ref": "#/$defs/timeInstant" },
+            { "type": "null" }
+          ]
+        },
+        "resultQuality": {},
+        "validTime": {
+          "anyOf": [
+            { "$ref": "#/$defs/timeInterval" },
+            { "type": "null" }
+          ]
+        },
+        "parameters": {
+          "anyOf": [
+            { "$ref": "#/$defs/jsonObject" },
+            { "type": "null" }
+          ]
+        },
+        "Datastream@iot.navigationLink": { "$ref": "#/$defs/link" },
+        "Datastream": {
+          "$ref": "#/$defs/datastream",
+          "description": "With $expand=Datastream: the related entity."
+        },
+        "MultiDatastream@iot.navigationLink": { "$ref": "#/$defs/link" },
+        "MultiDatastream": {
+          "$ref": "#/$defs/multiDatastream",
+          "description": "With $expand=MultiDatastream: the related entity."
+        },
+        "FeatureOfInterest@iot.navigationLink": { "$ref": "#/$defs/link" },
+        "FeatureOfInterest": {
+          "$ref": "#/$defs/featureOfInterest",
+          "description": "With $expand=FeatureOfInterest: the related entity."
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "featureOfInterest": {
+      "description": "A FeatureOfInterest: the feature that an Observation observes, in the encoding that encodingType names.",
+      "type": "object",
+      "allOf": [
+        { "$ref": "#/$defs/control" }
+      ],
+      "required": ["name", "description", "encodingType", "feature"],
+      "properties": {
+        "name": { "$ref": "#/$defs/text" },
+        "description": { "$ref": "#/$defs/text" },
+        "encodingType": { "$ref": "#/$defs/valueCode" },
+        "feature": {},
+        "properties": {
+          "anyOf": [
+            { "$ref": "#/$defs/jsonObject" },
+            { "type": "null" }
+          ]
+        },
+        "Observations@iot.navigationLink": { "$ref": "#/$defs/link" },
+        "Observations": {
+          "type": "array",
+          "description": "With $expand=Observations: the related entities, or the first page of them.",
+          "items": { "$ref": "#/$defs/observation" }
+        },
+        "Observations@iot.nextLink": { "$ref": "#/$defs/link" },
+        "Observations@iot.count": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "unevaluatedProperties": false
+    }
+  }
+}

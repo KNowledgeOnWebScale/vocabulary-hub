@@ -1,0 +1,263 @@
+# Semantic Assets Hub: profile registry
+#
+# The hub loads this file at startup and lists every prof:Profile in it on the Dataset Profiles
+# tab, together with the profiles of the catalogs that users load. Profiles that users add in the
+# hub are kept in their browser only. The tab's "Download registry" button gives this file with
+# those profiles added: replace this file with it to publish them.
+#
+# A profile's validation resource, such as its SHACL shapes, is a prof:ResourceDescriptor with
+# prof:hasRole role:validation. Its dct:conformsTo names the validation language:
+#   - <https://www.w3.org/TR/shacl/>     SHACL
+#   - <http://shex.io/shex-semantics/>   ShEx
+#   - <https://json-schema.org/>         JSON Schema
+# prof:hasArtifact is the URL of the document that holds the resource, or the resource itself as
+# text (with its dcat:mediaType).
+#
+# Examples:
+#
+# <https://example.org/profiles/traffic-counts> a prof:Profile ;
+#     dct:title "Traffic counts" ;
+#     dct:description "Traffic counts per road segment and hour." ;
+#     prof:hasResource [
+#         a prof:ResourceDescriptor ;
+#         prof:hasRole role:validation ;
+#         dct:conformsTo <https://www.w3.org/TR/shacl/> ;
+#         prof:hasArtifact <https://example.org/profiles/traffic-counts/shapes.ttl>
+#     ] .
+#
+# <https://example.org/profiles/traffic-observations> a prof:Profile ;
+#     dct:title "Traffic observations in SOSA/SSN" ;
+#     prof:hasResource [
+#         a prof:ResourceDescriptor ;
+#         prof:hasRole role:validation ;
+#         dct:conformsTo <https://www.w3.org/TR/shacl/> ;
+#         dcat:mediaType "text/turtle" ;
+#         prof:hasArtifact """@prefix sh: <http://www.w3.org/ns/shacl#> .
+# @prefix sosa: <http://www.w3.org/ns/sosa/> .
+# <#ObservationShape> a sh:NodeShape ; sh:targetClass sosa:Observation ."""
+#     ] .
+
+@prefix prof: <http://www.w3.org/ns/dx/prof/> .
+@prefix role: <http://www.w3.org/ns/dx/prof/role/> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix dcat: <http://www.w3.org/ns/dcat#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+<> dct:title "Semantic Assets Hub profile registry" .
+
+# The data models of the public traffic count APIs of Brussels Mobility and of the Department for
+# Transport (Great Britain), one per API output and format. The catalog
+# data/catalogs/traffic-counts-mobility-dcat-ap.ttl links its distributions to them by their IRIs, which are
+# in its namespace; only this registry describes them. That data is JSON or CSV, not RDF, so the validation resources are JSON Schemas and, for the CSV, a CSV on the Web (CSVW)
+# table schema. They are in schemas/, next to this file; their types and value lists were checked
+# against the APIs' answers on 2026-12-05.
+
+<urn:projects:deployEMDS:traffic-counts-catalog:brussels-counting-locations-geojson-profile> a prof:Profile ;
+    dct:title "Brussels traffic counting locations (GeoJSON)"@en ;
+    dct:description "The counting locations of the Brussels Mobility traffic counts API (request=devices), as the API serves them in GeoJSON: a feature collection with a point per traverse, and as properties its name, descriptions in Dutch, French and English, orientation, number of lanes and lane detectors."@en ;
+    prof:hasResource [
+        a prof:ResourceDescriptor ;
+        dct:title "JSON Schema"@en ;
+        prof:hasRole role:validation ;
+        dct:conformsTo <https://json-schema.org/draft/2020-12/schema> ;
+        dcat:mediaType "application/schema+json" ;
+        prof:hasArtifact <schemas/brussels-counting-locations.schema.json>
+    ], [
+        a prof:ResourceDescriptor ;
+        dct:title "Traffic counts API documentation"@en ;
+        prof:hasRole role:specification ;
+        dcat:mediaType "text/html" ;
+        prof:hasArtifact <https://data.mobility.brussels/traffic/api/counts/>
+    ] .
+
+<urn:projects:deployEMDS:traffic-counts-catalog:brussels-counting-locations-csv-profile> a prof:Profile ;
+    dct:title "Brussels traffic counting locations (CSV)"@en ;
+    dct:description "The counting locations of the Brussels Mobility traffic counts API (request=devices&outputFormat=csv), as the API serves them in CSV: a row per traverse with its name, descriptions in Dutch, French and English, orientation, number of lanes, location in WGS 84 and in Belgian Lambert 72, and up to six lane detectors."@en ;
+    prof:hasResource [
+        a prof:ResourceDescriptor ;
+        dct:title "CSV on the Web table schema"@en ;
+        prof:hasRole role:validation ;
+        dct:conformsTo <https://www.w3.org/TR/tabular-metadata/> ;
+        dcat:mediaType "application/csvm+json" ;
+        prof:hasArtifact <schemas/brussels-counting-locations.csv-metadata.json>
+    ], [
+        a prof:ResourceDescriptor ;
+        dct:title "Traffic counts API documentation"@en ;
+        prof:hasRole role:specification ;
+        dcat:mediaType "text/html" ;
+        prof:hasArtifact <https://data.mobility.brussels/traffic/api/counts/>
+    ] .
+
+<urn:projects:deployEMDS:traffic-counts-catalog:brussels-live-traffic-counts-profile> a prof:Profile ;
+    dct:title "Brussels live traffic counts (JSON)"@en ;
+    dct:description "The live counts of the Brussels Mobility traffic counts API (request=live), as the API serves them in JSON: per traverse or lane detector, by its name, the vehicle count, average speed and occupancy over the last 1, 5, 15 and 60 minutes, each for the last two periods, with their start and end times."@en ;
+    prof:hasResource [
+        a prof:ResourceDescriptor ;
+        dct:title "JSON Schema"@en ;
+        prof:hasRole role:validation ;
+        dct:conformsTo <https://json-schema.org/draft/2020-12/schema> ;
+        dcat:mediaType "application/schema+json" ;
+        prof:hasArtifact <schemas/brussels-live-traffic-counts.schema.json>
+    ], [
+        a prof:ResourceDescriptor ;
+        dct:title "Traffic counts API documentation"@en ;
+        prof:hasRole role:specification ;
+        dcat:mediaType "text/html" ;
+        prof:hasArtifact <https://data.mobility.brussels/traffic/api/counts/>
+    ] .
+
+<urn:projects:deployEMDS:traffic-counts-catalog:dft-count-points-profile> a prof:Profile ;
+    dct:title "DfT road traffic count points (JSON)"@en ;
+    dct:description "The count points of the Department for Transport road traffic statistics API (/api/count-points), as the API serves them: paged JSON with, per count point, its identifier, region and local authority, road name, road category and type, start and end junctions, easting and northing, latitude and longitude, link length, and the latest year with an annual average daily flow."@en ;
+    prof:hasResource [
+        a prof:ResourceDescriptor ;
+        dct:title "JSON Schema"@en ;
+        prof:hasRole role:validation ;
+        dct:conformsTo <https://json-schema.org/draft/2020-12/schema> ;
+        dcat:mediaType "application/schema+json" ;
+        prof:hasArtifact <schemas/dft-count-points.schema.json>
+    ], [
+        a prof:ResourceDescriptor ;
+        dct:title "Road traffic statistics API documentation"@en ;
+        prof:hasRole role:specification ;
+        dcat:mediaType "text/html" ;
+        prof:hasArtifact <https://roadtraffic.dft.gov.uk/api-documentation>
+    ] .
+
+<urn:projects:deployEMDS:traffic-counts-catalog:dft-raw-counts-profile> a prof:Profile ;
+    dct:title "DfT raw road traffic counts (JSON)"@en ;
+    dct:description "The raw counts of the Department for Transport road traffic statistics API (/api/raw-counts), as the API serves them: paged JSON with, per count, the count point, direction of travel, count date and hour, the count point's road and location, and the number of vehicles of each type."@en ;
+    prof:hasResource [
+        a prof:ResourceDescriptor ;
+        dct:title "JSON Schema"@en ;
+        prof:hasRole role:validation ;
+        dct:conformsTo <https://json-schema.org/draft/2020-12/schema> ;
+        dcat:mediaType "application/schema+json" ;
+        prof:hasArtifact <schemas/dft-raw-counts.schema.json>
+    ], [
+        a prof:ResourceDescriptor ;
+        dct:title "Road traffic statistics API documentation"@en ;
+        prof:hasRole role:specification ;
+        dcat:mediaType "text/html" ;
+        prof:hasArtifact <https://roadtraffic.dft.gov.uk/api-documentation>
+    ] .
+
+<urn:projects:deployEMDS:traffic-counts-catalog:dft-average-annual-daily-flow-profile> a prof:Profile ;
+    dct:title "DfT annual average daily flow (JSON)"@en ;
+    dct:description "The annual average daily flows of the Department for Transport road traffic statistics API (/api/average-annual-daily-flow), as the API serves them: paged JSON with, per count point and year, the count point's road and location, the estimation method, and the annual average daily flow of each vehicle type."@en ;
+    prof:hasResource [
+        a prof:ResourceDescriptor ;
+        dct:title "JSON Schema"@en ;
+        prof:hasRole role:validation ;
+        dct:conformsTo <https://json-schema.org/draft/2020-12/schema> ;
+        dcat:mediaType "application/schema+json" ;
+        prof:hasArtifact <schemas/dft-average-annual-daily-flow.schema.json>
+    ], [
+        a prof:ResourceDescriptor ;
+        dct:title "Road traffic statistics API documentation"@en ;
+        prof:hasRole role:specification ;
+        dcat:mediaType "text/html" ;
+        prof:hasArtifact <https://roadtraffic.dft.gov.uk/api-documentation>
+    ] .
+
+# OGC SensorThings API, versions 1.0 and 1.1, in the standard's JSON encoding: a profile for any
+# distribution whose data is an entity or an entity set of a SensorThings API service, such as the
+# Observations of a Datastream (<service>/v1.1/Datastreams(<id>)/Observations). It belongs to no catalog: a
+# catalog links a distribution to it by its IRI, as data/catalogs/traffic-counts-mobility-dcat-ap.ttl does
+# for the Hamburg datastreams. OGC publishes no JSON Schema for the standard. The one in schemas/ follows the
+# entity tables of version 1.1, which adds optional properties to those of 1.0. It was checked on
+# 2026-12-10 against the answers of three FROST-Server services, at their v1.1 and v1.0 addresses, for every
+# entity type.
+
+<urn:projects:deployEMDS:profiles:ogc-sensorthings-api> a prof:Profile ;
+    dct:title "OGC SensorThings API Profile (JSON)"@en ;
+    dct:description "Data of an OGC SensorThings API service, version 1.0 or 1.1, in the standard's JSON encoding: an entity of its sensing data model, such as a Thing, a Datastream or an Observation, or a page of an entity set, such as the Observations of a Datastream."@en ;
+    prof:isProfileOf <http://www.opengis.net/doc/is/sensorthings/1.1>, <http://www.opengis.net/doc/is/sensorthings/1.0> ;
+    prof:hasResource [
+        a prof:ResourceDescriptor ;
+        dct:title "JSON Schema"@en ;
+        prof:hasRole role:validation ;
+        dct:conformsTo <https://json-schema.org/draft/2020-12/schema> ;
+        dcat:mediaType "application/schema+json" ;
+        prof:hasArtifact <schemas/ogc-sensorthings-api.schema.json>
+    ], [
+        a prof:ResourceDescriptor ;
+        dct:title "OGC SensorThings API Part 1: Sensing, version 1.1"@en ;
+        prof:hasRole role:specification ;
+        dcat:mediaType "text/html" ;
+        prof:hasArtifact <https://docs.ogc.org/is/18-088/18-088.html>
+    ], [
+        a prof:ResourceDescriptor ;
+        dct:title "OGC SensorThings API Part 1: Sensing, version 1.0"@en ;
+        prof:hasRole role:specification ;
+        dcat:mediaType "text/html" ;
+        prof:hasArtifact <https://docs.ogc.org/is/15-078r6/15-078r6.html>
+    ] .
+
+# The OSLO application profile Verkeersmetingen (traffic measurements), as the deployEMDS profile catalog
+# describes it (data/catalogs/profile_catalog$.ttl).
+# The data asset registry, data-assets.ttl, links the Telraam LDES measurement assets to it. The catalog gives its resources the roles
+# prof:Validation and prof:Vocabulary; here they have role:validation and role:vocabulary, the PROF roles
+# that the hub reads.
+
+<urn:projects:deployEMDS:traffic-counts-catalog:oslo-verkeersmetingen-profile> a prof:Profile ;
+    dct:title "OSLO Application Profile – Verkeersmetingen"@nl ;
+    dct:title "OSLO Application Profile – Traffic Measurements"@en ;
+    dct:description "This profile specifies how traffic counting measurements must be described and exchanged according to the Flemish OSLO standard, including semantic vocabularies and SHACL validation constraints."@en ;
+    dct:publisher <https://data.vlaanderen.be/id/organisatie/informatievlaanderen> ;
+    dct:issued "2024-04-17"^^xsd:date ;
+    dct:language <http://publications.europa.eu/resource/authority/language/NLD> ;
+    prof:hasResource [
+        a prof:ResourceDescriptor ;
+        dct:title "SHACL constraints for OSLO Verkeersmetingen"@en ;
+        prof:hasRole role:validation ;
+        dct:conformsTo <http://www.w3.org/ns/shacl#> ;
+        dct:format <https://www.iana.org/assignments/media-types/text/turtle> ;
+        prof:hasArtifact <https://data.vlaanderen.be/doc/applicatieprofiel/verkeersmetingen/erkendestandaard/2024-04-17/shacl/Verkeersmetingen-ap-SHACL.ttl>
+    ], [
+        a prof:ResourceDescriptor ;
+        dct:title "Verkeersmetingen vocabulary"@en ;
+        prof:hasRole role:vocabulary ;
+        dct:conformsTo <http://www.w3.org/TR/rdf-schema/> ;
+        dct:format <https://www.iana.org/assignments/media-types/text/turtle> ;
+        prof:hasArtifact <https://data.vlaanderen.be/ns/verkeersmetingen>
+    ] .
+
+# Traffic counts in SOSA/SSN: the target profile of the deployEMDS alignments, so that applications can
+# query the traffic counts of Telraam (OSLO Verkeersmetingen), Brussels Mobility and the UK Department for
+# Transport in one way. It was agreed with the developers of the PoC's traffic app on 2026-12-11. Its IRI
+# and namespace are w3id.org name holders that don't redirect (yet); its resources are in shapes/,
+# vocabularies/ and examples/ next to this file. Cities are IRIs of the EU place authority.
+
+<https://w3id.org/deployemds/traffic-counts> a prof:Profile ;
+    dct:title "Traffic counts in SOSA/SSN"@en ;
+    dct:description "Traffic counts and measures as SOSA/SSN observations. A location (a map marker, with its geometry and an EU place as its city) has stations, one per direction of the traffic. A station has series (ssn-ext:ObservationCollection), one per observable property, unit and interval length. Each observation holds one value for one interval; intervals have canonical IRIs in UTC that all observations of the same span share. A missing observation means there is no data for its interval; a gap is never written as 0."@en ;
+    dct:modified "2026-12-11"^^xsd:date ;
+    prof:isProfileOf <http://www.w3.org/ns/sosa/> ;
+    prof:hasResource [
+        a prof:ResourceDescriptor ;
+        dct:title "SHACL shapes"@en ;
+        prof:hasRole role:validation ;
+        dct:conformsTo <https://www.w3.org/TR/shacl/> ;
+        dcat:mediaType "text/turtle" ;
+        prof:hasArtifact <shapes/traffic-counts-sosa.shacl.ttl>
+    ], [
+        a prof:ResourceDescriptor ;
+        dct:title "Terms and code lists: observable properties and directions"@en ;
+        prof:hasRole role:vocabulary ;
+        dct:conformsTo <http://www.w3.org/TR/rdf-schema/> ;
+        dcat:mediaType "text/turtle" ;
+        prof:hasArtifact <vocabularies/traffic-counts.ttl>
+    ], [
+        a prof:ResourceDescriptor ;
+        dct:title "Example data"@en ;
+        prof:hasRole role:example ;
+        dcat:mediaType "text/turtle" ;
+        prof:hasArtifact <examples/traffic-counts-sosa.example.ttl>
+    ], [
+        a prof:ResourceDescriptor ;
+        dct:title "Semantic Sensor Network Ontology (SOSA/SSN)"@en ;
+        prof:hasRole role:specification ;
+        dcat:mediaType "text/html" ;
+        prof:hasArtifact <https://www.w3.org/TR/vocab-ssn/>
+    ] .

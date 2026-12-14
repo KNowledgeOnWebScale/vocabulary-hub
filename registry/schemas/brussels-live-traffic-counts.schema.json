@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Brussels Mobility traffic counts: live counts",
+  "description": "The latest vehicle counts, average speeds and occupancies of the counting locations (traverses) of Brussels Mobility, per traverse and, on request, per lane detector, over 1, 5, 15 and 60 minutes.",
+  "$comment": "The answer to GET https://data.mobility.brussels/traffic/api/counts/?request=live, with or without the parameters featureID, interval, includeLanes and singleValue. Field definitions from the API's page; types and values checked against its answers on 2026-12-05. For an unknown featureID the API answers with its HTML page instead.",
+  "type": "object",
+  "required": ["requestDate", "data"],
+  "additionalProperties": false,
+  "properties": {
+    "requestDate": {
+      "type": "string",
+      "pattern": "^[0-9]{4}/[0-9]{2}/[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}$",
+      "description": "When the API answered, as YYYY/MM/DD hh:mm:ss in Brussels time."
+    },
+    "feature": {
+      "type": "string",
+      "pattern": "^(traverse|detector)\\..+$",
+      "description": "With featureID: the traverse or lane detector asked for, such as traverse.ARL_103 or detector.ARL_103_1."
+    },
+    "data": {
+      "type": "object",
+      "description": "The counts per traverse or lane detector, by its name, such as ARL_103 or ARL_103_1.",
+      "propertyNames": { "minLength": 1 },
+      "additionalProperties": { "$ref": "#/$defs/counted" }
+    }
+  },
+  "$defs": {
+    "counted": {
+      "type": "object",
+      "description": "The counts of a traverse or lane detector.",
+      "required": ["results"],
+      "additionalProperties": false,
+      "properties": {
+        "results": { "$ref": "#/$defs/intervals" },
+        "detectors": {
+          "type": "object",
+          "description": "With includeLanes=true: the counts of the traverse's lane detectors, by their name.",
+          "propertyNames": { "minLength": 1 },
+          "additionalProperties": { "$ref": "#/$defs/counted" }
+        }
+      }
+    },
+    "intervals": {
+      "type": "object",
+      "description": "The counts over the last 1, 5, 15 and 60 minutes; with interval, over that period only.",
+      "propertyNames": { "enum": ["1m", "5m", "15m", "60m"] },
+      "minProperties": 1,
+      "additionalProperties": {
+        "oneOf": [
+          {
+            "type": "object",
+            "description": "The last two periods: t1 is the last one, t2 the one before it.",
+            "required": ["t1"],
+            "additionalProperties": false,
+            "properties": {
+              "t1": { "$ref": "#/$defs/measurement" },
+              "t2": { "$ref": "#/$defs/measurement" }
+            }
+          },
+          { "$ref": "#/$defs/measurement", "description": "With singleValue=true: the last period only." }
+        ]
+      }
+    },
+    "measurement": {
+      "type": "object",
+      "description": "The traffic in one period. Without data for the period, the values are null and the times \"-\".",
+      "required": ["count", "speed", "occupancy", "start_time", "end_time"],
+      "additionalProperties": false,
+      "properties": {
+        "count": { "type": ["integer", "null"], "minimum": 0, "description": "The number of vehicles that passed between the start and end time." },
+        "speed": { "type": ["number", "null"], "minimum": -1, "description": "The average speed of the vehicles counted. The API's page gives no unit, and says the speeds are only useful relative to each other. The API also sends -1, which its page does not explain." },
+        "occupancy": { "type": ["number", "null"], "minimum": 0, "maximum": 100, "description": "The percentage of time a vehicle covered the detector." },
+        "start_time": { "$ref": "#/$defs/time", "description": "The start of the period." },
+        "end_time": { "$ref": "#/$defs/time", "description": "The end of the period." }
+      }
+    },
+    "time": {
+      "type": "string",
+      "pattern": "^([0-9]{4}/[0-9]{2}/[0-9]{2} [0-9]{2}:[0-9]{2}|-)$",
+      "description": "A time as YYYY/MM/DD hh:mm, or \"-\" when there is no data for the period."
+    }
+  }
+}
