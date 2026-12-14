@@ -21,11 +21,12 @@ const TIME_INTERVAL_LIST = {
 }
 const TIME_INTERVAL = "P1D"
 const TIME_INTERVAL_URL = TIME_INTERVAL_LIST[TIME_INTERVAL]
-const PROFILE_LINK = "https://pod.rubendedecker.be/scholar/deployEMDS/data/catalogs/profile_catalog#sensorthings-api-profile"
-const CATALOG_HOME = "https://pod.rubendedecker.be/scholar/deployEMDS/data/datasets/catalog"
+// The OGC SensorThings API profile of the hub's profile registry (public/registry/profiles.ttl).
+const PROFILE_LINK = "urn:projects:deployEMDS:profiles:ogc-sensorthings-api"
+const CATALOG_HOME = "https://github.com/KNowledgeOnWebScale/vocabulary-hub"
 const LANGUAGE = "de"
 const DESCRIPTIONLANG = "en"
-const BASE = "https://pod.rubendedecker.be/scholar/deployEMDS/data/datasets/catalog"
+const BASE = "urn:projects:deployEMDS:hamburg-catalog"
 
 const URL =
 "https://iot.hamburg.de/v1.1/Datastreams" +
@@ -233,7 +234,7 @@ async function datastreamToDataset(ds) {
             "@id": "http://publications.europa.eu/resource/authority/file-type/JSON"
           },
           "dct:conformsTo": {
-            "@id": "https://pod.rubendedecker.be/scholar/deployEMDS/data/catalogs/profile_catalog#sensorthings-api-profile"
+            "@id": PROFILE_LINK
           }
         }
       ],

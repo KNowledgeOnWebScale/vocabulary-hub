@@ -8,9 +8,22 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@codemirror/language": "^6.13.1",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.2",
+    "@codingame/monaco-vscode-api": "^23.3.0",
+    "@codingame/monaco-vscode-bulk-edit-service-override": "^23.3.0",
+    "@codingame/monaco-vscode-editor-api": "^23.3.0",
+    "@codingame/monaco-vscode-json-default-extension": "^23.3.0",
+    "@codingame/monaco-vscode-textmate-service-override": "^23.3.0",
+    "@codingame/monaco-vscode-yaml-default-extension": "^23.3.0",
+    "@lezer/highlight": "^1.2.5",
     "@rmlio/yarrrml-parser": "^1.12.2",
+    "buffer": "^6.0.3",
     "clsx": "^2.1.1",
+    "ldes-client": "0.6.2",
     "lucide-react": "^1.75.0",
+    "monaco-languageclient": "~10.4.0",
     "rdf-data-factory": "^2.1.0",
     "rdf-dereference": "^5.0.0",
     "rdf-stores": "^2.10.3",
@@ -19,6 +32,10 @@
     "react-markdown": "^10.1.0",
     "react-router-dom": "^7.18.5",
     "react-virtuoso": "^4.18.23",
+    "readable-stream": "^4.8.0",
+    "swls-codemirror": "^0.2.2",
+    "swls-monaco": "^0.2.1",
+    "swls-wasm": "^0.3.5",
     "tailwind-merge": "^3.7.0"
   },
   "devDependencies": {

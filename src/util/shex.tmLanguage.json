@@ -1,0 +1,89 @@
+{
+  "name": "ShExC",
+  "scopeName": "source.shex",
+  "comment": "ShEx compact syntax (ShExC), for highlighting only: it does not check the schema.",
+  "patterns": [
+    { "include": "#comment" },
+    { "include": "#string" },
+    { "include": "#iri" },
+    { "include": "#semanticAction" },
+    { "include": "#annotation" },
+    { "include": "#regexp" },
+    { "include": "#reference" },
+    { "include": "#languageTag" },
+    { "include": "#blankNode" },
+    { "include": "#prefixedName" },
+    { "include": "#directive" },
+    { "include": "#keyword" },
+    { "include": "#cardinality" },
+    { "include": "#number" },
+    { "include": "#operator" }
+  ],
+  "repository": {
+    "comment": {
+      "patterns": [
+        { "name": "comment.line.number-sign.shex", "match": "#.*$" },
+        { "name": "comment.block.shex", "begin": "/\\*", "end": "\\*/" }
+      ]
+    },
+    "string": {
+      "patterns": [
+        { "name": "string.quoted.triple.shex", "begin": "\"\"\"", "end": "\"\"\"", "patterns": [{ "include": "#escape" }] },
+        { "name": "string.quoted.triple.shex", "begin": "'''", "end": "'''", "patterns": [{ "include": "#escape" }] },
+        { "name": "string.quoted.double.shex", "begin": "\"", "end": "\"|$", "patterns": [{ "include": "#escape" }] },
+        { "name": "string.quoted.single.shex", "begin": "'", "end": "'|$", "patterns": [{ "include": "#escape" }] }
+      ]
+    },
+    "escape": { "name": "constant.character.escape.shex", "match": "\\\\(?:[tbnrf\"'\\\\]|u[0-9A-Fa-f]{4}|U[0-9A-Fa-f]{8})" },
+    "iri": { "name": "variable.other.iri.shex", "match": "<[^<>\"{}|^`\\\\\\s]*>" },
+    "semanticAction": {
+      "patterns": [
+        {
+          "begin": "(%)\\s*(<[^<>\\s]*>|(?:[A-Za-z][\\w.-]*)?:[\\w.:-]*)\\s*(\\{)",
+          "beginCaptures": { "1": { "name": "keyword.operator.semantic-action.shex" }, "2": { "name": "entity.name.function.shex" } },
+          "end": "%\\}",
+          "endCaptures": { "0": { "name": "keyword.operator.semantic-action.shex" } },
+          "contentName": "string.unquoted.code.shex"
+        },
+        {
+          "match": "(%)\\s*(<[^<>\\s]*>|(?:[A-Za-z][\\w.-]*)?:[\\w.:-]*)\\s*(%)",
+          "captures": { "1": { "name": "keyword.operator.semantic-action.shex" }, "2": { "name": "entity.name.function.shex" }, "3": { "name": "keyword.operator.semantic-action.shex" } }
+        }
+      ]
+    },
+    "annotation": { "name": "keyword.operator.annotation.shex", "match": "//" },
+    "regexp": { "name": "string.regexp.shex", "match": "/(?:[^/\\\\\\n\\r]|\\\\.)+/[smix]*" },
+    "reference": {
+      "comment": "Shape references (@), triple expression labels ($) and inclusions (&).",
+      "match": "([@$&])(<[^<>\"{}|^`\\\\\\s]*>|_:[\\w][\\w.-]*|(?:[A-Za-z][\\w.-]*)?:(?:[\\w:%-]|\\\\.)*(?<!\\.))",
+      "captures": { "1": { "name": "keyword.operator.reference.shex" }, "2": { "name": "entity.name.type.shape.shex" } }
+    },
+    "languageTag": { "name": "storage.modifier.language-tag.shex", "match": "@[A-Za-z]+(?:-[A-Za-z0-9]+)*" },
+    "blankNode": { "name": "variable.other.blank-node.shex", "match": "_:[\\w][\\w.-]*(?<!\\.)" },
+    "prefixedName": {
+      "match": "((?:[A-Za-z][\\w.-]*)?:)((?:[\\w:%-]|\\\\.)(?:[\\w.:%-]|\\\\.)*(?<!\\.))?",
+      "captures": { "1": { "name": "entity.name.namespace.shex" }, "2": { "name": "variable.other.constant.shex" } }
+    },
+    "directive": {
+      "patterns": [
+        { "name": "keyword.control.directive.shex", "match": "(?i)\\b(?:PREFIX|BASE|IMPORT)\\b" },
+        { "name": "keyword.control.directive.shex", "match": "(?i)\\bstart\\b(?=\\s*=)" }
+      ]
+    },
+    "keyword": {
+      "patterns": [
+        { "name": "keyword.other.shex", "match": "(?i)\\b(?:EXTERNAL|CLOSED|EXTRA|AND|OR|NOT|LITERAL|IRI|BNODE|NONLITERAL|LENGTH|MINLENGTH|MAXLENGTH|MININCLUSIVE|MINEXCLUSIVE|MAXINCLUSIVE|MAXEXCLUSIVE|TOTALDIGITS|FRACTIONDIGITS|ABSTRACT|EXTENDS|RESTRICTS)\\b" },
+        { "name": "keyword.other.type.shex", "match": "\\ba\\b" },
+        { "name": "constant.language.boolean.shex", "match": "\\b(?:true|false)\\b" }
+      ]
+    },
+    "cardinality": {
+      "patterns": [
+        { "name": "keyword.operator.cardinality.shex", "match": "\\{\\s*\\d+\\s*(?:,\\s*(?:\\d+|\\*)?\\s*)?\\}" },
+        { "name": "keyword.operator.cardinality.shex", "match": "[*+?]" }
+      ]
+    },
+    "number": { "name": "constant.numeric.shex", "match": "[+-]?(?:\\d+\\.?\\d*[eE][+-]?\\d+|\\.\\d+[eE][+-]?\\d+|\\d*\\.\\d+|\\d+)" },
+    "operator": { "name": "keyword.operator.shex", "match": "\\^\\^|[\\^~|]" }
+  }
+}

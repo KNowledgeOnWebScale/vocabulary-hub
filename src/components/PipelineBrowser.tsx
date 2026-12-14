@@ -1,22 +1,43 @@
 import { useState, useEffect } from 'react';
-import { GitBranch, Search, Calendar, Tag, ExternalLink, ArrowRight, Activity, Shapes } from 'lucide-react';
+import { GitBranch, Search, Calendar, Tag, ExternalLink, ArrowRight, Activity, Shapes, Trash2, PencilLine, RotateCcw } from 'lucide-react';
 // import { Pipeline } from '../App';
-import { PipelineConfig, generateMockPipelineConfigs, getShapeName } from '../util/mock';
-import { CompactObject, Feed, Pipeline, Profile } from '../util/types';
+import type { PipelineConfig } from '../util/types';
+import { CompactObject, Pipeline, Profile } from '../util/types';
 import { ResourceFetcherDisplay } from './ShapeRegistryPage';
 
 interface PipelineBrowserProps {
   pipelines: Pipeline[];
   profiles: Profile[];
-  feeds: Feed[];
   onNavigateToProfile: (shapeId: string) => void;
+  /** Removes a pipeline that was added in this browser, or discards the edits of one that was edited in it. */
+  onRemovePipeline: (id: string) => void;
+  /** Opens a registry pipeline in the form, to edit it. */
+  onEditPipeline: (id: string) => void;
 }
 
-export function PipelineBrowser({ pipelines, profiles, feeds, onNavigateToProfile }: PipelineBrowserProps) {
+const ORIGIN_LABELS: Record<NonNullable<Pipeline['origin']>, string> = {
+  registry: 'In the registry file',
+  browser: 'Added in this browser',
+  edited: 'In the registry file, edited in this browser',
+};
+
+const KIND_LABELS = { sparql: 'SPARQL', rml: 'RML' } as const;
+
+/** The pipeline's type, with the syntax of an RML mapping that is in YARRRML. */
+const kindLabel = (pipeline: Pipeline) =>
+  pipeline.kind === 'rml' && pipeline.mappingSyntax === 'yarrrml' ? 'RML (YARRRML)' : pipeline.kind && KIND_LABELS[pipeline.kind];
+
+export function PipelineBrowser({ pipelines, profiles, onNavigateToProfile, onRemovePipeline, onEditPipeline }: PipelineBrowserProps) {
   const [configs, setConfigs] = useState<PipelineConfig[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const [selectedPipelines, setSelectedPipelines] = useState<string[]>([]);
+
+  // A profile's title comes from the loaded catalogs, else from the registry; failing both, show its IRI.
+  const profileLabel = (id: string, registryTitle?: string) => {
+    const title = profiles.find(profile => profile.id === id)?.title;
+    return (typeof title === 'string' && title) || registryTitle || id;
+  };
 
   // useEffect(() => {
   //   const mockConfigs = generateMockPipelineConfigs(pipelines);
@@ -24,17 +45,14 @@ export function PipelineBrowser({ pipelines, profiles, feeds, onNavigateToProfil
   // }, [pipelines]);
 
   const filteredPipelines = pipelines.filter(pipeline => {
-    console.log(pipeline)
-    const matchesSearch = searchTerm === '' || 
+    const matchesSearch = searchTerm === '' ||
       pipeline.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      pipeline.id.toLowerCase().includes(searchTerm.toLowerCase()) 
-    
-    const matchesTags = selectedTags.length === 0 || 
+      pipeline.id.toLowerCase().includes(searchTerm.toLowerCase())
+
+    const matchesTags = selectedTags.length === 0 ||
       selectedTags.some(tag => pipeline.keyword.includes(tag));
 
-    const matchedFeeds = feeds.filter(feed => feed.id === pipeline.feedId && feed.active).length > 0
-
-    return matchesSearch && matchesTags && matchedFeeds;
+    return matchesSearch && matchesTags;
   });
   // const filteredConfigs = configs.filter(config => {
   //   const matchesSearch = searchTerm === '' || 
@@ -59,15 +77,14 @@ export function PipelineBrowser({ pipelines, profiles, feeds, onNavigateToProfil
   //   new Set(pipelines.map(p => p.name))
   // ).sort();
 
-  console.log(JSON.stringify(feeds, null, 2))
   return (
     <div className="bg-white rounded-lg shadow-sm border border-gray-200">
       <div className="p-6 border-b border-gray-200">
         <div className="flex items-center gap-2 mb-4">
           <GitBranch className="w-5 h-5 text-blue-600" />
-          <h2 className="text-gray-900">Pipelines</h2>
+          <h2 className="text-gray-900">Alignment pipelines</h2>
           <span className="ml-auto text-gray-600">
-            {pipelines.length} {filteredPipelines.length === 1 ? 'pipeline' : 'pipelines'}
+            {pipelines.length} {pipelines.length === 1 ? 'pipeline' : 'pipelines'}
           </span>
         </div>
 
@@ -143,7 +160,7 @@ export function PipelineBrowser({ pipelines, profiles, feeds, onNavigateToProfil
             <GitBranch className="w-12 h-12 text-gray-300 mx-auto mb-4" />
             <p className="text-gray-500">
               {pipelines.length === 0
-                ? 'No active pipelines. Add pipeline feeds to see listings.'
+                ? 'No alignment pipelines yet. Use “New pipeline” to define one.'
                 : 'No pipelines found matching your criteria.'}
             </p>
           </div>
@@ -154,13 +171,48 @@ export function PipelineBrowser({ pipelines, profiles, feeds, onNavigateToProfil
                 key={pipeline.id}
                 className="p-5 border border-gray-200 rounded-lg hover:border-blue-300 hover:shadow-md transition-all"
               >
-                <div className="flex items-start justify-between mb-3">
-                  <div className="flex-1">
-                    <h3 className="text-gray-900">
+                <div className="flex items-start justify-between gap-3 mb-3">
+                  <div className="flex-1 min-w-0">
+                    <h3 className="text-lg leading-normal font-medium text-gray-900">
                       {pipeline.name}
                     </h3>
                     {/* <p className="text-sm text-gray-500 mt-1">{pipeline.type}</p> */}
                   </div>
+                  {pipeline.kind && (
+                    <span className="px-2 py-0.5 rounded text-sm bg-blue-100 text-blue-700 border border-blue-200">
+                      {kindLabel(pipeline)}
+                    </span>
+                  )}
+                  {pipeline.origin && (
+                    <button
+                      onClick={() => onEditPipeline(pipeline.id)}
+                      className="p-1.5 text-gray-600 hover:text-blue-600 hover:bg-blue-50 rounded transition-colors"
+                      title="Edit this pipeline; the edit is kept in this browser"
+                      aria-label={`Edit ${pipeline.name}`}
+                    >
+                      <PencilLine className="w-4 h-4" />
+                    </button>
+                  )}
+                  {pipeline.origin === 'browser' && (
+                    <button
+                      onClick={() => onRemovePipeline(pipeline.id)}
+                      className="p-1.5 text-gray-600 hover:text-red-600 hover:bg-red-50 rounded transition-colors"
+                      title="Remove this pipeline from this browser"
+                      aria-label={`Remove ${pipeline.name}`}
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  )}
+                  {pipeline.origin === 'edited' && (
+                    <button
+                      onClick={() => onRemovePipeline(pipeline.id)}
+                      className="p-1.5 text-gray-600 hover:text-red-600 hover:bg-red-50 rounded transition-colors"
+                      title="Discard the edits made in this browser: back to the registry file's version"
+                      aria-label={`Discard the edits of ${pipeline.name}`}
+                    >
+                      <RotateCcw className="w-4 h-4" />
+                    </button>
+                  )}
                   {/* <div className={`px-2 py-1 rounded text-sm ${
                     pipeline.status === 'active'
                       ? 'bg-green-100 text-green-700 border border-green-200'
@@ -173,21 +225,21 @@ export function PipelineBrowser({ pipelines, profiles, feeds, onNavigateToProfil
                 </div>
 
                 <p className="text-gray-600 mb-3">
-                  {feeds.filter(f => f.id === pipeline.feedId).map(f => f.name)[0] || "Unknown feed"}
+                  {ORIGIN_LABELS[pipeline.origin ?? 'registry']}
                 </p>
 
                 <div className="mb-3">
-                  <p className="text-sm text-gray-600 mb-2">Shape Alignment:</p>
+                  <p className="text-sm text-gray-600 mb-2">Dataset profiles:</p>
                   <div className="flex flex-col gap-1.5 text-sm">
                     <div className="flex items-center gap-2">
                       <span className="text-xs text-gray-500 w-12">From:</span>
                       <button
                         onClick={() => onNavigateToProfile(pipeline.sourceProfile)}
                         className="inline-flex items-center gap-1 px-2 py-1 bg-purple-100 text-purple-700 rounded border border-purple-200 hover:bg-purple-200 transition-colors flex-1"
-                        title="View source shape in registry"
+                        title="View the source profile in Dataset Profiles"
                       >
                         <Shapes className="w-3 h-3" />
-                        {profiles.filter(p => p.id === pipeline.sourceProfile)[0]?.title}
+                        <span className="wrap-anywhere">{profileLabel(pipeline.sourceProfile, pipeline.sourceProfileTitle)}</span>
                         {/* {getShapeName(pipeline.sourceProfile.title)} */}
                       </button>
                     </div>
@@ -199,10 +251,10 @@ export function PipelineBrowser({ pipelines, profiles, feeds, onNavigateToProfil
                       <button
                         onClick={() => onNavigateToProfile(pipeline.targetProfile)}
                         className="inline-flex items-center gap-1 px-2 py-1 bg-green-100 text-green-700 rounded border border-green-200 hover:bg-green-200 transition-colors flex-1"
-                        title="View target shape in registry"
+                        title="View the target profile in Dataset Profiles"
                       >
                         <Shapes className="w-3 h-3" />
-                        {profiles.filter(p => p.id === pipeline.targetProfile)[0]?.title}
+                        <span className="wrap-anywhere">{profileLabel(pipeline.targetProfile, pipeline.targetProfileTitle)}</span>
                         {/* {pipeline.targetProfile} */}
                         {/* {getShapeName(config.targetShape)} */}
                       </button>
@@ -210,13 +262,19 @@ export function PipelineBrowser({ pipelines, profiles, feeds, onNavigateToProfil
                   </div>
                 </div>
 
-                { pipeline.query 
-                  ? 
+                { pipeline.query
+                  ?
                     <div>
-                      <p className="text-sm text-gray-600 mb-2">SPARQL mapping:</p>
-                      <ResourceFetcherDisplay content={pipeline.query}/> 
+                      <p className="text-sm text-gray-600 mb-2">SPARQL CONSTRUCT query:</p>
+                      <ResourceFetcherDisplay content={pipeline.query}/>
                     </div>
-                  : <div> </div>  
+                  : pipeline.mapping
+                  ?
+                    <div>
+                      <p className="text-sm text-gray-600 mb-2">RML mapping ({pipeline.mappingSyntax === 'yarrrml' ? 'YARRRML' : 'Turtle'}):</p>
+                      <ResourceFetcherDisplay content={pipeline.mapping}/>
+                    </div>
+                  : <div> </div>
                 }
 
                 <div className="flex flex-wrap gap-4 text-sm text-gray-600 mb-3">
@@ -230,19 +288,21 @@ export function PipelineBrowser({ pipelines, profiles, feeds, onNavigateToProfil
                   </div> */}
                 </div>
 
-                <div className="flex items-start gap-2 mb-3">
-                  <Tag className="w-4 h-4 text-gray-400 mt-1" />
-                  <div className="flex flex-wrap gap-2">
-                    {pipeline.keyword.map(tag => (
-                      <span
-                        key={tag}
-                        className="px-2 py-1 bg-gray-100 text-gray-700 rounded text-sm"
-                      >
-                        {tag}
-                      </span>
-                    ))}
+                {pipeline.keyword.length > 0 && (
+                  <div className="flex items-start gap-2 mb-3">
+                    <Tag className="w-4 h-4 text-gray-400 mt-1" />
+                    <div className="flex flex-wrap gap-2">
+                      {pipeline.keyword.map(tag => (
+                        <span
+                          key={tag}
+                          className="px-2 py-1 bg-gray-100 text-gray-700 rounded text-sm"
+                        >
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
                   </div>
-                </div>
+                )}
 
                 {/* <div className="mt-3 pt-3 border-t border-gray-100">
                   <a

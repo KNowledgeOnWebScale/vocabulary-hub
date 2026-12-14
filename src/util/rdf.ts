@@ -86,6 +86,16 @@ export async function dereferenceStore(
   return { ...result, store: createStore(result.quads) };
 }
 
+/**
+ * Parse RDF text the hub already holds, such as Turtle kept in the browser, with the
+ * same parsers as remote documents: the dereferencer gets the text instead of fetching.
+ * `baseUrl` resolves relative IRIs and must be an http(s) URL.
+ */
+export async function parseQuads(text: string, baseUrl: string, contentType = "text/turtle"): Promise<Quad[]> {
+  const serveText: typeof fetch = async () => new Response(text, { headers: { "content-type": contentType } });
+  return (await dereferenceQuads(baseUrl, { fetch: serveText })).quads;
+}
+
 export function createStore(quads: Iterable<Quad> = []): QuadStore {
   const store = RdfStore.createDefault();
   addQuads(store, quads);

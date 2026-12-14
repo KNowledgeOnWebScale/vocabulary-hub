@@ -1,66 +1,143 @@
-import type { Quad } from "@rdfjs/types";
-import { createStore } from "./rdf";
-import { Pipeline, Profile } from "./types";
-import { extractObject, getMembers, isUrl } from "./util";
+/**
+ * Reads alignment pipelines (smap:AlignmentPipeline) from RDF. A pipeline names its source and
+ * target dataset profiles, and its mapping profile (smap:usesMappingProfile, a prof:Profile) has
+ * one resource that holds the query or mapping, recognised by its prof:hasRole:
+ *  - sd:SPARQL11Query: a SPARQL CONSTRUCT query (SPARQL-based pipeline)
+ *  - role:mapping: an RML mapping (RML-based pipeline), in Turtle, or in YARRRML when the resource says so
+ *    (see yarrrml.ts)
+ * The artifact is the text itself, or the URL of a document holding it.
+ */
 
-// IRIs
+import type { Term } from "@rdfjs/types";
+import { DataFactory, getObjects, getSubjects, type QuadStore } from "./rdf";
+import type { AlignmentKind, CompactObject, Pipeline } from "./types";
+import { extractObject } from "./util";
+import { describesYarrrml } from "./yarrrml";
+
 const RDF_TYPE = "http://www.w3.org/1999/02/22-rdf-syntax-ns#type";
+const DCT_TITLE = "http://purl.org/dc/terms/title";
 
-const SMAP_NS = "https://pod.rubendedecker.be/scholar/ontologies/smap#";
+/**
+ * The namespace of the hub's vocabulary for alignment pipelines (smap:). It ends in "#" because extractObject
+ * names properties by what follows the last "#" or "/" of their IRI.
+ */
+export const SMAP_NS = "https://w3id.org/smap#";
 const SMAP_ALIGNMENT_PIPELINE = SMAP_NS + "AlignmentPipeline";
+const SMAP_SOURCE_PROFILE = SMAP_NS + "sourceProfile";
+const SMAP_TARGET_PROFILE = SMAP_NS + "targetProfile";
 
-export async function * extractPipelines(feedURL: string, feedId: string) {
-    for await (const member of getMembers(feedURL)) {
-        const value = member.value;
-        if (!value) continue;
-        const quads = value.quads as Quad[];
-        if (!quads || !Array.isArray(quads) || quads.length < 1) {
-            console.error('Could not find member quads for', member.value?.id)
-            continue
-        }
-        const store = createStore(quads)
+/** The prof:hasRole of the resource holding a pipeline's query or mapping, per kind of pipeline. */
+export const ALIGNMENT_ROLES: Record<AlignmentKind, string> = {
+  sparql: "http://www.w3.org/ns/sparql-service-description#SPARQL11Query",
+  rml: "http://www.w3.org/ns/dx/prof/role/mapping",
+};
 
-        const objectRoots = quads.filter(q => q.predicate.value === RDF_TYPE && q.object.value === SMAP_ALIGNMENT_PIPELINE)
-        if (!objectRoots || !Array.isArray(objectRoots) || objectRoots.length !== 1) {
-            console.error('Could not find pipeline root for member', member.value?.id)
-            continue
-        }
-        const root = objectRoots.map(q => q.subject)[0]
-        let pipelineObject = extractObject(root, store, true) as Pipeline
-        pipelineObject.id = root.value;
-        pipelineObject.feedId = feedId
-        yield (await alignPipeline(pipelineObject))
+/**
+ * Every alignment pipeline described in the store. `documentUrl` is the URL the RDF was parsed
+ * against. A pipeline that cannot be read is logged and skipped.
+ */
+export async function extractPipelines(
+  store: QuadStore,
+  origin: Pipeline["origin"],
+  documentUrl: string,
+): Promise<Pipeline[]> {
+  const roots = getSubjects(store, DataFactory.namedNode(RDF_TYPE), DataFactory.namedNode(SMAP_ALIGNMENT_PIPELINE));
+  const pipelines: Pipeline[] = [];
+  for (const root of roots) {
+    try {
+      pipelines.push(await readPipeline(root, store, origin, documentUrl));
+    } catch (error) {
+      console.error("Skipping alignment pipeline", root.value, error);
     }
+  }
+  return pipelines;
 }
 
-async function alignPipeline(pipeline: Pipeline): Promise<Pipeline> {
-    if (!pipeline.name && pipeline.title) pipeline.name = pipeline.title.toString() 
-    if (pipeline.hasImplementation) pipeline.endpoint = pipeline.hasImplementation as string
-    if (pipeline.keyword && !Array.isArray(pipeline.keyword)) pipeline.keyword = [pipeline.keyword]
+async function readPipeline(root: Term, store: QuadStore, origin: Pipeline["origin"], documentUrl: string): Promise<Pipeline> {
+  const pipeline = extractObject(root, store, true) as Pipeline;
+  pipeline.id = root.value;
+  pipeline.origin = origin;
+  pipeline.active = true;
+  pipeline.name = firstString(pipeline.title) ?? root.value;
+  pipeline.keyword = asArray<unknown>(pipeline.keyword).filter((keyword): keyword is string => typeof keyword === "string");
 
-    const mappingProfile: Profile = pipeline.usesMappingProfile;
-    if (!mappingProfile) throw new Error(`Could not find mapping profile of pipeline ${pipeline.id}`)
-    const resources = mappingProfile.hasResource
-    if (!resources || !Array.isArray(resources) || !resources.length) return pipeline;
+  // Read the profiles from the quads: extractObject turns a profile the registry describes
+  // (for example with its title) into an object, but pipelines refer to profiles by IRI.
+  const source = getObjects(store, root, DataFactory.namedNode(SMAP_SOURCE_PROFILE))[0];
+  const target = getObjects(store, root, DataFactory.namedNode(SMAP_TARGET_PROFILE))[0];
+  if (!source || !target) throw new Error("No smap:sourceProfile or smap:targetProfile");
+  pipeline.sourceProfile = source.value;
+  pipeline.targetProfile = target.value;
+  pipeline.sourceProfileTitle = titleOf(store, source);
+  pipeline.targetProfileTitle = titleOf(store, target);
 
-    for (let resource of resources) {
-        if (resource.hasRole === "http://www.w3.org/ns/sparql-service-description#SPARQL11Query") {
-            const query = resource.hasArtifact;
-            if (isUrl(query)) {
-                // todo: move this to representation time?
-                pipeline.query = await (await fetch(query)).text()
-            } else {
-                pipeline.query = resource.hasArtifact
-            }
-            pipeline.query = pipeline.query.trimStart().trimEnd().replace(/^"+/,"").replace(/"+$/,"");
-        } 
+  pipeline.endpoint = implementationImage(pipeline.hasImplementation, documentUrl);
+
+  for (const resource of asArray<unknown>(pipeline.usesMappingProfile?.hasResource)) {
+    if (!isObject(resource)) continue;
+    const role = typeof resource.hasRole === "string" ? resource.hasRole : (resource.hasRole as CompactObject | undefined)?.id;
+    const artifact = firstString(resource.hasArtifact);
+    if (!artifact) continue;
+    if (role === ALIGNMENT_ROLES.sparql) {
+      pipeline.kind = "sparql";
+      // Strip stray quotes that some published queries carry around the query text.
+      pipeline.query = (await artifactText(artifact)).trim().replace(/^"+/, "").replace(/"+$/, "");
+    } else if (role === ALIGNMENT_ROLES.rml) {
+      pipeline.kind = "rml";
+      pipeline.mapping = (await artifactText(artifact)).trim();
+      // The media type: dcat:mediaType, or dct:format, which the compact object also names `format`.
+      pipeline.mappingSyntax = describesYarrrml({
+        mediaTypes: [...asArray<unknown>(resource.mediaType), ...asArray<unknown>(resource.format)].map(firstString).filter((value): value is string => !!value),
+        conformsTo: asArray<unknown>(resource.conformsTo).map(firstString).filter((value): value is string => !!value),
+        artifact,
+      })
+        ? "yarrrml"
+        : "turtle";
     }
-    return pipeline
+  }
+  return pipeline;
 }
 
-// (async () => {
-//   for await (const pipeline of extractPipelines("https://pod.rubendedecker.be/scholar/projects/deployEMDS/feeds/pipelines-feed")) {
-//     console.log("Pipeline:", JSON.stringify(pipeline, null, 2));
-//   }
-//   return  
-// })();
+/** The artifact itself, or the content of the document it links to. */
+async function artifactText(artifact: string): Promise<string> {
+  if (!/^https?:\/\/\S+$/i.test(artifact.trim())) return artifact;
+  try {
+    const response = await fetch(artifact.trim());
+    if (response.ok) return await response.text();
+    console.error(`Could not fetch ${artifact}: HTTP ${response.status}`);
+  } catch (error) {
+    console.error(`Could not fetch ${artifact}`, error);
+  }
+  return artifact;
+}
+
+/**
+ * The docker image that runs the pipeline. Image names written as IRIs (<ghcr.io/...>) are
+ * relative and resolve against the document's URL, so that prefix is removed again.
+ */
+function implementationImage(value: unknown, documentUrl: string): string | undefined {
+  const image = firstString(value);
+  if (!image) return undefined;
+  const base = new URL(".", documentUrl).href;
+  return image.startsWith(base) ? image.slice(base.length) : image;
+}
+
+function titleOf(store: QuadStore, profile: Term): string | undefined {
+  return getObjects(store, profile, DataFactory.namedNode(DCT_TITLE)).find((term) => term.termType === "Literal")?.value;
+}
+
+function firstString(value: unknown): string | undefined {
+  const first = Array.isArray(value) ? value[0] : value;
+  if (typeof first === "string") return first;
+  if (isObject(first) && typeof first.id === "string") return first.id;
+  return undefined;
+}
+
+function asArray<T>(value: T | T[] | undefined): T[] {
+  if (value === undefined) return [];
+  return Array.isArray(value) ? value : [value];
+}
+
+function isObject(value: unknown): value is CompactObject {
+  return !!value && typeof value === "object" && !Array.isArray(value) && !(value instanceof Date);
+}

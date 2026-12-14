@@ -11,7 +11,7 @@
 @prefix vsds:  <https://implementatie.data.vlaanderen.be/ns/vsds-verkeersmetingen#> .
 @prefix ex:    <http://example.org/ns/> .
 
-@prefix smap: <https://pod.rubendedecker.be/scholar/ontologies/smap#> .
+@prefix smap: <https://w3id.org/smap#> .
 @prefix pipelines: <urn:projects:deployEMDS:pipelines:> .
 
 # We handle the mappings according to the profiles ontology

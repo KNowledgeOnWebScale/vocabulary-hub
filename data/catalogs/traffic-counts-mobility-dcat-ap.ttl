@@ -1,0 +1,1566 @@
+# Traffic count APIs from Brussels, Great Britain and Hamburg, described in mobilityDCAT-AP 3.0.0
+# (https://w3id.org/mobilitydcat-ap) for the deployEMDS proof of concept.
+#
+# Load it in the Semantic Assets Hub as a Catalog source (drag and drop).
+#
+# - Each kind of data an API serves is one dataset: the counting locations and the counts are separate
+#   datasets, and so are DfT's raw counts and its annual average daily flows. Each output of an API (a
+#   request type or an endpoint) is a distribution.
+# - None of the APIs follows a mobility data standard, and their data is not RDF. So each distribution links
+#   to a dataset profile (mobilitydcatap:mobilityDataStandard and dct:conformsTo): the data model of its
+#   API's output in that format. A JSON Schema can check a JSON distribution but not a CSV one, so the
+#   GeoJSON and CSV distributions of the Brussels counting locations have different profiles. Hamburg's API
+#   is an OGC SensorThings API, so its distributions link to the profile registry's profile of that
+#   standard. Every distribution also names "other" from the mobility data standard vocabulary.
+# - The profiles are not this catalog's: the hub's profile registry (public/registry/profiles.ttl) describes
+#   them, with their validation resources: a JSON Schema, or a CSV on the Web table schema for the CSV. This
+#   file only names them by their IRIs, and gives each IRI the class that the range check of dct:conformsTo
+#   expects (in the Shared section).
+# - The Hamburg datasets are a dataset per datastream of the city's SensorThings API. Their section below
+#   says where their values come from.
+# - The identifiers are URNs, like the project's other catalogs use, because this file has no web address.
+#   The Hamburg datasets have the IRIs of their datastreams.
+
+@prefix : <urn:projects:deployEMDS:traffic-counts-catalog:> .
+@prefix cnt: <http://www.w3.org/2011/content#> .
+@prefix dcat: <http://www.w3.org/ns/dcat#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix dqv: <http://www.w3.org/ns/dqv#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix geo: <http://www.opengis.net/ont/geosparql#> .
+@prefix geodcatap: <http://data.europa.eu/930/> .
+@prefix locn: <http://www.w3.org/ns/locn#> .
+@prefix mobilitydcatap: <https://w3id.org/mobilitydcat-ap#> .
+@prefix oa: <http://www.w3.org/ns/oa#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix vcard: <http://www.w3.org/2006/vcard/ns#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# Controlled vocabularies
+@prefix accessright: <http://publications.europa.eu/resource/authority/access-right/> .
+@prefix country: <http://publications.europa.eu/resource/authority/country/> .
+@prefix datatheme: <http://publications.europa.eu/resource/authority/data-theme/> .
+@prefix filetype: <http://publications.europa.eu/resource/authority/file-type/> .
+@prefix frequency: <http://publications.europa.eu/resource/authority/frequency/> .
+@prefix language: <http://publications.europa.eu/resource/authority/language/> .
+@prefix licence: <http://publications.europa.eu/resource/authority/licence/> .
+@prefix nuts: <http://data.europa.eu/nuts/code/> .
+@prefix place: <http://publications.europa.eu/resource/authority/place/> .
+@prefix epsg: <http://www.opengis.net/def/crs/EPSG/0/> .
+@prefix publishertype: <http://purl.org/adms/publishertype/> .
+@prefix access: <https://w3id.org/mobilitydcat-ap/conditions-for-access-and-usage/> .
+@prefix communication: <https://w3id.org/mobilitydcat-ap/communication-method/> .
+@prefix georeferencing: <https://w3id.org/mobilitydcat-ap/georeferencing-method/> .
+@prefix mobilitytheme: <https://w3id.org/mobilitydcat-ap/mobility-theme/> .
+@prefix network: <https://w3id.org/mobilitydcat-ap/network-coverage/> .
+@prefix protocol: <https://w3id.org/mobilitydcat-ap/application-layer-protocol/> .
+@prefix standard: <https://w3id.org/mobilitydcat-ap/mobility-data-standard/> .
+@prefix transportmode: <https://w3id.org/mobilitydcat-ap/transport-mode/> .
+
+#################################################################
+# Catalogue
+#################################################################
+
+:catalog a dcat:Catalog ;
+  dct:title "Public traffic count APIs"@en ;
+  dct:description "Public traffic count APIs described in mobilityDCAT-AP for the deployEMDS proof of concept: the counting locations and the counts of Brussels Mobility; the count points, raw counts and annual average daily flows of the Department for Transport for Great Britain; and the daily counts at 44 counting stations of the Free and Hanseatic City of Hamburg, from its SensorThings API. No API follows a mobility data standard, so each distribution links to a dataset profile of its data, in its format, that the profile registry of the Semantic Assets Hub describes."@en ;
+  foaf:homepage <https://github.com/KNowledgeOnWebScale/vocabulary-hub> ;
+  dct:publisher :knows ;
+  dct:spatial [ a dct:Location ; dct:identifier country:BEL ], [ a dct:Location ; dct:identifier country:GBR ],
+    [ a dct:Location ; dct:identifier place:DEU_HAM ] ;
+  # The Hamburg datasets are described in German.
+  dct:language language:ENG, language:DEU ;
+  dct:issued "2026-12-02"^^xsd:date ;
+  dct:modified "2026-12-11"^^xsd:date ;
+  dcat:themeTaxonomy <https://w3id.org/mobilitydcat-ap/mobility-theme> ;
+  dcat:dataset :brussels-counting-locations, :brussels-live-traffic-counts,
+    :gb-traffic-count-points, :gb-raw-traffic-counts, :gb-annual-average-daily-flow ;
+  # The 50 Hamburg datasets are listed in the Hamburg section below.
+  dcat:record :brussels-counting-locations-record, :brussels-live-traffic-counts-record,
+    :gb-traffic-count-points-record, :gb-raw-traffic-counts-record, :gb-annual-average-daily-flow-record .
+
+:brussels-counting-locations-record a dcat:CatalogRecord ;
+  foaf:primaryTopic :brussels-counting-locations ;
+  dct:issued "2026-12-05"^^xsd:date ;
+  dct:modified "2026-12-05"^^xsd:date ;
+  dct:language language:ENG .
+
+:brussels-live-traffic-counts-record a dcat:CatalogRecord ;
+  foaf:primaryTopic :brussels-live-traffic-counts ;
+  dct:issued "2026-12-05"^^xsd:date ;
+  dct:modified "2026-12-05"^^xsd:date ;
+  dct:language language:ENG .
+
+:gb-traffic-count-points-record a dcat:CatalogRecord ;
+  foaf:primaryTopic :gb-traffic-count-points ;
+  dct:issued "2026-12-05"^^xsd:date ;
+  dct:modified "2026-12-05"^^xsd:date ;
+  dct:language language:ENG .
+
+:gb-raw-traffic-counts-record a dcat:CatalogRecord ;
+  foaf:primaryTopic :gb-raw-traffic-counts ;
+  dct:issued "2026-12-05"^^xsd:date ;
+  dct:modified "2026-12-05"^^xsd:date ;
+  dct:language language:ENG .
+
+:gb-annual-average-daily-flow-record a dcat:CatalogRecord ;
+  foaf:primaryTopic :gb-annual-average-daily-flow ;
+  dct:issued "2026-12-05"^^xsd:date ;
+  dct:modified "2026-12-05"^^xsd:date ;
+  dct:language language:ENG .
+
+
+#################################################################
+# Agents
+#################################################################
+
+:knows a foaf:Agent, foaf:Organization ;
+  foaf:name "KNoWS, IDLab, Ghent University – imec"@en ;
+  foaf:workplaceHomepage <https://knows.idlab.ugent.be/> .
+
+:brussels-mobility a foaf:Agent, foaf:Organization ;
+  foaf:name "Brussels Mobility"@en, "Bruxelles Mobilité"@fr, "Brussel Mobiliteit"@nl ;
+  dct:type publishertype:RegionalAuthority ;
+  foaf:workplaceHomepage <https://mobilite-mobiliteit.brussels/> .
+
+:hamburg a foaf:Agent, foaf:Organization ;
+  foaf:name "Freie und Hansestadt Hamburg"@de .
+
+:department-for-transport a foaf:Agent, foaf:Organization ;
+  foaf:name "Department for Transport"@en ;
+  dct:type publishertype:NationalAuthority ;
+  foaf:workplaceHomepage <https://www.gov.uk/government/organisations/department-for-transport> .
+
+#################################################################
+# Brussels Mobility traffic counts API
+# https://data.mobility.brussels/traffic/api/counts/
+#
+# The API page states no licence. CC0 1.0 is the licence of data.gov.be's record of all of
+# data.mobility.brussels ("Brussels mobility data").
+#
+# No contact point: mobilityDCAT-AP requires an e-mail address for one, and Brussels Mobility offers a
+# contact form (https://mobilite-mobiliteit.brussels/en/contact).
+#################################################################
+
+:brussels-counting-locations a dcat:Dataset ;
+  dct:title "Brussels traffic counting locations"@en ;
+  dct:description "The counting locations (traverses) of Brussels Mobility in the Brussels-Capital Region. A traverse is a set of detectors, loops or cameras, that covers all lanes of a road. For every traverse the data gives its name, a description, the orientation of the traffic, the number of lanes, its location and the names of its lane detectors. The names are the keys of the live traffic counts."@en ;
+  dcat:keyword "traffic counts"@en, "counting locations"@en, "detectors"@en, "Brussels"@en ;
+  dcat:theme datatheme:TRAN ;
+  # The mobility theme vocabulary has no category for the locations of traffic counters.
+  mobilitydcatap:mobilityTheme mobilitytheme:other ;
+  mobilitydcatap:transportMode transportmode:road-transport ;
+  mobilitydcatap:georeferencingMethod georeferencing:geocoordinates ;
+  # WGS 84 in the GeoJSON and the CSV, and Belgian Lambert 72 as well in the CSV.
+  geodcatap:referenceSystem epsg:4326, epsg:31370 ;
+  # The API page does not say how often the list of traverses changes.
+  dct:accrualPeriodicity frequency:UNKNOWN ;
+  dct:spatial [ a dct:Location ; dct:identifier country:BEL ],
+    [ a dct:Location ; dct:identifier nuts:BE10 ; skos:prefLabel "Brussels-Capital Region"@en ] ;
+  dct:publisher :brussels-mobility ;
+  foaf:page <https://data.mobility.brussels/traffic/api/counts/> ;
+  dcat:distribution :brussels-traverses-geojson, :brussels-traverses-csv .
+
+:brussels-traverses-geojson a dcat:Distribution ;
+  dct:title "Counting locations (GeoJSON)"@en ;
+  dct:description "request=devices returns the traverses as a GeoJSON feature collection: a point per traverse, with its name, description, orientation, number of lanes and lane detectors."@en ;
+  dcat:accessURL <https://data.mobility.brussels/traffic/api/counts/> ;
+  dcat:downloadURL <https://data.mobility.brussels/traffic/api/counts/?request=devices> ;
+  dct:format filetype:GEOJSON ;
+  mobilitydcatap:dataFormatNotes "Served with the media type application/json."@en ;
+  cnt:characterEncoding "UTF-8" ;
+  mobilitydcatap:applicationLayerProtocol protocol:http-https ;
+  mobilitydcatap:communicationMethod communication:pull ;
+  mobilitydcatap:mobilityDataStandard standard:other, :brussels-counting-locations-geojson-profile ;
+  dct:conformsTo :brussels-counting-locations-geojson-profile ;
+  dct:rights :licence-provided-free-of-charge ;
+  dct:license licence:CC0 ;
+  foaf:page <https://data.mobility.brussels/traffic/api/counts/> .
+
+:brussels-traverses-csv a dcat:Distribution ;
+  dct:title "Counting locations (CSV)"@en ;
+  dct:description "request=devices&outputFormat=csv returns the traverses as CSV, with their coordinates in WGS 84 and in Belgian Lambert 72, and up to six lane detectors each."@en ;
+  dcat:accessURL <https://data.mobility.brussels/traffic/api/counts/> ;
+  dcat:downloadURL <https://data.mobility.brussels/traffic/api/counts/?request=devices&outputFormat=csv> ;
+  dct:format filetype:CSV ;
+  mobilitydcatap:dataFormatNotes "A row ends after its last lane detector, so rows of traverses with fewer than six detectors have fewer cells than the header."@en ;
+  cnt:characterEncoding "UTF-8" ;
+  mobilitydcatap:applicationLayerProtocol protocol:http-https ;
+  mobilitydcatap:communicationMethod communication:pull ;
+  mobilitydcatap:mobilityDataStandard standard:other, :brussels-counting-locations-csv-profile ;
+  dct:conformsTo :brussels-counting-locations-csv-profile ;
+  dct:rights :licence-provided-free-of-charge ;
+  dct:license licence:CC0 ;
+  foaf:page <https://data.mobility.brussels/traffic/api/counts/> .
+
+:brussels-live-traffic-counts a dcat:Dataset ;
+  dct:title "Brussels live traffic counts"@en ;
+  dct:description "Live vehicle counts from the counting locations (traverses) of Brussels Mobility in the Brussels-Capital Region. For every traverse, and for every lane detector, the API gives the number of vehicles, their average speed and the share of time a vehicle covered the detector, over the last 1, 5, 15 and 60 minutes. The data is updated every minute. The counts name their traverse or detector; the counting locations dataset gives their locations."@en ;
+  dcat:keyword "traffic counts"@en, "traffic volume"@en, "speed"@en, "occupancy"@en, "real-time"@en, "Brussels"@en ;
+  dcat:theme datatheme:TRAN ;
+  mobilitydcatap:mobilityTheme mobilitytheme:real-time-traffic-data, mobilitytheme:traffic-volume, mobilitytheme:traffic-speed ;
+  mobilitydcatap:transportMode transportmode:road-transport ;
+  dct:accrualPeriodicity frequency:1MIN ;
+  dct:spatial [ a dct:Location ; dct:identifier country:BEL ],
+    [ a dct:Location ; dct:identifier nuts:BE10 ; skos:prefLabel "Brussels-Capital Region"@en ] ;
+  dct:publisher :brussels-mobility ;
+  dct:relation :brussels-counting-locations ;
+  foaf:page <https://data.mobility.brussels/traffic/api/counts/> ;
+  dqv:hasQualityAnnotation [ a dqv:QualityAnnotation ;
+    oa:hasBody [ a oa:TextualBody ;
+      rdf:value "Counts have an error rate below 5% in free-flowing traffic; in congested traffic the error can rise to 20 to 30%. The loops and cameras are not calibrated for speed, so speeds are only useful relative to each other, for example to detect congestion."@en ] ] ;
+  dcat:distribution :brussels-live-counts-json .
+
+:brussels-live-counts-json a dcat:Distribution ;
+  dct:title "Live traffic counts"@en ;
+  dct:description "request=live returns the latest counts of every traverse. featureID limits them to one traverse or lane detector, interval to one period (1, 5, 15 or 60 minutes), includeLanes=true adds the counts per lane, and singleValue=true keeps only the last value."@en ;
+  dcat:accessURL <https://data.mobility.brussels/traffic/api/counts/> ;
+  dcat:downloadURL <https://data.mobility.brussels/traffic/api/counts/?request=live> ;
+  dct:format filetype:JSON ;
+  cnt:characterEncoding "UTF-8" ;
+  mobilitydcatap:applicationLayerProtocol protocol:http-https ;
+  mobilitydcatap:communicationMethod communication:pull ;
+  mobilitydcatap:mobilityDataStandard standard:other, :brussels-live-traffic-counts-profile ;
+  dct:conformsTo :brussels-live-traffic-counts-profile ;
+  dct:rights :licence-provided-free-of-charge ;
+  dct:license licence:CC0 ;
+  foaf:page <https://data.mobility.brussels/traffic/api/counts/> .
+
+#################################################################
+# Department for Transport road traffic statistics API
+# https://roadtraffic.dft.gov.uk/api-documentation
+#
+# The data the website and API use was published on 20 May 2026; the next update is planned for
+# summer 2027.
+#################################################################
+
+:gb-traffic-count-points a dcat:Dataset ;
+  dct:title "Road traffic count points in Great Britain"@en ;
+  dct:description "The count points of the Department for Transport's road traffic statistics: around 46,000 points on the motorways, 'A' roads and minor roads of Great Britain where traffic is counted. For every count point the data gives its road, road category and type, the junctions of its road link, the link length, its location as easting and northing and as latitude and longitude, and the latest year with an annual average daily flow. The raw counts and the annual average daily flows refer to the count points by their identifier."@en ;
+  dcat:keyword "traffic counts"@en, "count points"@en, "road network"@en, "Great Britain"@en ;
+  dcat:theme datatheme:TRAN ;
+  # The mobility theme vocabulary has no category for the locations of traffic counts.
+  mobilitydcatap:mobilityTheme mobilitytheme:other ;
+  mobilitydcatap:transportMode transportmode:road-transport ;
+  mobilitydcatap:georeferencingMethod georeferencing:geocoordinates ;
+  # Motorways, 'A' roads and some minor roads.
+  mobilitydcatap:networkCoverage network:motorways, network:regional-roads, network:urban-and-local-roads ;
+  # Easting and northing in the British National Grid, and latitude and longitude in WGS 84.
+  geodcatap:referenceSystem epsg:27700, epsg:4326 ;
+  dct:accrualPeriodicity frequency:ANNUAL ;
+  dct:modified "2026-05-20"^^xsd:date ;
+  dct:spatial [ a dct:Location ; dct:identifier country:GBR ], [ a dct:Location ; skos:prefLabel "Great Britain"@en ] ;
+  dct:publisher :department-for-transport ;
+  dcat:contactPoint :dft-road-traffic-statistics-contact ;
+  foaf:page <https://roadtraffic.dft.gov.uk/about>, <https://roadtraffic.dft.gov.uk/api-documentation> ;
+  dcat:distribution :gb-count-points-json .
+
+:gb-count-points-json a dcat:Distribution ;
+  dct:title "Count points"@en ;
+  dct:description "GET /api/count-points: the count points, with their road, road category and type, the junctions they lie between, the link length, and their location as easting and northing and as latitude and longitude."@en ;
+  dcat:accessURL <https://roadtraffic.dft.gov.uk/api/count-points> ;
+  dct:format filetype:JSON ;
+  mobilitydcatap:dataFormatNotes "Paged JSON: page[size] and page[number] select a page, and filter parameters such as filter[region_id] select records."@en ;
+  cnt:characterEncoding "UTF-8" ;
+  mobilitydcatap:applicationLayerProtocol protocol:http-https ;
+  mobilitydcatap:communicationMethod communication:pull ;
+  mobilitydcatap:mobilityDataStandard standard:other, :dft-count-points-profile ;
+  dct:conformsTo :dft-count-points-profile ;
+  dct:rights :licence-provided-free-of-charge ;
+  dct:license licence:OGL_3_0 ;
+  foaf:page <https://roadtraffic.dft.gov.uk/api-documentation> .
+
+:gb-raw-traffic-counts a dcat:Dataset ;
+  dct:title "Raw road traffic counts for Great Britain"@en ;
+  dct:description "The raw manual counts of the Department for Transport's road traffic statistics, from 2000 on: the number of vehicles that passed a count point in each hour of a count day, from 7 am to 7 pm, per direction of travel and vehicle type (pedal cycles, two-wheeled motor vehicles, cars and taxis, buses and coaches, light goods vehicles, and heavy goods vehicles by axles). Every count repeats the road and the location of its count point."@en ;
+  dcat:keyword "traffic counts"@en, "manual counts"@en, "road traffic"@en, "vehicle types"@en, "Great Britain"@en ;
+  dcat:theme datatheme:TRAN ;
+  # The mobility theme vocabulary has traffic volume only under real-time traffic data. These are
+  # historical counts, so the data content category is "other".
+  mobilitydcatap:mobilityTheme mobilitytheme:other ;
+  mobilitydcatap:transportMode transportmode:road-transport, transportmode:bicycle ;
+  mobilitydcatap:georeferencingMethod georeferencing:geocoordinates ;
+  mobilitydcatap:networkCoverage network:motorways, network:regional-roads, network:urban-and-local-roads ;
+  geodcatap:referenceSystem epsg:27700, epsg:4326 ;
+  dct:accrualPeriodicity frequency:ANNUAL ;
+  dct:modified "2026-05-20"^^xsd:date ;
+  dct:spatial [ a dct:Location ; dct:identifier country:GBR ], [ a dct:Location ; skos:prefLabel "Great Britain"@en ] ;
+  dct:publisher :department-for-transport ;
+  dcat:contactPoint :dft-road-traffic-statistics-contact ;
+  dct:relation :gb-traffic-count-points ;
+  foaf:page <https://roadtraffic.dft.gov.uk/about>, <https://roadtraffic.dft.gov.uk/api-documentation> ;
+  dcat:distribution :gb-raw-counts-json .
+
+:gb-raw-counts-json a dcat:Distribution ;
+  dct:title "Raw counts"@en ;
+  dct:description "GET /api/raw-counts: the counts per count point, count date, hour and direction of travel, by vehicle type, with the road and the location of the count point."@en ;
+  dcat:accessURL <https://roadtraffic.dft.gov.uk/api/raw-counts> ;
+  dct:format filetype:JSON ;
+  mobilitydcatap:dataFormatNotes "Paged JSON: page[size] and page[number] select a page, and filter parameters such as filter[count_point_id] and filter[year] select records."@en ;
+  cnt:characterEncoding "UTF-8" ;
+  mobilitydcatap:applicationLayerProtocol protocol:http-https ;
+  mobilitydcatap:communicationMethod communication:pull ;
+  mobilitydcatap:mobilityDataStandard standard:other, :dft-raw-counts-profile ;
+  dct:conformsTo :dft-raw-counts-profile ;
+  dct:rights :licence-provided-free-of-charge ;
+  dct:license licence:OGL_3_0 ;
+  foaf:page <https://roadtraffic.dft.gov.uk/api-documentation> .
+
+:gb-annual-average-daily-flow a dcat:Dataset ;
+  dct:title "Annual average daily flow of road traffic in Great Britain"@en ;
+  dct:description "The annual average daily flows (AADF) of the Department for Transport's road traffic statistics, from 2000 on: for every count point and year, the average number of vehicles of each type (pedal cycles, two-wheeled motor vehicles, cars and taxis, buses and coaches, light goods vehicles, and heavy goods vehicles by axles) that pass the count point on a day, and whether that flow was counted or estimated. Every flow repeats the road and the location of its count point."@en ;
+  dcat:keyword "annual average daily flow"@en, "AADF"@en, "road traffic"@en, "vehicle types"@en, "Great Britain"@en ;
+  dcat:theme datatheme:TRAN ;
+  # The mobility theme vocabulary has traffic volume only under real-time traffic data. These are annual
+  # statistics, so the data content category is "other".
+  mobilitydcatap:mobilityTheme mobilitytheme:other ;
+  mobilitydcatap:transportMode transportmode:road-transport, transportmode:bicycle ;
+  mobilitydcatap:georeferencingMethod georeferencing:geocoordinates ;
+  mobilitydcatap:networkCoverage network:motorways, network:regional-roads, network:urban-and-local-roads ;
+  geodcatap:referenceSystem epsg:27700, epsg:4326 ;
+  dct:accrualPeriodicity frequency:ANNUAL ;
+  dct:modified "2026-05-20"^^xsd:date ;
+  dct:spatial [ a dct:Location ; dct:identifier country:GBR ], [ a dct:Location ; skos:prefLabel "Great Britain"@en ] ;
+  dct:publisher :department-for-transport ;
+  dcat:contactPoint :dft-road-traffic-statistics-contact ;
+  dct:relation :gb-traffic-count-points ;
+  foaf:page <https://roadtraffic.dft.gov.uk/about>, <https://roadtraffic.dft.gov.uk/api-documentation> ;
+  dcat:distribution :gb-aadf-json .
+
+:gb-aadf-json a dcat:Distribution ;
+  dct:title "Annual average daily flow"@en ;
+  dct:description "GET /api/average-annual-daily-flow: the annual average daily flow per count point and year, by vehicle type, with the estimation method."@en ;
+  dcat:accessURL <https://roadtraffic.dft.gov.uk/api/average-annual-daily-flow> ;
+  dct:format filetype:JSON ;
+  mobilitydcatap:dataFormatNotes "Paged JSON: page[size] and page[number] select a page, and filter parameters such as filter[count_point_id] and filter[year] select records."@en ;
+  cnt:characterEncoding "UTF-8" ;
+  mobilitydcatap:applicationLayerProtocol protocol:http-https ;
+  mobilitydcatap:communicationMethod communication:pull ;
+  mobilitydcatap:mobilityDataStandard standard:other, :dft-average-annual-daily-flow-profile ;
+  dct:conformsTo :dft-average-annual-daily-flow-profile ;
+  dct:rights :licence-provided-free-of-charge ;
+  dct:license licence:OGL_3_0 ;
+  foaf:page <https://roadtraffic.dft.gov.uk/api-documentation> .
+
+:dft-road-traffic-statistics-contact a vcard:Kind, vcard:Organization ;
+  vcard:fn "Road traffic statistics, Department for Transport" ;
+  vcard:hasEmail <mailto:roadtraff.stats@dft.gov.uk> .
+
+#################################################################
+# Hamburg traffic counts (SensorThings API of the Urban Data Platform)
+# https://iot.hamburg.de/v1.1/
+#
+# The 50 datastreams with a 1-day aggregation of the service HH_STA_Verkehrsdaten_Kfz_Infrarotdetektoren.
+# Each is the daily count of motor vehicles (Kfz) or of heavy goods vehicles (Schwerverkehr) at one of 44
+# counting stations. A dataset has its datastream's IRI, and its distribution is the datastream's
+# observations in JSON. The datasets have no catalog records.
+#
+# The values are those that the generator data/generate_hamburg_dcat.js gives, in German where it gives
+# German, except:
+# - Frequency and aggregation interval: the generator gives "undefined" for both, because it reads the
+#   datastreams' property aggregateDuration. Their property is aggregationDuration, P1D for all 50, as their
+#   titles say ("im 1-Tag-Intervall"). Here the frequency is daily, and the aggregation interval is
+#   dcat:temporalResolution in place of a dct:temporal description.
+# - Keywords: the generator gives them no language tag; here they are English.
+# - Spatial coverage: besides its counting station's location, each dataset names Hamburg (the EU place
+#   DEU_HAM), which the generator names for the whole catalog. The locations have no IRI here.
+# - Catalog records: the generator gives one per dataset; here there are none.
+#
+# The distributions link to the OGC SensorThings API profile of the hub's profile registry,
+# urn:projects:deployEMDS:profiles:ogc-sensorthings-api, which any SensorThings API data can link to. Every
+# distribution also names "other" from the mobility data standard vocabulary.
+#
+# Rights: each distribution has the EU access right PUBLIC as dct:rights, as the generator gives it.
+# mobilityDCAT-AP expects a rights statement with conditions for access and usage there, which the generator
+# does not give: this is the one violation of the mobilityDCAT-AP shapes in this file. The generator gives no
+# licence either, so the distributions have none.
+#################################################################
+
+:catalog dcat:dataset
+  <https://iot.hamburg.de/v1.1/Datastreams(27985)>,
+  <https://iot.hamburg.de/v1.1/Datastreams(33170)>,
+  <https://iot.hamburg.de/v1.1/Datastreams(33041)>,
+  <https://iot.hamburg.de/v1.1/Datastreams(35838)>,
+  <https://iot.hamburg.de/v1.1/Datastreams(32286)>,
+  <https://iot.hamburg.de/v1.1/Datastreams(30827)>,
+  <https://iot.hamburg.de/v1.1/Datastreams(35778)>,
+  <https://iot.hamburg.de/v1.1/Datastreams(26542)>,
+  <https://iot.hamburg.de/v1.1/Datastreams(31682)>,
+  <https://iot.hamburg.de/v1.1/Datastreams(35723)>,
+  <https://iot.hamburg.de/v1.1/Datastreams(26855)>,
+  <https://iot.hamburg.de/v1.1/Datastreams(26491)>,
+  <https://iot.hamburg.de/v1.1/Datastreams(31111)>,
+  <https://iot.hamburg.de/v1.1/Datastreams(33435)>,
+  <https://iot.hamburg.de/v1.1/Datastreams(30823)>,
+  <https://iot.hamburg.de/v1.1/Datastreams(27822)>,
+  <https://iot.hamburg.de/v1.1/Datastreams(35017)>,
+  <https://iot.hamburg.de/v1.1/Datastreams(27496)>,
+  <https://iot.hamburg.de/v1.1/Datastreams(28049)>,
+  <https://iot.hamburg.de/v1.1/Datastreams(33073)>,
+  <https://iot.hamburg.de/v1.1/Datastreams(29720)>,
+  <https://iot.hamburg.de/v1.1/Datastreams(28798)>,
+  <https://iot.hamburg.de/v1.1/Datastreams(34975)>,
+  <https://iot.hamburg.de/v1.1/Datastreams(32080)>,
+  <https://iot.hamburg.de/v1.1/Datastreams(28593)>,
+  <https://iot.hamburg.de/v1.1/Datastreams(31398)>,
+  <https://iot.hamburg.de/v1.1/Datastreams(27200)>,
+  <https://iot.hamburg.de/v1.1/Datastreams(36411)>,
+  <https://iot.hamburg.de/v1.1/Datastreams(35018)>,
+  <https://iot.hamburg.de/v1.1/Datastreams(33856)>,
+  <https://iot.hamburg.de/v1.1/Datastreams(29999)>,
+  <https://iot.hamburg.de/v1.1/Datastreams(34570)>,
+  <https://iot.hamburg.de/v1.1/Datastreams(29470)>,
+  <https://iot.hamburg.de/v1.1/Datastreams(34037)>,
+  <https://iot.hamburg.de/v1.1/Datastreams(34219)>,
+  <https://iot.hamburg.de/v1.1/Datastreams(34523)>,
+  <https://iot.hamburg.de/v1.1/Datastreams(26598)>,
+  <https://iot.hamburg.de/v1.1/Datastreams(36593)>,
+  <https://iot.hamburg.de/v1.1/Datastreams(29297)>,
+  <https://iot.hamburg.de/v1.1/Datastreams(32322)>,
+  <https://iot.hamburg.de/v1.1/Datastreams(30251)>,
+  <https://iot.hamburg.de/v1.1/Datastreams(31307)>,
+  <https://iot.hamburg.de/v1.1/Datastreams(31611)>,
+  <https://iot.hamburg.de/v1.1/Datastreams(32945)>,
+  <https://iot.hamburg.de/v1.1/Datastreams(31566)>,
+  <https://iot.hamburg.de/v1.1/Datastreams(34188)>,
+  <https://iot.hamburg.de/v1.1/Datastreams(31564)>,
+  <https://iot.hamburg.de/v1.1/Datastreams(33670)>,
+  <https://iot.hamburg.de/v1.1/Datastreams(32397)>,
+  <https://iot.hamburg.de/v1.1/Datastreams(30936)> .
+
+<https://iot.hamburg.de/v1.1/Datastreams(27985)> a dcat:Dataset ;
+  dct:title "Kfz-Aufkommen an Verkehrszählstelle 0202981 im 1-Tag-Intervall"@de ;
+  dct:description "Die Anzahl der von dem Infrarotdetektor erfassten Kfz wird für ein 1-Tag-Intervall aufsummiert."@de ;
+  dcat:keyword "mobility"@en, "traffic"@en, "Hamburg"@en ;
+  mobilitydcatap:mobilityTheme mobilitytheme:traffic-volume ;
+  dct:accrualPeriodicity frequency:DAILY ;
+  dcat:temporalResolution "P1D"^^xsd:duration ;
+  dct:spatial [ a dct:Location ; dct:identifier place:DEU_HAM ],
+    [ a dct:Location ; locn:geometry "POINT(9.991415 53.598878)"^^geo:wktLiteral ] ;
+  dct:created "2025-11-20T19:21:55.141Z"^^xsd:dateTime ;
+  dct:modified "2025-11-20T19:21:55.141Z"^^xsd:dateTime ;
+  dct:publisher :hamburg ;
+  dct:relation <https://iot.hamburg.de/v1.1/Datastreams(27985)/Sensor>,
+    <https://iot.hamburg.de/v1.1/Datastreams(27985)/Thing>,
+    <https://iot.hamburg.de/v1.1/Datastreams(27985)/ObservedProperty> ;
+  dcat:distribution [ a dcat:Distribution ;
+    dcat:accessURL <https://iot.hamburg.de/v1.1/Datastreams(27985)/Observations> ;
+    dct:format filetype:JSON ;
+    mobilitydcatap:mobilityDataStandard standard:other, <urn:projects:deployEMDS:profiles:ogc-sensorthings-api> ;
+    dct:conformsTo <urn:projects:deployEMDS:profiles:ogc-sensorthings-api> ;
+    dct:rights accessright:PUBLIC ] .
+
+<https://iot.hamburg.de/v1.1/Datastreams(33170)> a dcat:Dataset ;
+  dct:title "Schwerverkehr-Aufkommen an Verkehrszählstelle 0221920 im 1-Tag-Intervall"@de ;
+  dct:description "Die Anzahl der von dem Infrarotdetektor erfassten Schwerverkehrs wird für ein 1-Tag-Intervall aufsummiert."@de ;
+  dcat:keyword "mobility"@en, "traffic"@en, "Hamburg"@en ;
+  mobilitydcatap:mobilityTheme mobilitytheme:traffic-volume ;
+  dct:accrualPeriodicity frequency:DAILY ;
+  dcat:temporalResolution "P1D"^^xsd:duration ;
+  dct:spatial [ a dct:Location ; dct:identifier place:DEU_HAM ],
+    [ a dct:Location ; locn:geometry "POINT(10.026181 53.629821)"^^geo:wktLiteral ] ;
+  dct:created "2025-10-16T18:44:25.770Z"^^xsd:dateTime ;
+  dct:modified "2025-10-16T18:44:25.770Z"^^xsd:dateTime ;
+  dct:publisher :hamburg ;
+  dct:relation <https://iot.hamburg.de/v1.1/Datastreams(33170)/Sensor>,
+    <https://iot.hamburg.de/v1.1/Datastreams(33170)/Thing>,
+    <https://iot.hamburg.de/v1.1/Datastreams(33170)/ObservedProperty> ;
+  dcat:distribution [ a dcat:Distribution ;
+    dcat:accessURL <https://iot.hamburg.de/v1.1/Datastreams(33170)/Observations> ;
+    dct:format filetype:JSON ;
+    mobilitydcatap:mobilityDataStandard standard:other, <urn:projects:deployEMDS:profiles:ogc-sensorthings-api> ;
+    dct:conformsTo <urn:projects:deployEMDS:profiles:ogc-sensorthings-api> ;
+    dct:rights accessright:PUBLIC ] .
+
+<https://iot.hamburg.de/v1.1/Datastreams(33041)> a dcat:Dataset ;
+  dct:title "Kfz-Aufkommen an Verkehrszählstelle 0221921 im 1-Tag-Intervall"@de ;
+  dct:description "Die Anzahl der von dem Infrarotdetektor erfassten Kfz wird für ein 1-Tag-Intervall aufsummiert."@de ;
+  dcat:keyword "mobility"@en, "traffic"@en, "Hamburg"@en ;
+  mobilitydcatap:mobilityTheme mobilitytheme:traffic-volume ;
+  dct:accrualPeriodicity frequency:DAILY ;
+  dcat:temporalResolution "P1D"^^xsd:duration ;
+  dct:spatial [ a dct:Location ; dct:identifier place:DEU_HAM ],
+    [ a dct:Location ; locn:geometry "POINT(10.02603 53.629822)"^^geo:wktLiteral ] ;
+  dct:created "2025-10-16T18:44:41.483Z"^^xsd:dateTime ;
+  dct:modified "2025-10-16T18:44:41.483Z"^^xsd:dateTime ;
+  dct:publisher :hamburg ;
+  dct:relation <https://iot.hamburg.de/v1.1/Datastreams(33041)/Sensor>,
+    <https://iot.hamburg.de/v1.1/Datastreams(33041)/Thing>,
+    <https://iot.hamburg.de/v1.1/Datastreams(33041)/ObservedProperty> ;
+  dcat:distribution [ a dcat:Distribution ;
+    dcat:accessURL <https://iot.hamburg.de/v1.1/Datastreams(33041)/Observations> ;
+    dct:format filetype:JSON ;
+    mobilitydcatap:mobilityDataStandard standard:other, <urn:projects:deployEMDS:profiles:ogc-sensorthings-api> ;
+    dct:conformsTo <urn:projects:deployEMDS:profiles:ogc-sensorthings-api> ;
+    dct:rights accessright:PUBLIC ] .
+
+<https://iot.hamburg.de/v1.1/Datastreams(35838)> a dcat:Dataset ;
+  dct:title "Kfz-Aufkommen an Verkehrszählstelle 0221922 im 1-Tag-Intervall"@de ;
+  dct:description "Die Anzahl der von dem Infrarotdetektor erfassten Kfz wird für ein 1-Tag-Intervall aufsummiert."@de ;
+  dcat:keyword "mobility"@en, "traffic"@en, "Hamburg"@en ;
+  mobilitydcatap:mobilityTheme mobilitytheme:traffic-volume ;
+  dct:accrualPeriodicity frequency:DAILY ;
+  dcat:temporalResolution "P1D"^^xsd:duration ;
+  dct:spatial [ a dct:Location ; dct:identifier place:DEU_HAM ],
+    [ a dct:Location ; locn:geometry "POINT(10.026333 53.62982)"^^geo:wktLiteral ] ;
+  dct:created "2025-10-16T18:45:02.112Z"^^xsd:dateTime ;
+  dct:modified "2025-10-16T18:45:02.112Z"^^xsd:dateTime ;
+  dct:publisher :hamburg ;
+  dct:relation <https://iot.hamburg.de/v1.1/Datastreams(35838)/Sensor>,
+    <https://iot.hamburg.de/v1.1/Datastreams(35838)/Thing>,
+    <https://iot.hamburg.de/v1.1/Datastreams(35838)/ObservedProperty> ;
+  dcat:distribution [ a dcat:Distribution ;
+    dcat:accessURL <https://iot.hamburg.de/v1.1/Datastreams(35838)/Observations> ;
+    dct:format filetype:JSON ;
+    mobilitydcatap:mobilityDataStandard standard:other, <urn:projects:deployEMDS:profiles:ogc-sensorthings-api> ;
+    dct:conformsTo <urn:projects:deployEMDS:profiles:ogc-sensorthings-api> ;
+    dct:rights accessright:PUBLIC ] .
+
+<https://iot.hamburg.de/v1.1/Datastreams(32286)> a dcat:Dataset ;
+  dct:title "Kfz-Aufkommen an Verkehrszählstelle 0236922 im 1-Tag-Intervall"@de ;
+  dct:description "Die Anzahl der von dem Infrarotdetektor erfassten Kfz wird für ein 1-Tag-Intervall aufsummiert."@de ;
+  dcat:keyword "mobility"@en, "traffic"@en, "Hamburg"@en ;
+  mobilitydcatap:mobilityTheme mobilitytheme:traffic-volume ;
+  dct:accrualPeriodicity frequency:DAILY ;
+  dcat:temporalResolution "P1D"^^xsd:duration ;
+  dct:spatial [ a dct:Location ; dct:identifier place:DEU_HAM ],
+    [ a dct:Location ; locn:geometry "POINT(10.091051 53.672367)"^^geo:wktLiteral ] ;
+  dct:created "2025-11-25T09:28:20.682Z"^^xsd:dateTime ;
+  dct:modified "2025-11-25T09:28:20.682Z"^^xsd:dateTime ;
+  dct:publisher :hamburg ;
+  dct:relation <https://iot.hamburg.de/v1.1/Datastreams(32286)/Sensor>,
+    <https://iot.hamburg.de/v1.1/Datastreams(32286)/Thing>,
+    <https://iot.hamburg.de/v1.1/Datastreams(32286)/ObservedProperty> ;
+  dcat:distribution [ a dcat:Distribution ;
+    dcat:accessURL <https://iot.hamburg.de/v1.1/Datastreams(32286)/Observations> ;
+    dct:format filetype:JSON ;
+    mobilitydcatap:mobilityDataStandard standard:other, <urn:projects:deployEMDS:profiles:ogc-sensorthings-api> ;
+    dct:conformsTo <urn:projects:deployEMDS:profiles:ogc-sensorthings-api> ;
+    dct:rights accessright:PUBLIC ] .
+
+<https://iot.hamburg.de/v1.1/Datastreams(30827)> a dcat:Dataset ;
+  dct:title "Schwerverkehr-Aufkommen an Verkehrszählstelle 0239952 im 1-Tag-Intervall"@de ;
+  dct:description "Die Anzahl der von dem Infrarotdetektor erfassten Schwerverkehrs wird für ein 1-Tag-Intervall aufsummiert."@de ;
+  dcat:keyword "mobility"@en, "traffic"@en, "Hamburg"@en ;
+  mobilitydcatap:mobilityTheme mobilitytheme:traffic-volume ;
+  dct:accrualPeriodicity frequency:DAILY ;
+  dcat:temporalResolution "P1D"^^xsd:duration ;
+  dct:spatial [ a dct:Location ; dct:identifier place:DEU_HAM ],
+    [ a dct:Location ; locn:geometry "POINT(10.117484 53.607205)"^^geo:wktLiteral ] ;
+  dct:created "2026-01-13T13:10:53.148Z"^^xsd:dateTime ;
+  dct:modified "2026-01-13T13:10:53.148Z"^^xsd:dateTime ;
+  dct:publisher :hamburg ;
+  dct:relation <https://iot.hamburg.de/v1.1/Datastreams(30827)/Sensor>,
+    <https://iot.hamburg.de/v1.1/Datastreams(30827)/Thing>,
+    <https://iot.hamburg.de/v1.1/Datastreams(30827)/ObservedProperty> ;
+  dcat:distribution [ a dcat:Distribution ;
+    dcat:accessURL <https://iot.hamburg.de/v1.1/Datastreams(30827)/Observations> ;
+    dct:format filetype:JSON ;
+    mobilitydcatap:mobilityDataStandard standard:other, <urn:projects:deployEMDS:profiles:ogc-sensorthings-api> ;
+    dct:conformsTo <urn:projects:deployEMDS:profiles:ogc-sensorthings-api> ;
+    dct:rights accessright:PUBLIC ] .
+
+<https://iot.hamburg.de/v1.1/Datastreams(35778)> a dcat:Dataset ;
+  dct:title "Kfz-Aufkommen an Verkehrszählstelle 0241930 im 1-Tag-Intervall"@de ;
+  dct:description "Die Anzahl der von dem Infrarotdetektor erfassten Kfz wird für ein 1-Tag-Intervall aufsummiert."@de ;
+  dcat:keyword "mobility"@en, "traffic"@en, "Hamburg"@en ;
+  mobilitydcatap:mobilityTheme mobilitytheme:traffic-volume ;
+  dct:accrualPeriodicity frequency:DAILY ;
+  dcat:temporalResolution "P1D"^^xsd:duration ;
+  dct:spatial [ a dct:Location ; dct:identifier place:DEU_HAM ],
+    [ a dct:Location ; locn:geometry "POINT(10.081027 53.61963)"^^geo:wktLiteral ] ;
+  dct:created "2025-12-04T08:37:39.513Z"^^xsd:dateTime ;
+  dct:modified "2025-12-04T08:37:39.513Z"^^xsd:dateTime ;
+  dct:publisher :hamburg ;
+  dct:relation <https://iot.hamburg.de/v1.1/Datastreams(35778)/Sensor>,
+    <https://iot.hamburg.de/v1.1/Datastreams(35778)/Thing>,
+    <https://iot.hamburg.de/v1.1/Datastreams(35778)/ObservedProperty> ;
+  dcat:distribution [ a dcat:Distribution ;
+    dcat:accessURL <https://iot.hamburg.de/v1.1/Datastreams(35778)/Observations> ;
+    dct:format filetype:JSON ;
+    mobilitydcatap:mobilityDataStandard standard:other, <urn:projects:deployEMDS:profiles:ogc-sensorthings-api> ;
+    dct:conformsTo <urn:projects:deployEMDS:profiles:ogc-sensorthings-api> ;
+    dct:rights accessright:PUBLIC ] .
+
+<https://iot.hamburg.de/v1.1/Datastreams(26542)> a dcat:Dataset ;
+  dct:title "Schwerverkehr-Aufkommen an Verkehrszählstelle 0241930 im 1-Tag-Intervall"@de ;
+  dct:description "Die Anzahl der von dem Infrarotdetektor erfassten Schwerverkehrs wird für ein 1-Tag-Intervall aufsummiert."@de ;
+  dcat:keyword "mobility"@en, "traffic"@en, "Hamburg"@en ;
+  mobilitydcatap:mobilityTheme mobilitytheme:traffic-volume ;
+  dct:accrualPeriodicity frequency:DAILY ;
+  dcat:temporalResolution "P1D"^^xsd:duration ;
+  dct:spatial [ a dct:Location ; dct:identifier place:DEU_HAM ],
+    [ a dct:Location ; locn:geometry "POINT(10.081027 53.61963)"^^geo:wktLiteral ] ;
+  dct:created "2025-12-04T08:37:39.513Z"^^xsd:dateTime ;
+  dct:modified "2025-12-04T08:37:39.513Z"^^xsd:dateTime ;
+  dct:publisher :hamburg ;
+  dct:relation <https://iot.hamburg.de/v1.1/Datastreams(26542)/Sensor>,
+    <https://iot.hamburg.de/v1.1/Datastreams(26542)/Thing>,
+    <https://iot.hamburg.de/v1.1/Datastreams(26542)/ObservedProperty> ;
+  dcat:distribution [ a dcat:Distribution ;
+    dcat:accessURL <https://iot.hamburg.de/v1.1/Datastreams(26542)/Observations> ;
+    dct:format filetype:JSON ;
+    mobilitydcatap:mobilityDataStandard standard:other, <urn:projects:deployEMDS:profiles:ogc-sensorthings-api> ;
+    dct:conformsTo <urn:projects:deployEMDS:profiles:ogc-sensorthings-api> ;
+    dct:rights accessright:PUBLIC ] .
+
+<https://iot.hamburg.de/v1.1/Datastreams(31682)> a dcat:Dataset ;
+  dct:title "Kfz-Aufkommen an Verkehrszählstelle 0241931 im 1-Tag-Intervall"@de ;
+  dct:description "Die Anzahl der von dem Infrarotdetektor erfassten Kfz wird für ein 1-Tag-Intervall aufsummiert."@de ;
+  dcat:keyword "mobility"@en, "traffic"@en, "Hamburg"@en ;
+  mobilitydcatap:mobilityTheme mobilitytheme:traffic-volume ;
+  dct:accrualPeriodicity frequency:DAILY ;
+  dcat:temporalResolution "P1D"^^xsd:duration ;
+  dct:spatial [ a dct:Location ; dct:identifier place:DEU_HAM ],
+    [ a dct:Location ; locn:geometry "POINT(10.080923 53.619694)"^^geo:wktLiteral ] ;
+  dct:created "2025-12-04T08:37:50.805Z"^^xsd:dateTime ;
+  dct:modified "2025-12-04T08:37:50.805Z"^^xsd:dateTime ;
+  dct:publisher :hamburg ;
+  dct:relation <https://iot.hamburg.de/v1.1/Datastreams(31682)/Sensor>,
+    <https://iot.hamburg.de/v1.1/Datastreams(31682)/Thing>,
+    <https://iot.hamburg.de/v1.1/Datastreams(31682)/ObservedProperty> ;
+  dcat:distribution [ a dcat:Distribution ;
+    dcat:accessURL <https://iot.hamburg.de/v1.1/Datastreams(31682)/Observations> ;
+    dct:format filetype:JSON ;
+    mobilitydcatap:mobilityDataStandard standard:other, <urn:projects:deployEMDS:profiles:ogc-sensorthings-api> ;
+    dct:conformsTo <urn:projects:deployEMDS:profiles:ogc-sensorthings-api> ;
+    dct:rights accessright:PUBLIC ] .
+
+<https://iot.hamburg.de/v1.1/Datastreams(35723)> a dcat:Dataset ;
+  dct:title "Schwerverkehr-Aufkommen an Verkehrszählstelle 0241931 im 1-Tag-Intervall"@de ;
+  dct:description "Die Anzahl der von dem Infrarotdetektor erfassten Schwerverkehrs wird für ein 1-Tag-Intervall aufsummiert."@de ;
+  dcat:keyword "mobility"@en, "traffic"@en, "Hamburg"@en ;
+  mobilitydcatap:mobilityTheme mobilitytheme:traffic-volume ;
+  dct:accrualPeriodicity frequency:DAILY ;
+  dcat:temporalResolution "P1D"^^xsd:duration ;
+  dct:spatial [ a dct:Location ; dct:identifier place:DEU_HAM ],
+    [ a dct:Location ; locn:geometry "POINT(10.080923 53.619694)"^^geo:wktLiteral ] ;
+  dct:created "2025-12-04T08:37:50.805Z"^^xsd:dateTime ;
+  dct:modified "2025-12-04T08:37:50.805Z"^^xsd:dateTime ;
+  dct:publisher :hamburg ;
+  dct:relation <https://iot.hamburg.de/v1.1/Datastreams(35723)/Sensor>,
+    <https://iot.hamburg.de/v1.1/Datastreams(35723)/Thing>,
+    <https://iot.hamburg.de/v1.1/Datastreams(35723)/ObservedProperty> ;
+  dcat:distribution [ a dcat:Distribution ;
+    dcat:accessURL <https://iot.hamburg.de/v1.1/Datastreams(35723)/Observations> ;
+    dct:format filetype:JSON ;
+    mobilitydcatap:mobilityDataStandard standard:other, <urn:projects:deployEMDS:profiles:ogc-sensorthings-api> ;
+    dct:conformsTo <urn:projects:deployEMDS:profiles:ogc-sensorthings-api> ;
+    dct:rights accessright:PUBLIC ] .
+
+<https://iot.hamburg.de/v1.1/Datastreams(26855)> a dcat:Dataset ;
+  dct:title "Schwerverkehr-Aufkommen an Verkehrszählstelle 0241940 im 1-Tag-Intervall"@de ;
+  dct:description "Die Anzahl der von dem Infrarotdetektor erfassten Schwerverkehrs wird für ein 1-Tag-Intervall aufsummiert."@de ;
+  dcat:keyword "mobility"@en, "traffic"@en, "Hamburg"@en ;
+  mobilitydcatap:mobilityTheme mobilitytheme:traffic-volume ;
+  dct:accrualPeriodicity frequency:DAILY ;
+  dcat:temporalResolution "P1D"^^xsd:duration ;
+  dct:spatial [ a dct:Location ; dct:identifier place:DEU_HAM ],
+    [ a dct:Location ; locn:geometry "POINT(10.081563 53.618709)"^^geo:wktLiteral ] ;
+  dct:created "2025-12-04T11:58:10.775Z"^^xsd:dateTime ;
+  dct:modified "2025-12-04T11:58:10.775Z"^^xsd:dateTime ;
+  dct:publisher :hamburg ;
+  dct:relation <https://iot.hamburg.de/v1.1/Datastreams(26855)/Sensor>,
+    <https://iot.hamburg.de/v1.1/Datastreams(26855)/Thing>,
+    <https://iot.hamburg.de/v1.1/Datastreams(26855)/ObservedProperty> ;
+  dcat:distribution [ a dcat:Distribution ;
+    dcat:accessURL <https://iot.hamburg.de/v1.1/Datastreams(26855)/Observations> ;
+    dct:format filetype:JSON ;
+    mobilitydcatap:mobilityDataStandard standard:other, <urn:projects:deployEMDS:profiles:ogc-sensorthings-api> ;
+    dct:conformsTo <urn:projects:deployEMDS:profiles:ogc-sensorthings-api> ;
+    dct:rights accessright:PUBLIC ] .
+
+<https://iot.hamburg.de/v1.1/Datastreams(26491)> a dcat:Dataset ;
+  dct:title "Schwerverkehr-Aufkommen an Verkehrszählstelle 0241942 im 1-Tag-Intervall"@de ;
+  dct:description "Die Anzahl der von dem Infrarotdetektor erfassten Schwerverkehrs wird für ein 1-Tag-Intervall aufsummiert."@de ;
+  dcat:keyword "mobility"@en, "traffic"@en, "Hamburg"@en ;
+  mobilitydcatap:mobilityTheme mobilitytheme:traffic-volume ;
+  dct:accrualPeriodicity frequency:DAILY ;
+  dcat:temporalResolution "P1D"^^xsd:duration ;
+  dct:spatial [ a dct:Location ; dct:identifier place:DEU_HAM ],
+    [ a dct:Location ; locn:geometry "POINT(10.081561 53.618619)"^^geo:wktLiteral ] ;
+  dct:created "2025-12-04T11:58:23.288Z"^^xsd:dateTime ;
+  dct:modified "2025-12-04T11:58:23.288Z"^^xsd:dateTime ;
+  dct:publisher :hamburg ;
+  dct:relation <https://iot.hamburg.de/v1.1/Datastreams(26491)/Sensor>,
+    <https://iot.hamburg.de/v1.1/Datastreams(26491)/Thing>,
+    <https://iot.hamburg.de/v1.1/Datastreams(26491)/ObservedProperty> ;
+  dcat:distribution [ a dcat:Distribution ;
+    dcat:accessURL <https://iot.hamburg.de/v1.1/Datastreams(26491)/Observations> ;
+    dct:format filetype:JSON ;
+    mobilitydcatap:mobilityDataStandard standard:other, <urn:projects:deployEMDS:profiles:ogc-sensorthings-api> ;
+    dct:conformsTo <urn:projects:deployEMDS:profiles:ogc-sensorthings-api> ;
+    dct:rights accessright:PUBLIC ] .
+
+<https://iot.hamburg.de/v1.1/Datastreams(31111)> a dcat:Dataset ;
+  dct:title "Kfz-Aufkommen an Verkehrszählstelle 0252922 im 1-Tag-Intervall"@de ;
+  dct:description "Die Anzahl der von dem Infrarotdetektor erfassten Kfz wird für ein 1-Tag-Intervall aufsummiert."@de ;
+  dcat:keyword "mobility"@en, "traffic"@en, "Hamburg"@en ;
+  mobilitydcatap:mobilityTheme mobilitytheme:traffic-volume ;
+  dct:accrualPeriodicity frequency:DAILY ;
+  dcat:temporalResolution "P1D"^^xsd:duration ;
+  dct:spatial [ a dct:Location ; dct:identifier place:DEU_HAM ],
+    [ a dct:Location ; locn:geometry "POINT(9.82252 53.584275)"^^geo:wktLiteral ] ;
+  dct:created "2025-11-20T19:48:09.493Z"^^xsd:dateTime ;
+  dct:modified "2025-11-20T19:48:09.493Z"^^xsd:dateTime ;
+  dct:publisher :hamburg ;
+  dct:relation <https://iot.hamburg.de/v1.1/Datastreams(31111)/Sensor>,
+    <https://iot.hamburg.de/v1.1/Datastreams(31111)/Thing>,
+    <https://iot.hamburg.de/v1.1/Datastreams(31111)/ObservedProperty> ;
+  dcat:distribution [ a dcat:Distribution ;
+    dcat:accessURL <https://iot.hamburg.de/v1.1/Datastreams(31111)/Observations> ;
+    dct:format filetype:JSON ;
+    mobilitydcatap:mobilityDataStandard standard:other, <urn:projects:deployEMDS:profiles:ogc-sensorthings-api> ;
+    dct:conformsTo <urn:projects:deployEMDS:profiles:ogc-sensorthings-api> ;
+    dct:rights accessright:PUBLIC ] .
+
+<https://iot.hamburg.de/v1.1/Datastreams(33435)> a dcat:Dataset ;
+  dct:title "Schwerverkehr-Aufkommen an Verkehrszählstelle 0270952 im 1-Tag-Intervall"@de ;
+  dct:description "Die Anzahl der von dem Infrarotdetektor erfassten Schwerverkehrs wird für ein 1-Tag-Intervall aufsummiert."@de ;
+  dcat:keyword "mobility"@en, "traffic"@en, "Hamburg"@en ;
+  mobilitydcatap:mobilityTheme mobilitytheme:traffic-volume ;
+  dct:accrualPeriodicity frequency:DAILY ;
+  dcat:temporalResolution "P1D"^^xsd:duration ;
+  dct:spatial [ a dct:Location ; dct:identifier place:DEU_HAM ],
+    [ a dct:Location ; locn:geometry "POINT(9.970257 53.583617)"^^geo:wktLiteral ] ;
+  dct:created "2025-12-03T06:38:03.233Z"^^xsd:dateTime ;
+  dct:modified "2025-12-03T06:38:03.233Z"^^xsd:dateTime ;
+  dct:publisher :hamburg ;
+  dct:relation <https://iot.hamburg.de/v1.1/Datastreams(33435)/Sensor>,
+    <https://iot.hamburg.de/v1.1/Datastreams(33435)/Thing>,
+    <https://iot.hamburg.de/v1.1/Datastreams(33435)/ObservedProperty> ;
+  dcat:distribution [ a dcat:Distribution ;
+    dcat:accessURL <https://iot.hamburg.de/v1.1/Datastreams(33435)/Observations> ;
+    dct:format filetype:JSON ;
+    mobilitydcatap:mobilityDataStandard standard:other, <urn:projects:deployEMDS:profiles:ogc-sensorthings-api> ;
+    dct:conformsTo <urn:projects:deployEMDS:profiles:ogc-sensorthings-api> ;
+    dct:rights accessright:PUBLIC ] .
+
+<https://iot.hamburg.de/v1.1/Datastreams(30823)> a dcat:Dataset ;
+  dct:title "Schwerverkehr-Aufkommen an Verkehrszählstelle 0271932 im 1-Tag-Intervall"@de ;
+  dct:description "Die Anzahl der von dem Infrarotdetektor erfassten Schwerverkehrs wird für ein 1-Tag-Intervall aufsummiert."@de ;
+  dcat:keyword "mobility"@en, "traffic"@en, "Hamburg"@en ;
+  mobilitydcatap:mobilityTheme mobilitytheme:traffic-volume ;
+  dct:accrualPeriodicity frequency:DAILY ;
+  dcat:temporalResolution "P1D"^^xsd:duration ;
+  dct:spatial [ a dct:Location ; dct:identifier place:DEU_HAM ],
+    [ a dct:Location ; locn:geometry "POINT(9.838006 53.574486)"^^geo:wktLiteral ] ;
+  dct:created "2025-12-04T12:49:14.474Z"^^xsd:dateTime ;
+  dct:modified "2025-12-04T12:49:14.474Z"^^xsd:dateTime ;
+  dct:publisher :hamburg ;
+  dct:relation <https://iot.hamburg.de/v1.1/Datastreams(30823)/Sensor>,
+    <https://iot.hamburg.de/v1.1/Datastreams(30823)/Thing>,
+    <https://iot.hamburg.de/v1.1/Datastreams(30823)/ObservedProperty> ;
+  dcat:distribution [ a dcat:Distribution ;
+    dcat:accessURL <https://iot.hamburg.de/v1.1/Datastreams(30823)/Observations> ;
+    dct:format filetype:JSON ;
+    mobilitydcatap:mobilityDataStandard standard:other, <urn:projects:deployEMDS:profiles:ogc-sensorthings-api> ;
+    dct:conformsTo <urn:projects:deployEMDS:profiles:ogc-sensorthings-api> ;
+    dct:rights accessright:PUBLIC ] .
+
+<https://iot.hamburg.de/v1.1/Datastreams(27822)> a dcat:Dataset ;
+  dct:title "Kfz-Aufkommen an Verkehrszählstelle 0274921 im 1-Tag-Intervall"@de ;
+  dct:description "Die Anzahl der von dem Infrarotdetektor erfassten Kfz wird für ein 1-Tag-Intervall aufsummiert."@de ;
+  dcat:keyword "mobility"@en, "traffic"@en, "Hamburg"@en ;
+  mobilitydcatap:mobilityTheme mobilitytheme:traffic-volume ;
+  dct:accrualPeriodicity frequency:DAILY ;
+  dcat:temporalResolution "P1D"^^xsd:duration ;
+  dct:spatial [ a dct:Location ; dct:identifier place:DEU_HAM ],
+    [ a dct:Location ; locn:geometry "POINT(9.985775 53.550672)"^^geo:wktLiteral ] ;
+  dct:created "2025-11-20T18:16:39.703Z"^^xsd:dateTime ;
+  dct:modified "2025-11-20T18:16:39.703Z"^^xsd:dateTime ;
+  dct:publisher :hamburg ;
+  dct:relation <https://iot.hamburg.de/v1.1/Datastreams(27822)/Sensor>,
+    <https://iot.hamburg.de/v1.1/Datastreams(27822)/Thing>,
+    <https://iot.hamburg.de/v1.1/Datastreams(27822)/ObservedProperty> ;
+  dcat:distribution [ a dcat:Distribution ;
+    dcat:accessURL <https://iot.hamburg.de/v1.1/Datastreams(27822)/Observations> ;
+    dct:format filetype:JSON ;
+    mobilitydcatap:mobilityDataStandard standard:other, <urn:projects:deployEMDS:profiles:ogc-sensorthings-api> ;
+    dct:conformsTo <urn:projects:deployEMDS:profiles:ogc-sensorthings-api> ;
+    dct:rights accessright:PUBLIC ] .
+
+<https://iot.hamburg.de/v1.1/Datastreams(35017)> a dcat:Dataset ;
+  dct:title "Kfz-Aufkommen an Verkehrszählstelle 0280921 im 1-Tag-Intervall"@de ;
+  dct:description "Die Anzahl der von dem Infrarotdetektor erfassten Kfz wird für ein 1-Tag-Intervall aufsummiert."@de ;
+  dcat:keyword "mobility"@en, "traffic"@en, "Hamburg"@en ;
+  mobilitydcatap:mobilityTheme mobilitytheme:traffic-volume ;
+  dct:accrualPeriodicity frequency:DAILY ;
+  dcat:temporalResolution "P1D"^^xsd:duration ;
+  dct:spatial [ a dct:Location ; dct:identifier place:DEU_HAM ],
+    [ a dct:Location ; locn:geometry "POINT(9.988141 53.584855)"^^geo:wktLiteral ] ;
+  dct:created "2025-10-16T19:12:59.181Z"^^xsd:dateTime ;
+  dct:modified "2025-10-16T19:12:59.181Z"^^xsd:dateTime ;
+  dct:publisher :hamburg ;
+  dct:relation <https://iot.hamburg.de/v1.1/Datastreams(35017)/Sensor>,
+    <https://iot.hamburg.de/v1.1/Datastreams(35017)/Thing>,
+    <https://iot.hamburg.de/v1.1/Datastreams(35017)/ObservedProperty> ;
+  dcat:distribution [ a dcat:Distribution ;
+    dcat:accessURL <https://iot.hamburg.de/v1.1/Datastreams(35017)/Observations> ;
+    dct:format filetype:JSON ;
+    mobilitydcatap:mobilityDataStandard standard:other, <urn:projects:deployEMDS:profiles:ogc-sensorthings-api> ;
+    dct:conformsTo <urn:projects:deployEMDS:profiles:ogc-sensorthings-api> ;
+    dct:rights accessright:PUBLIC ] .
+
+<https://iot.hamburg.de/v1.1/Datastreams(27496)> a dcat:Dataset ;
+  dct:title "Schwerverkehr-Aufkommen an Verkehrszählstelle 0280921 im 1-Tag-Intervall"@de ;
+  dct:description "Die Anzahl der von dem Infrarotdetektor erfassten Schwerverkehrs wird für ein 1-Tag-Intervall aufsummiert."@de ;
+  dcat:keyword "mobility"@en, "traffic"@en, "Hamburg"@en ;
+  mobilitydcatap:mobilityTheme mobilitytheme:traffic-volume ;
+  dct:accrualPeriodicity frequency:DAILY ;
+  dcat:temporalResolution "P1D"^^xsd:duration ;
+  dct:spatial [ a dct:Location ; dct:identifier place:DEU_HAM ],
+    [ a dct:Location ; locn:geometry "POINT(9.988141 53.584855)"^^geo:wktLiteral ] ;
+  dct:created "2025-10-16T19:12:59.181Z"^^xsd:dateTime ;
+  dct:modified "2025-10-16T19:12:59.181Z"^^xsd:dateTime ;
+  dct:publisher :hamburg ;
+  dct:relation <https://iot.hamburg.de/v1.1/Datastreams(27496)/Sensor>,
+    <https://iot.hamburg.de/v1.1/Datastreams(27496)/Thing>,
+    <https://iot.hamburg.de/v1.1/Datastreams(27496)/ObservedProperty> ;
+  dcat:distribution [ a dcat:Distribution ;
+    dcat:accessURL <https://iot.hamburg.de/v1.1/Datastreams(27496)/Observations> ;
+    dct:format filetype:JSON ;
+    mobilitydcatap:mobilityDataStandard standard:other, <urn:projects:deployEMDS:profiles:ogc-sensorthings-api> ;
+    dct:conformsTo <urn:projects:deployEMDS:profiles:ogc-sensorthings-api> ;
+    dct:rights accessright:PUBLIC ] .
+
+<https://iot.hamburg.de/v1.1/Datastreams(28049)> a dcat:Dataset ;
+  dct:title "Schwerverkehr-Aufkommen an Verkehrszählstelle 0284982 im 1-Tag-Intervall"@de ;
+  dct:description "Die Anzahl der von dem Infrarotdetektor erfassten Schwerverkehrs wird für ein 1-Tag-Intervall aufsummiert."@de ;
+  dcat:keyword "mobility"@en, "traffic"@en, "Hamburg"@en ;
+  mobilitydcatap:mobilityTheme mobilitytheme:traffic-volume ;
+  dct:accrualPeriodicity frequency:DAILY ;
+  dcat:temporalResolution "P1D"^^xsd:duration ;
+  dct:spatial [ a dct:Location ; dct:identifier place:DEU_HAM ],
+    [ a dct:Location ; locn:geometry "POINT(9.968099 53.546025)"^^geo:wktLiteral ] ;
+  dct:created "2025-11-25T11:10:05.985Z"^^xsd:dateTime ;
+  dct:modified "2025-11-25T11:10:05.985Z"^^xsd:dateTime ;
+  dct:publisher :hamburg ;
+  dct:relation <https://iot.hamburg.de/v1.1/Datastreams(28049)/Sensor>,
+    <https://iot.hamburg.de/v1.1/Datastreams(28049)/Thing>,
+    <https://iot.hamburg.de/v1.1/Datastreams(28049)/ObservedProperty> ;
+  dcat:distribution [ a dcat:Distribution ;
+    dcat:accessURL <https://iot.hamburg.de/v1.1/Datastreams(28049)/Observations> ;
+    dct:format filetype:JSON ;
+    mobilitydcatap:mobilityDataStandard standard:other, <urn:projects:deployEMDS:profiles:ogc-sensorthings-api> ;
+    dct:conformsTo <urn:projects:deployEMDS:profiles:ogc-sensorthings-api> ;
+    dct:rights accessright:PUBLIC ] .
+
+<https://iot.hamburg.de/v1.1/Datastreams(33073)> a dcat:Dataset ;
+  dct:title "Kfz-Aufkommen an Verkehrszählstelle 0288942 im 1-Tag-Intervall"@de ;
+  dct:description "Die Anzahl der von dem Infrarotdetektor erfassten Kfz wird für ein 1-Tag-Intervall aufsummiert."@de ;
+  dcat:keyword "mobility"@en, "traffic"@en, "Hamburg"@en ;
+  mobilitydcatap:mobilityTheme mobilitytheme:traffic-volume ;
+  dct:accrualPeriodicity frequency:DAILY ;
+  dcat:temporalResolution "P1D"^^xsd:duration ;
+  dct:spatial [ a dct:Location ; dct:identifier place:DEU_HAM ],
+    [ a dct:Location ; locn:geometry "POINT(9.934083 53.566682)"^^geo:wktLiteral ] ;
+  dct:created "2025-11-21T09:54:50.509Z"^^xsd:dateTime ;
+  dct:modified "2025-11-21T09:54:50.509Z"^^xsd:dateTime ;
+  dct:publisher :hamburg ;
+  dct:relation <https://iot.hamburg.de/v1.1/Datastreams(33073)/Sensor>,
+    <https://iot.hamburg.de/v1.1/Datastreams(33073)/Thing>,
+    <https://iot.hamburg.de/v1.1/Datastreams(33073)/ObservedProperty> ;
+  dcat:distribution [ a dcat:Distribution ;
+    dcat:accessURL <https://iot.hamburg.de/v1.1/Datastreams(33073)/Observations> ;
+    dct:format filetype:JSON ;
+    mobilitydcatap:mobilityDataStandard standard:other, <urn:projects:deployEMDS:profiles:ogc-sensorthings-api> ;
+    dct:conformsTo <urn:projects:deployEMDS:profiles:ogc-sensorthings-api> ;
+    dct:rights accessright:PUBLIC ] .
+
+<https://iot.hamburg.de/v1.1/Datastreams(29720)> a dcat:Dataset ;
+  dct:title "Kfz-Aufkommen an Verkehrszählstelle 0294972 im 1-Tag-Intervall"@de ;
+  dct:description "Die Anzahl der von dem Infrarotdetektor erfassten Kfz wird für ein 1-Tag-Intervall aufsummiert."@de ;
+  dcat:keyword "mobility"@en, "traffic"@en, "Hamburg"@en ;
+  mobilitydcatap:mobilityTheme mobilitytheme:traffic-volume ;
+  dct:accrualPeriodicity frequency:DAILY ;
+  dcat:temporalResolution "P1D"^^xsd:duration ;
+  dct:spatial [ a dct:Location ; dct:identifier place:DEU_HAM ],
+    [ a dct:Location ; locn:geometry "POINT(9.995189 53.59357)"^^geo:wktLiteral ] ;
+  dct:created "2025-10-02T13:55:52.016Z"^^xsd:dateTime ;
+  dct:modified "2025-10-02T13:55:52.016Z"^^xsd:dateTime ;
+  dct:publisher :hamburg ;
+  dct:relation <https://iot.hamburg.de/v1.1/Datastreams(29720)/Sensor>,
+    <https://iot.hamburg.de/v1.1/Datastreams(29720)/Thing>,
+    <https://iot.hamburg.de/v1.1/Datastreams(29720)/ObservedProperty> ;
+  dcat:distribution [ a dcat:Distribution ;
+    dcat:accessURL <https://iot.hamburg.de/v1.1/Datastreams(29720)/Observations> ;
+    dct:format filetype:JSON ;
+    mobilitydcatap:mobilityDataStandard standard:other, <urn:projects:deployEMDS:profiles:ogc-sensorthings-api> ;
+    dct:conformsTo <urn:projects:deployEMDS:profiles:ogc-sensorthings-api> ;
+    dct:rights accessright:PUBLIC ] .
+
+<https://iot.hamburg.de/v1.1/Datastreams(28798)> a dcat:Dataset ;
+  dct:title "Kfz-Aufkommen an Verkehrszählstelle 0296952 im 1-Tag-Intervall"@de ;
+  dct:description "Die Anzahl der von dem Infrarotdetektor erfassten Kfz wird für ein 1-Tag-Intervall aufsummiert."@de ;
+  dcat:keyword "mobility"@en, "traffic"@en, "Hamburg"@en ;
+  mobilitydcatap:mobilityTheme mobilitytheme:traffic-volume ;
+  dct:accrualPeriodicity frequency:DAILY ;
+  dcat:temporalResolution "P1D"^^xsd:duration ;
+  dct:spatial [ a dct:Location ; dct:identifier place:DEU_HAM ],
+    [ a dct:Location ; locn:geometry "POINT(9.969558 53.551065)"^^geo:wktLiteral ] ;
+  dct:created "2026-01-13T12:22:19.005Z"^^xsd:dateTime ;
+  dct:modified "2026-01-13T12:22:19.005Z"^^xsd:dateTime ;
+  dct:publisher :hamburg ;
+  dct:relation <https://iot.hamburg.de/v1.1/Datastreams(28798)/Sensor>,
+    <https://iot.hamburg.de/v1.1/Datastreams(28798)/Thing>,
+    <https://iot.hamburg.de/v1.1/Datastreams(28798)/ObservedProperty> ;
+  dcat:distribution [ a dcat:Distribution ;
+    dcat:accessURL <https://iot.hamburg.de/v1.1/Datastreams(28798)/Observations> ;
+    dct:format filetype:JSON ;
+    mobilitydcatap:mobilityDataStandard standard:other, <urn:projects:deployEMDS:profiles:ogc-sensorthings-api> ;
+    dct:conformsTo <urn:projects:deployEMDS:profiles:ogc-sensorthings-api> ;
+    dct:rights accessright:PUBLIC ] .
+
+<https://iot.hamburg.de/v1.1/Datastreams(34975)> a dcat:Dataset ;
+  dct:title "Schwerverkehr-Aufkommen an Verkehrszählstelle 0315910 im 1-Tag-Intervall"@de ;
+  dct:description "Die Anzahl der von dem Infrarotdetektor erfassten Schwerverkehrs wird für ein 1-Tag-Intervall aufsummiert."@de ;
+  dcat:keyword "mobility"@en, "traffic"@en, "Hamburg"@en ;
+  mobilitydcatap:mobilityTheme mobilitytheme:traffic-volume ;
+  dct:accrualPeriodicity frequency:DAILY ;
+  dcat:temporalResolution "P1D"^^xsd:duration ;
+  dct:spatial [ a dct:Location ; dct:identifier place:DEU_HAM ],
+    [ a dct:Location ; locn:geometry "POINT(10.082093 53.555466)"^^geo:wktLiteral ] ;
+  dct:created "2026-01-13T12:45:36.390Z"^^xsd:dateTime ;
+  dct:modified "2026-01-13T12:45:36.390Z"^^xsd:dateTime ;
+  dct:publisher :hamburg ;
+  dct:relation <https://iot.hamburg.de/v1.1/Datastreams(34975)/Sensor>,
+    <https://iot.hamburg.de/v1.1/Datastreams(34975)/Thing>,
+    <https://iot.hamburg.de/v1.1/Datastreams(34975)/ObservedProperty> ;
+  dcat:distribution [ a dcat:Distribution ;
+    dcat:accessURL <https://iot.hamburg.de/v1.1/Datastreams(34975)/Observations> ;
+    dct:format filetype:JSON ;
+    mobilitydcatap:mobilityDataStandard standard:other, <urn:projects:deployEMDS:profiles:ogc-sensorthings-api> ;
+    dct:conformsTo <urn:projects:deployEMDS:profiles:ogc-sensorthings-api> ;
+    dct:rights accessright:PUBLIC ] .
+
+<https://iot.hamburg.de/v1.1/Datastreams(32080)> a dcat:Dataset ;
+  dct:title "Kfz-Aufkommen an Verkehrszählstelle 0315912 im 1-Tag-Intervall"@de ;
+  dct:description "Die Anzahl der von dem Infrarotdetektor erfassten Kfz wird für ein 1-Tag-Intervall aufsummiert."@de ;
+  dcat:keyword "mobility"@en, "traffic"@en, "Hamburg"@en ;
+  mobilitydcatap:mobilityTheme mobilitytheme:traffic-volume ;
+  dct:accrualPeriodicity frequency:DAILY ;
+  dcat:temporalResolution "P1D"^^xsd:duration ;
+  dct:spatial [ a dct:Location ; dct:identifier place:DEU_HAM ],
+    [ a dct:Location ; locn:geometry "POINT(10.082201 53.555528)"^^geo:wktLiteral ] ;
+  dct:created "2026-01-13T12:48:05.930Z"^^xsd:dateTime ;
+  dct:modified "2026-01-13T12:48:05.930Z"^^xsd:dateTime ;
+  dct:publisher :hamburg ;
+  dct:relation <https://iot.hamburg.de/v1.1/Datastreams(32080)/Sensor>,
+    <https://iot.hamburg.de/v1.1/Datastreams(32080)/Thing>,
+    <https://iot.hamburg.de/v1.1/Datastreams(32080)/ObservedProperty> ;
+  dcat:distribution [ a dcat:Distribution ;
+    dcat:accessURL <https://iot.hamburg.de/v1.1/Datastreams(32080)/Observations> ;
+    dct:format filetype:JSON ;
+    mobilitydcatap:mobilityDataStandard standard:other, <urn:projects:deployEMDS:profiles:ogc-sensorthings-api> ;
+    dct:conformsTo <urn:projects:deployEMDS:profiles:ogc-sensorthings-api> ;
+    dct:rights accessright:PUBLIC ] .
+
+<https://iot.hamburg.de/v1.1/Datastreams(28593)> a dcat:Dataset ;
+  dct:title "Schwerverkehr-Aufkommen an Verkehrszählstelle 0315920 im 1-Tag-Intervall"@de ;
+  dct:description "Die Anzahl der von dem Infrarotdetektor erfassten Schwerverkehrs wird für ein 1-Tag-Intervall aufsummiert."@de ;
+  dcat:keyword "mobility"@en, "traffic"@en, "Hamburg"@en ;
+  mobilitydcatap:mobilityTheme mobilitytheme:traffic-volume ;
+  dct:accrualPeriodicity frequency:DAILY ;
+  dcat:temporalResolution "P1D"^^xsd:duration ;
+  dct:spatial [ a dct:Location ; dct:identifier place:DEU_HAM ],
+    [ a dct:Location ; locn:geometry "POINT(10.082922 53.555989)"^^geo:wktLiteral ] ;
+  dct:created "2026-01-13T12:49:55.513Z"^^xsd:dateTime ;
+  dct:modified "2026-01-13T12:49:55.513Z"^^xsd:dateTime ;
+  dct:publisher :hamburg ;
+  dct:relation <https://iot.hamburg.de/v1.1/Datastreams(28593)/Sensor>,
+    <https://iot.hamburg.de/v1.1/Datastreams(28593)/Thing>,
+    <https://iot.hamburg.de/v1.1/Datastreams(28593)/ObservedProperty> ;
+  dcat:distribution [ a dcat:Distribution ;
+    dcat:accessURL <https://iot.hamburg.de/v1.1/Datastreams(28593)/Observations> ;
+    dct:format filetype:JSON ;
+    mobilitydcatap:mobilityDataStandard standard:other, <urn:projects:deployEMDS:profiles:ogc-sensorthings-api> ;
+    dct:conformsTo <urn:projects:deployEMDS:profiles:ogc-sensorthings-api> ;
+    dct:rights accessright:PUBLIC ] .
+
+<https://iot.hamburg.de/v1.1/Datastreams(31398)> a dcat:Dataset ;
+  dct:title "Schwerverkehr-Aufkommen an Verkehrszählstelle 0315921 im 1-Tag-Intervall"@de ;
+  dct:description "Die Anzahl der von dem Infrarotdetektor erfassten Schwerverkehrs wird für ein 1-Tag-Intervall aufsummiert."@de ;
+  dcat:keyword "mobility"@en, "traffic"@en, "Hamburg"@en ;
+  mobilitydcatap:mobilityTheme mobilitytheme:traffic-volume ;
+  dct:accrualPeriodicity frequency:DAILY ;
+  dcat:temporalResolution "P1D"^^xsd:duration ;
+  dct:spatial [ a dct:Location ; dct:identifier place:DEU_HAM ],
+    [ a dct:Location ; locn:geometry "POINT(10.082771 53.55599)"^^geo:wktLiteral ] ;
+  dct:created "2026-01-13T12:51:18.844Z"^^xsd:dateTime ;
+  dct:modified "2026-01-13T12:51:18.844Z"^^xsd:dateTime ;
+  dct:publisher :hamburg ;
+  dct:relation <https://iot.hamburg.de/v1.1/Datastreams(31398)/Sensor>,
+    <https://iot.hamburg.de/v1.1/Datastreams(31398)/Thing>,
+    <https://iot.hamburg.de/v1.1/Datastreams(31398)/ObservedProperty> ;
+  dcat:distribution [ a dcat:Distribution ;
+    dcat:accessURL <https://iot.hamburg.de/v1.1/Datastreams(31398)/Observations> ;
+    dct:format filetype:JSON ;
+    mobilitydcatap:mobilityDataStandard standard:other, <urn:projects:deployEMDS:profiles:ogc-sensorthings-api> ;
+    dct:conformsTo <urn:projects:deployEMDS:profiles:ogc-sensorthings-api> ;
+    dct:rights accessright:PUBLIC ] .
+
+<https://iot.hamburg.de/v1.1/Datastreams(27200)> a dcat:Dataset ;
+  dct:title "Kfz-Aufkommen an Verkehrszählstelle 0315922 im 1-Tag-Intervall"@de ;
+  dct:description "Die Anzahl der von dem Infrarotdetektor erfassten Kfz wird für ein 1-Tag-Intervall aufsummiert."@de ;
+  dcat:keyword "mobility"@en, "traffic"@en, "Hamburg"@en ;
+  mobilitydcatap:mobilityTheme mobilitytheme:traffic-volume ;
+  dct:accrualPeriodicity frequency:DAILY ;
+  dcat:temporalResolution "P1D"^^xsd:duration ;
+  dct:spatial [ a dct:Location ; dct:identifier place:DEU_HAM ],
+    [ a dct:Location ; locn:geometry "POINT(10.083073 53.555988)"^^geo:wktLiteral ] ;
+  dct:created "2026-01-13T12:52:26.219Z"^^xsd:dateTime ;
+  dct:modified "2026-01-13T12:52:26.219Z"^^xsd:dateTime ;
+  dct:publisher :hamburg ;
+  dct:relation <https://iot.hamburg.de/v1.1/Datastreams(27200)/Sensor>,
+    <https://iot.hamburg.de/v1.1/Datastreams(27200)/Thing>,
+    <https://iot.hamburg.de/v1.1/Datastreams(27200)/ObservedProperty> ;
+  dcat:distribution [ a dcat:Distribution ;
+    dcat:accessURL <https://iot.hamburg.de/v1.1/Datastreams(27200)/Observations> ;
+    dct:format filetype:JSON ;
+    mobilitydcatap:mobilityDataStandard standard:other, <urn:projects:deployEMDS:profiles:ogc-sensorthings-api> ;
+    dct:conformsTo <urn:projects:deployEMDS:profiles:ogc-sensorthings-api> ;
+    dct:rights accessright:PUBLIC ] .
+
+<https://iot.hamburg.de/v1.1/Datastreams(36411)> a dcat:Dataset ;
+  dct:title "Schwerverkehr-Aufkommen an Verkehrszählstelle 0315922 im 1-Tag-Intervall"@de ;
+  dct:description "Die Anzahl der von dem Infrarotdetektor erfassten Schwerverkehrs wird für ein 1-Tag-Intervall aufsummiert."@de ;
+  dcat:keyword "mobility"@en, "traffic"@en, "Hamburg"@en ;
+  mobilitydcatap:mobilityTheme mobilitytheme:traffic-volume ;
+  dct:accrualPeriodicity frequency:DAILY ;
+  dcat:temporalResolution "P1D"^^xsd:duration ;
+  dct:spatial [ a dct:Location ; dct:identifier place:DEU_HAM ],
+    [ a dct:Location ; locn:geometry "POINT(10.083073 53.555988)"^^geo:wktLiteral ] ;
+  dct:created "2026-01-13T12:52:26.219Z"^^xsd:dateTime ;
+  dct:modified "2026-01-13T12:52:26.219Z"^^xsd:dateTime ;
+  dct:publisher :hamburg ;
+  dct:relation <https://iot.hamburg.de/v1.1/Datastreams(36411)/Sensor>,
+    <https://iot.hamburg.de/v1.1/Datastreams(36411)/Thing>,
+    <https://iot.hamburg.de/v1.1/Datastreams(36411)/ObservedProperty> ;
+  dcat:distribution [ a dcat:Distribution ;
+    dcat:accessURL <https://iot.hamburg.de/v1.1/Datastreams(36411)/Observations> ;
+    dct:format filetype:JSON ;
+    mobilitydcatap:mobilityDataStandard standard:other, <urn:projects:deployEMDS:profiles:ogc-sensorthings-api> ;
+    dct:conformsTo <urn:projects:deployEMDS:profiles:ogc-sensorthings-api> ;
+    dct:rights accessright:PUBLIC ] .
+
+<https://iot.hamburg.de/v1.1/Datastreams(35018)> a dcat:Dataset ;
+  dct:title "Kfz-Aufkommen an Verkehrszählstelle 0333960 im 1-Tag-Intervall"@de ;
+  dct:description "Die Anzahl der von dem Infrarotdetektor erfassten Kfz wird für ein 1-Tag-Intervall aufsummiert."@de ;
+  dcat:keyword "mobility"@en, "traffic"@en, "Hamburg"@en ;
+  mobilitydcatap:mobilityTheme mobilitytheme:traffic-volume ;
+  dct:accrualPeriodicity frequency:DAILY ;
+  dcat:temporalResolution "P1D"^^xsd:duration ;
+  dct:spatial [ a dct:Location ; dct:identifier place:DEU_HAM ],
+    [ a dct:Location ; locn:geometry "POINT(10.022181 53.533071)"^^geo:wktLiteral ] ;
+  dct:created "2026-01-13T12:01:34.431Z"^^xsd:dateTime ;
+  dct:modified "2026-01-13T12:01:34.431Z"^^xsd:dateTime ;
+  dct:publisher :hamburg ;
+  dct:relation <https://iot.hamburg.de/v1.1/Datastreams(35018)/Sensor>,
+    <https://iot.hamburg.de/v1.1/Datastreams(35018)/Thing>,
+    <https://iot.hamburg.de/v1.1/Datastreams(35018)/ObservedProperty> ;
+  dcat:distribution [ a dcat:Distribution ;
+    dcat:accessURL <https://iot.hamburg.de/v1.1/Datastreams(35018)/Observations> ;
+    dct:format filetype:JSON ;
+    mobilitydcatap:mobilityDataStandard standard:other, <urn:projects:deployEMDS:profiles:ogc-sensorthings-api> ;
+    dct:conformsTo <urn:projects:deployEMDS:profiles:ogc-sensorthings-api> ;
+    dct:rights accessright:PUBLIC ] .
+
+<https://iot.hamburg.de/v1.1/Datastreams(33856)> a dcat:Dataset ;
+  dct:title "Kfz-Aufkommen an Verkehrszählstelle 0333961 im 1-Tag-Intervall"@de ;
+  dct:description "Die Anzahl der von dem Infrarotdetektor erfassten Kfz wird für ein 1-Tag-Intervall aufsummiert."@de ;
+  dcat:keyword "mobility"@en, "traffic"@en, "Hamburg"@en ;
+  mobilitydcatap:mobilityTheme mobilitytheme:traffic-volume ;
+  dct:accrualPeriodicity frequency:DAILY ;
+  dcat:temporalResolution "P1D"^^xsd:duration ;
+  dct:spatial [ a dct:Location ; dct:identifier place:DEU_HAM ],
+    [ a dct:Location ; locn:geometry "POINT(10.02203 53.533072)"^^geo:wktLiteral ] ;
+  dct:created "2026-01-13T12:01:42.696Z"^^xsd:dateTime ;
+  dct:modified "2026-01-13T12:01:42.696Z"^^xsd:dateTime ;
+  dct:publisher :hamburg ;
+  dct:relation <https://iot.hamburg.de/v1.1/Datastreams(33856)/Sensor>,
+    <https://iot.hamburg.de/v1.1/Datastreams(33856)/Thing>,
+    <https://iot.hamburg.de/v1.1/Datastreams(33856)/ObservedProperty> ;
+  dcat:distribution [ a dcat:Distribution ;
+    dcat:accessURL <https://iot.hamburg.de/v1.1/Datastreams(33856)/Observations> ;
+    dct:format filetype:JSON ;
+    mobilitydcatap:mobilityDataStandard standard:other, <urn:projects:deployEMDS:profiles:ogc-sensorthings-api> ;
+    dct:conformsTo <urn:projects:deployEMDS:profiles:ogc-sensorthings-api> ;
+    dct:rights accessright:PUBLIC ] .
+
+<https://iot.hamburg.de/v1.1/Datastreams(29999)> a dcat:Dataset ;
+  dct:title "Kfz-Aufkommen an Verkehrszählstelle 0348931 im 1-Tag-Intervall"@de ;
+  dct:description "Die Anzahl der von dem Infrarotdetektor erfassten Kfz wird für ein 1-Tag-Intervall aufsummiert."@de ;
+  dcat:keyword "mobility"@en, "traffic"@en, "Hamburg"@en ;
+  mobilitydcatap:mobilityTheme mobilitytheme:traffic-volume ;
+  dct:accrualPeriodicity frequency:DAILY ;
+  dcat:temporalResolution "P1D"^^xsd:duration ;
+  dct:spatial [ a dct:Location ; dct:identifier place:DEU_HAM ],
+    [ a dct:Location ; locn:geometry "POINT(10.111287 53.593411)"^^geo:wktLiteral ] ;
+  dct:created "2025-11-25T09:30:54.411Z"^^xsd:dateTime ;
+  dct:modified "2025-11-25T09:30:54.411Z"^^xsd:dateTime ;
+  dct:publisher :hamburg ;
+  dct:relation <https://iot.hamburg.de/v1.1/Datastreams(29999)/Sensor>,
+    <https://iot.hamburg.de/v1.1/Datastreams(29999)/Thing>,
+    <https://iot.hamburg.de/v1.1/Datastreams(29999)/ObservedProperty> ;
+  dcat:distribution [ a dcat:Distribution ;
+    dcat:accessURL <https://iot.hamburg.de/v1.1/Datastreams(29999)/Observations> ;
+    dct:format filetype:JSON ;
+    mobilitydcatap:mobilityDataStandard standard:other, <urn:projects:deployEMDS:profiles:ogc-sensorthings-api> ;
+    dct:conformsTo <urn:projects:deployEMDS:profiles:ogc-sensorthings-api> ;
+    dct:rights accessright:PUBLIC ] .
+
+<https://iot.hamburg.de/v1.1/Datastreams(34570)> a dcat:Dataset ;
+  dct:title "Kfz-Aufkommen an Verkehrszählstelle 0348971 im 1-Tag-Intervall"@de ;
+  dct:description "Die Anzahl der von dem Infrarotdetektor erfassten Kfz wird für ein 1-Tag-Intervall aufsummiert."@de ;
+  dcat:keyword "mobility"@en, "traffic"@en, "Hamburg"@en ;
+  mobilitydcatap:mobilityTheme mobilitytheme:traffic-volume ;
+  dct:accrualPeriodicity frequency:DAILY ;
+  dcat:temporalResolution "P1D"^^xsd:duration ;
+  dct:spatial [ a dct:Location ; dct:identifier place:DEU_HAM ],
+    [ a dct:Location ; locn:geometry "POINT(10.110107 53.592748)"^^geo:wktLiteral ] ;
+  dct:created "2025-11-25T09:31:20.803Z"^^xsd:dateTime ;
+  dct:modified "2025-11-25T09:31:20.803Z"^^xsd:dateTime ;
+  dct:publisher :hamburg ;
+  dct:relation <https://iot.hamburg.de/v1.1/Datastreams(34570)/Sensor>,
+    <https://iot.hamburg.de/v1.1/Datastreams(34570)/Thing>,
+    <https://iot.hamburg.de/v1.1/Datastreams(34570)/ObservedProperty> ;
+  dcat:distribution [ a dcat:Distribution ;
+    dcat:accessURL <https://iot.hamburg.de/v1.1/Datastreams(34570)/Observations> ;
+    dct:format filetype:JSON ;
+    mobilitydcatap:mobilityDataStandard standard:other, <urn:projects:deployEMDS:profiles:ogc-sensorthings-api> ;
+    dct:conformsTo <urn:projects:deployEMDS:profiles:ogc-sensorthings-api> ;
+    dct:rights accessright:PUBLIC ] .
+
+<https://iot.hamburg.de/v1.1/Datastreams(29470)> a dcat:Dataset ;
+  dct:title "Kfz-Aufkommen an Verkehrszählstelle 0360941 im 1-Tag-Intervall"@de ;
+  dct:description "Die Anzahl der von dem Infrarotdetektor erfassten Kfz wird für ein 1-Tag-Intervall aufsummiert."@de ;
+  dcat:keyword "mobility"@en, "traffic"@en, "Hamburg"@en ;
+  mobilitydcatap:mobilityTheme mobilitytheme:traffic-volume ;
+  dct:accrualPeriodicity frequency:DAILY ;
+  dcat:temporalResolution "P1D"^^xsd:duration ;
+  dct:spatial [ a dct:Location ; dct:identifier place:DEU_HAM ],
+    [ a dct:Location ; locn:geometry "POINT(10.067453 53.555589)"^^geo:wktLiteral ] ;
+  dct:created "2025-11-20T19:43:28.003Z"^^xsd:dateTime ;
+  dct:modified "2025-11-20T19:43:28.003Z"^^xsd:dateTime ;
+  dct:publisher :hamburg ;
+  dct:relation <https://iot.hamburg.de/v1.1/Datastreams(29470)/Sensor>,
+    <https://iot.hamburg.de/v1.1/Datastreams(29470)/Thing>,
+    <https://iot.hamburg.de/v1.1/Datastreams(29470)/ObservedProperty> ;
+  dcat:distribution [ a dcat:Distribution ;
+    dcat:accessURL <https://iot.hamburg.de/v1.1/Datastreams(29470)/Observations> ;
+    dct:format filetype:JSON ;
+    mobilitydcatap:mobilityDataStandard standard:other, <urn:projects:deployEMDS:profiles:ogc-sensorthings-api> ;
+    dct:conformsTo <urn:projects:deployEMDS:profiles:ogc-sensorthings-api> ;
+    dct:rights accessright:PUBLIC ] .
+
+<https://iot.hamburg.de/v1.1/Datastreams(34037)> a dcat:Dataset ;
+  dct:title "Kfz-Aufkommen an Verkehrszählstelle 0367980 im 1-Tag-Intervall"@de ;
+  dct:description "Die Anzahl der von dem Infrarotdetektor erfassten Kfz wird für ein 1-Tag-Intervall aufsummiert."@de ;
+  dcat:keyword "mobility"@en, "traffic"@en, "Hamburg"@en ;
+  mobilitydcatap:mobilityTheme mobilitytheme:traffic-volume ;
+  dct:accrualPeriodicity frequency:DAILY ;
+  dcat:temporalResolution "P1D"^^xsd:duration ;
+  dct:spatial [ a dct:Location ; dct:identifier place:DEU_HAM ],
+    [ a dct:Location ; locn:geometry "POINT(9.924018 53.470659)"^^geo:wktLiteral ] ;
+  dct:created "2026-02-26T11:42:40.747Z"^^xsd:dateTime ;
+  dct:modified "2026-02-26T11:42:40.747Z"^^xsd:dateTime ;
+  dct:publisher :hamburg ;
+  dct:relation <https://iot.hamburg.de/v1.1/Datastreams(34037)/Sensor>,
+    <https://iot.hamburg.de/v1.1/Datastreams(34037)/Thing>,
+    <https://iot.hamburg.de/v1.1/Datastreams(34037)/ObservedProperty> ;
+  dcat:distribution [ a dcat:Distribution ;
+    dcat:accessURL <https://iot.hamburg.de/v1.1/Datastreams(34037)/Observations> ;
+    dct:format filetype:JSON ;
+    mobilitydcatap:mobilityDataStandard standard:other, <urn:projects:deployEMDS:profiles:ogc-sensorthings-api> ;
+    dct:conformsTo <urn:projects:deployEMDS:profiles:ogc-sensorthings-api> ;
+    dct:rights accessright:PUBLIC ] .
+
+<https://iot.hamburg.de/v1.1/Datastreams(34219)> a dcat:Dataset ;
+  dct:title "Kfz-Aufkommen an Verkehrszählstelle 0367981 im 1-Tag-Intervall"@de ;
+  dct:description "Die Anzahl der von dem Infrarotdetektor erfassten Kfz wird für ein 1-Tag-Intervall aufsummiert."@de ;
+  dcat:keyword "mobility"@en, "traffic"@en, "Hamburg"@en ;
+  mobilitydcatap:mobilityTheme mobilitytheme:traffic-volume ;
+  dct:accrualPeriodicity frequency:DAILY ;
+  dcat:temporalResolution "P1D"^^xsd:duration ;
+  dct:spatial [ a dct:Location ; dct:identifier place:DEU_HAM ],
+    [ a dct:Location ; locn:geometry "POINT(9.92402 53.470749)"^^geo:wktLiteral ] ;
+  dct:created "2026-02-26T11:43:04.709Z"^^xsd:dateTime ;
+  dct:modified "2026-02-26T11:43:04.709Z"^^xsd:dateTime ;
+  dct:publisher :hamburg ;
+  dct:relation <https://iot.hamburg.de/v1.1/Datastreams(34219)/Sensor>,
+    <https://iot.hamburg.de/v1.1/Datastreams(34219)/Thing>,
+    <https://iot.hamburg.de/v1.1/Datastreams(34219)/ObservedProperty> ;
+  dcat:distribution [ a dcat:Distribution ;
+    dcat:accessURL <https://iot.hamburg.de/v1.1/Datastreams(34219)/Observations> ;
+    dct:format filetype:JSON ;
+    mobilitydcatap:mobilityDataStandard standard:other, <urn:projects:deployEMDS:profiles:ogc-sensorthings-api> ;
+    dct:conformsTo <urn:projects:deployEMDS:profiles:ogc-sensorthings-api> ;
+    dct:rights accessright:PUBLIC ] .
+
+<https://iot.hamburg.de/v1.1/Datastreams(34523)> a dcat:Dataset ;
+  dct:title "Kfz-Aufkommen an Verkehrszählstelle 0370920 im 1-Tag-Intervall"@de ;
+  dct:description "Die Anzahl der von dem Infrarotdetektor erfassten Kfz wird für ein 1-Tag-Intervall aufsummiert."@de ;
+  dcat:keyword "mobility"@en, "traffic"@en, "Hamburg"@en ;
+  mobilitydcatap:mobilityTheme mobilitytheme:traffic-volume ;
+  dct:accrualPeriodicity frequency:DAILY ;
+  dcat:temporalResolution "P1D"^^xsd:duration ;
+  dct:spatial [ a dct:Location ; dct:identifier place:DEU_HAM ],
+    [ a dct:Location ; locn:geometry "POINT(9.91794 53.447991)"^^geo:wktLiteral ] ;
+  dct:created "2025-11-25T09:33:13.161Z"^^xsd:dateTime ;
+  dct:modified "2025-11-25T09:33:13.161Z"^^xsd:dateTime ;
+  dct:publisher :hamburg ;
+  dct:relation <https://iot.hamburg.de/v1.1/Datastreams(34523)/Sensor>,
+    <https://iot.hamburg.de/v1.1/Datastreams(34523)/Thing>,
+    <https://iot.hamburg.de/v1.1/Datastreams(34523)/ObservedProperty> ;
+  dcat:distribution [ a dcat:Distribution ;
+    dcat:accessURL <https://iot.hamburg.de/v1.1/Datastreams(34523)/Observations> ;
+    dct:format filetype:JSON ;
+    mobilitydcatap:mobilityDataStandard standard:other, <urn:projects:deployEMDS:profiles:ogc-sensorthings-api> ;
+    dct:conformsTo <urn:projects:deployEMDS:profiles:ogc-sensorthings-api> ;
+    dct:rights accessright:PUBLIC ] .
+
+<https://iot.hamburg.de/v1.1/Datastreams(26598)> a dcat:Dataset ;
+  dct:title "Kfz-Aufkommen an Verkehrszählstelle 0370921 im 1-Tag-Intervall"@de ;
+  dct:description "Die Anzahl der von dem Infrarotdetektor erfassten Kfz wird für ein 1-Tag-Intervall aufsummiert."@de ;
+  dcat:keyword "mobility"@en, "traffic"@en, "Hamburg"@en ;
+  mobilitydcatap:mobilityTheme mobilitytheme:traffic-volume ;
+  dct:accrualPeriodicity frequency:DAILY ;
+  dcat:temporalResolution "P1D"^^xsd:duration ;
+  dct:spatial [ a dct:Location ; dct:identifier place:DEU_HAM ],
+    [ a dct:Location ; locn:geometry "POINT(9.917789 53.447992)"^^geo:wktLiteral ] ;
+  dct:created "2025-11-25T09:33:30.701Z"^^xsd:dateTime ;
+  dct:modified "2025-11-25T09:33:30.701Z"^^xsd:dateTime ;
+  dct:publisher :hamburg ;
+  dct:relation <https://iot.hamburg.de/v1.1/Datastreams(26598)/Sensor>,
+    <https://iot.hamburg.de/v1.1/Datastreams(26598)/Thing>,
+    <https://iot.hamburg.de/v1.1/Datastreams(26598)/ObservedProperty> ;
+  dcat:distribution [ a dcat:Distribution ;
+    dcat:accessURL <https://iot.hamburg.de/v1.1/Datastreams(26598)/Observations> ;
+    dct:format filetype:JSON ;
+    mobilitydcatap:mobilityDataStandard standard:other, <urn:projects:deployEMDS:profiles:ogc-sensorthings-api> ;
+    dct:conformsTo <urn:projects:deployEMDS:profiles:ogc-sensorthings-api> ;
+    dct:rights accessright:PUBLIC ] .
+
+<https://iot.hamburg.de/v1.1/Datastreams(36593)> a dcat:Dataset ;
+  dct:title "Kfz-Aufkommen an Verkehrszählstelle 0370922 im 1-Tag-Intervall"@de ;
+  dct:description "Die Anzahl der von dem Infrarotdetektor erfassten Kfz wird für ein 1-Tag-Intervall aufsummiert."@de ;
+  dcat:keyword "mobility"@en, "traffic"@en, "Hamburg"@en ;
+  mobilitydcatap:mobilityTheme mobilitytheme:traffic-volume ;
+  dct:accrualPeriodicity frequency:DAILY ;
+  dcat:temporalResolution "P1D"^^xsd:duration ;
+  dct:spatial [ a dct:Location ; dct:identifier place:DEU_HAM ],
+    [ a dct:Location ; locn:geometry "POINT(9.918091 53.44799)"^^geo:wktLiteral ] ;
+  dct:created "2025-11-25T09:33:36.623Z"^^xsd:dateTime ;
+  dct:modified "2025-11-25T09:33:36.623Z"^^xsd:dateTime ;
+  dct:publisher :hamburg ;
+  dct:relation <https://iot.hamburg.de/v1.1/Datastreams(36593)/Sensor>,
+    <https://iot.hamburg.de/v1.1/Datastreams(36593)/Thing>,
+    <https://iot.hamburg.de/v1.1/Datastreams(36593)/ObservedProperty> ;
+  dcat:distribution [ a dcat:Distribution ;
+    dcat:accessURL <https://iot.hamburg.de/v1.1/Datastreams(36593)/Observations> ;
+    dct:format filetype:JSON ;
+    mobilitydcatap:mobilityDataStandard standard:other, <urn:projects:deployEMDS:profiles:ogc-sensorthings-api> ;
+    dct:conformsTo <urn:projects:deployEMDS:profiles:ogc-sensorthings-api> ;
+    dct:rights accessright:PUBLIC ] .
+
+<https://iot.hamburg.de/v1.1/Datastreams(29297)> a dcat:Dataset ;
+  dct:title "Kfz-Aufkommen an Verkehrszählstelle 0372932 im 1-Tag-Intervall"@de ;
+  dct:description "Die Anzahl der von dem Infrarotdetektor erfassten Kfz wird für ein 1-Tag-Intervall aufsummiert."@de ;
+  dcat:keyword "mobility"@en, "traffic"@en, "Hamburg"@en ;
+  mobilitydcatap:mobilityTheme mobilitytheme:traffic-volume ;
+  dct:accrualPeriodicity frequency:DAILY ;
+  dcat:temporalResolution "P1D"^^xsd:duration ;
+  dct:spatial [ a dct:Location ; dct:identifier place:DEU_HAM ],
+    [ a dct:Location ; locn:geometry "POINT(9.963733 53.448763)"^^geo:wktLiteral ] ;
+  dct:created "2025-10-16T06:55:40.483Z"^^xsd:dateTime ;
+  dct:modified "2025-10-16T06:55:40.483Z"^^xsd:dateTime ;
+  dct:publisher :hamburg ;
+  dct:relation <https://iot.hamburg.de/v1.1/Datastreams(29297)/Sensor>,
+    <https://iot.hamburg.de/v1.1/Datastreams(29297)/Thing>,
+    <https://iot.hamburg.de/v1.1/Datastreams(29297)/ObservedProperty> ;
+  dcat:distribution [ a dcat:Distribution ;
+    dcat:accessURL <https://iot.hamburg.de/v1.1/Datastreams(29297)/Observations> ;
+    dct:format filetype:JSON ;
+    mobilitydcatap:mobilityDataStandard standard:other, <urn:projects:deployEMDS:profiles:ogc-sensorthings-api> ;
+    dct:conformsTo <urn:projects:deployEMDS:profiles:ogc-sensorthings-api> ;
+    dct:rights accessright:PUBLIC ] .
+
+<https://iot.hamburg.de/v1.1/Datastreams(32322)> a dcat:Dataset ;
+  dct:title "Kfz-Aufkommen an Verkehrszählstelle 0378960 im 1-Tag-Intervall"@de ;
+  dct:description "Die Anzahl der von dem Infrarotdetektor erfassten Kfz wird für ein 1-Tag-Intervall aufsummiert."@de ;
+  dcat:keyword "mobility"@en, "traffic"@en, "Hamburg"@en ;
+  mobilitydcatap:mobilityTheme mobilitytheme:traffic-volume ;
+  dct:accrualPeriodicity frequency:DAILY ;
+  dcat:temporalResolution "P1D"^^xsd:duration ;
+  dct:spatial [ a dct:Location ; dct:identifier place:DEU_HAM ],
+    [ a dct:Location ; locn:geometry "POINT(9.9309 53.425723)"^^geo:wktLiteral ] ;
+  dct:created "2025-10-20T18:49:17.447Z"^^xsd:dateTime ;
+  dct:modified "2025-10-20T18:49:17.447Z"^^xsd:dateTime ;
+  dct:publisher :hamburg ;
+  dct:relation <https://iot.hamburg.de/v1.1/Datastreams(32322)/Sensor>,
+    <https://iot.hamburg.de/v1.1/Datastreams(32322)/Thing>,
+    <https://iot.hamburg.de/v1.1/Datastreams(32322)/ObservedProperty> ;
+  dcat:distribution [ a dcat:Distribution ;
+    dcat:accessURL <https://iot.hamburg.de/v1.1/Datastreams(32322)/Observations> ;
+    dct:format filetype:JSON ;
+    mobilitydcatap:mobilityDataStandard standard:other, <urn:projects:deployEMDS:profiles:ogc-sensorthings-api> ;
+    dct:conformsTo <urn:projects:deployEMDS:profiles:ogc-sensorthings-api> ;
+    dct:rights accessright:PUBLIC ] .
+
+<https://iot.hamburg.de/v1.1/Datastreams(30251)> a dcat:Dataset ;
+  dct:title "Kfz-Aufkommen an Verkehrszählstelle 0378962 im 1-Tag-Intervall"@de ;
+  dct:description "Die Anzahl der von dem Infrarotdetektor erfassten Kfz wird für ein 1-Tag-Intervall aufsummiert."@de ;
+  dcat:keyword "mobility"@en, "traffic"@en, "Hamburg"@en ;
+  mobilitydcatap:mobilityTheme mobilitytheme:traffic-volume ;
+  dct:accrualPeriodicity frequency:DAILY ;
+  dcat:temporalResolution "P1D"^^xsd:duration ;
+  dct:spatial [ a dct:Location ; dct:identifier place:DEU_HAM ],
+    [ a dct:Location ; locn:geometry "POINT(9.93105 53.425722)"^^geo:wktLiteral ] ;
+  dct:created "2025-10-20T18:50:05.576Z"^^xsd:dateTime ;
+  dct:modified "2025-10-20T18:50:05.576Z"^^xsd:dateTime ;
+  dct:publisher :hamburg ;
+  dct:relation <https://iot.hamburg.de/v1.1/Datastreams(30251)/Sensor>,
+    <https://iot.hamburg.de/v1.1/Datastreams(30251)/Thing>,
+    <https://iot.hamburg.de/v1.1/Datastreams(30251)/ObservedProperty> ;
+  dcat:distribution [ a dcat:Distribution ;
+    dcat:accessURL <https://iot.hamburg.de/v1.1/Datastreams(30251)/Observations> ;
+    dct:format filetype:JSON ;
+    mobilitydcatap:mobilityDataStandard standard:other, <urn:projects:deployEMDS:profiles:ogc-sensorthings-api> ;
+    dct:conformsTo <urn:projects:deployEMDS:profiles:ogc-sensorthings-api> ;
+    dct:rights accessright:PUBLIC ] .
+
+<https://iot.hamburg.de/v1.1/Datastreams(31307)> a dcat:Dataset ;
+  dct:title "Kfz-Aufkommen an Verkehrszählstelle 0378972 im 1-Tag-Intervall"@de ;
+  dct:description "Die Anzahl der von dem Infrarotdetektor erfassten Kfz wird für ein 1-Tag-Intervall aufsummiert."@de ;
+  dcat:keyword "mobility"@en, "traffic"@en, "Hamburg"@en ;
+  mobilitydcatap:mobilityTheme mobilitytheme:traffic-volume ;
+  dct:accrualPeriodicity frequency:DAILY ;
+  dcat:temporalResolution "P1D"^^xsd:duration ;
+  dct:spatial [ a dct:Location ; dct:identifier place:DEU_HAM ],
+    [ a dct:Location ; locn:geometry "POINT(9.930604 53.428045)"^^geo:wktLiteral ] ;
+  dct:created "2025-10-20T18:51:33.362Z"^^xsd:dateTime ;
+  dct:modified "2025-10-20T18:51:33.362Z"^^xsd:dateTime ;
+  dct:publisher :hamburg ;
+  dct:relation <https://iot.hamburg.de/v1.1/Datastreams(31307)/Sensor>,
+    <https://iot.hamburg.de/v1.1/Datastreams(31307)/Thing>,
+    <https://iot.hamburg.de/v1.1/Datastreams(31307)/ObservedProperty> ;
+  dcat:distribution [ a dcat:Distribution ;
+    dcat:accessURL <https://iot.hamburg.de/v1.1/Datastreams(31307)/Observations> ;
+    dct:format filetype:JSON ;
+    mobilitydcatap:mobilityDataStandard standard:other, <urn:projects:deployEMDS:profiles:ogc-sensorthings-api> ;
+    dct:conformsTo <urn:projects:deployEMDS:profiles:ogc-sensorthings-api> ;
+    dct:rights accessright:PUBLIC ] .
+
+<https://iot.hamburg.de/v1.1/Datastreams(31611)> a dcat:Dataset ;
+  dct:title "Kfz-Aufkommen an Verkehrszählstelle 0400920 im 1-Tag-Intervall"@de ;
+  dct:description "Die Anzahl der von dem Infrarotdetektor erfassten Kfz wird für ein 1-Tag-Intervall aufsummiert."@de ;
+  dcat:keyword "mobility"@en, "traffic"@en, "Hamburg"@en ;
+  mobilitydcatap:mobilityTheme mobilitytheme:traffic-volume ;
+  dct:accrualPeriodicity frequency:DAILY ;
+  dcat:temporalResolution "P1D"^^xsd:duration ;
+  dct:spatial [ a dct:Location ; dct:identifier place:DEU_HAM ],
+    [ a dct:Location ; locn:geometry "POINT(10.10891 53.714271)"^^geo:wktLiteral ] ;
+  dct:created "2026-01-13T10:27:45.938Z"^^xsd:dateTime ;
+  dct:modified "2026-01-13T10:27:45.938Z"^^xsd:dateTime ;
+  dct:publisher :hamburg ;
+  dct:relation <https://iot.hamburg.de/v1.1/Datastreams(31611)/Sensor>,
+    <https://iot.hamburg.de/v1.1/Datastreams(31611)/Thing>,
+    <https://iot.hamburg.de/v1.1/Datastreams(31611)/ObservedProperty> ;
+  dcat:distribution [ a dcat:Distribution ;
+    dcat:accessURL <https://iot.hamburg.de/v1.1/Datastreams(31611)/Observations> ;
+    dct:format filetype:JSON ;
+    mobilitydcatap:mobilityDataStandard standard:other, <urn:projects:deployEMDS:profiles:ogc-sensorthings-api> ;
+    dct:conformsTo <urn:projects:deployEMDS:profiles:ogc-sensorthings-api> ;
+    dct:rights accessright:PUBLIC ] .
+
+<https://iot.hamburg.de/v1.1/Datastreams(32945)> a dcat:Dataset ;
+  dct:title "Kfz-Aufkommen an Verkehrszählstelle 0400922 im 1-Tag-Intervall"@de ;
+  dct:description "Die Anzahl der von dem Infrarotdetektor erfassten Kfz wird für ein 1-Tag-Intervall aufsummiert."@de ;
+  dcat:keyword "mobility"@en, "traffic"@en, "Hamburg"@en ;
+  mobilitydcatap:mobilityTheme mobilitytheme:traffic-volume ;
+  dct:accrualPeriodicity frequency:DAILY ;
+  dcat:temporalResolution "P1D"^^xsd:duration ;
+  dct:spatial [ a dct:Location ; dct:identifier place:DEU_HAM ],
+    [ a dct:Location ; locn:geometry "POINT(10.109061 53.71427)"^^geo:wktLiteral ] ;
+  dct:created "2026-01-13T10:28:05.843Z"^^xsd:dateTime ;
+  dct:modified "2026-01-13T10:28:05.843Z"^^xsd:dateTime ;
+  dct:publisher :hamburg ;
+  dct:relation <https://iot.hamburg.de/v1.1/Datastreams(32945)/Sensor>,
+    <https://iot.hamburg.de/v1.1/Datastreams(32945)/Thing>,
+    <https://iot.hamburg.de/v1.1/Datastreams(32945)/ObservedProperty> ;
+  dcat:distribution [ a dcat:Distribution ;
+    dcat:accessURL <https://iot.hamburg.de/v1.1/Datastreams(32945)/Observations> ;
+    dct:format filetype:JSON ;
+    mobilitydcatap:mobilityDataStandard standard:other, <urn:projects:deployEMDS:profiles:ogc-sensorthings-api> ;
+    dct:conformsTo <urn:projects:deployEMDS:profiles:ogc-sensorthings-api> ;
+    dct:rights accessright:PUBLIC ] .
+
+<https://iot.hamburg.de/v1.1/Datastreams(31566)> a dcat:Dataset ;
+  dct:title "Schwerverkehr-Aufkommen an Verkehrszählstelle 0400922 im 1-Tag-Intervall"@de ;
+  dct:description "Die Anzahl der von dem Infrarotdetektor erfassten Schwerverkehrs wird für ein 1-Tag-Intervall aufsummiert."@de ;
+  dcat:keyword "mobility"@en, "traffic"@en, "Hamburg"@en ;
+  mobilitydcatap:mobilityTheme mobilitytheme:traffic-volume ;
+  dct:accrualPeriodicity frequency:DAILY ;
+  dcat:temporalResolution "P1D"^^xsd:duration ;
+  dct:spatial [ a dct:Location ; dct:identifier place:DEU_HAM ],
+    [ a dct:Location ; locn:geometry "POINT(10.109061 53.71427)"^^geo:wktLiteral ] ;
+  dct:created "2026-01-13T10:28:05.843Z"^^xsd:dateTime ;
+  dct:modified "2026-01-13T10:28:05.843Z"^^xsd:dateTime ;
+  dct:publisher :hamburg ;
+  dct:relation <https://iot.hamburg.de/v1.1/Datastreams(31566)/Sensor>,
+    <https://iot.hamburg.de/v1.1/Datastreams(31566)/Thing>,
+    <https://iot.hamburg.de/v1.1/Datastreams(31566)/ObservedProperty> ;
+  dcat:distribution [ a dcat:Distribution ;
+    dcat:accessURL <https://iot.hamburg.de/v1.1/Datastreams(31566)/Observations> ;
+    dct:format filetype:JSON ;
+    mobilitydcatap:mobilityDataStandard standard:other, <urn:projects:deployEMDS:profiles:ogc-sensorthings-api> ;
+    dct:conformsTo <urn:projects:deployEMDS:profiles:ogc-sensorthings-api> ;
+    dct:rights accessright:PUBLIC ] .
+
+<https://iot.hamburg.de/v1.1/Datastreams(34188)> a dcat:Dataset ;
+  dct:title "Kfz-Aufkommen an Verkehrszählstelle 0405920 im 1-Tag-Intervall"@de ;
+  dct:description "Die Anzahl der von dem Infrarotdetektor erfassten Kfz wird für ein 1-Tag-Intervall aufsummiert."@de ;
+  dcat:keyword "mobility"@en, "traffic"@en, "Hamburg"@en ;
+  mobilitydcatap:mobilityTheme mobilitytheme:traffic-volume ;
+  dct:accrualPeriodicity frequency:DAILY ;
+  dcat:temporalResolution "P1D"^^xsd:duration ;
+  dct:spatial [ a dct:Location ; dct:identifier place:DEU_HAM ],
+    [ a dct:Location ; locn:geometry "POINT(9.991513 53.501023)"^^geo:wktLiteral ] ;
+  dct:created "2025-12-04T12:37:57.178Z"^^xsd:dateTime ;
+  dct:modified "2025-12-04T12:37:57.178Z"^^xsd:dateTime ;
+  dct:publisher :hamburg ;
+  dct:relation <https://iot.hamburg.de/v1.1/Datastreams(34188)/Sensor>,
+    <https://iot.hamburg.de/v1.1/Datastreams(34188)/Thing>,
+    <https://iot.hamburg.de/v1.1/Datastreams(34188)/ObservedProperty> ;
+  dcat:distribution [ a dcat:Distribution ;
+    dcat:accessURL <https://iot.hamburg.de/v1.1/Datastreams(34188)/Observations> ;
+    dct:format filetype:JSON ;
+    mobilitydcatap:mobilityDataStandard standard:other, <urn:projects:deployEMDS:profiles:ogc-sensorthings-api> ;
+    dct:conformsTo <urn:projects:deployEMDS:profiles:ogc-sensorthings-api> ;
+    dct:rights accessright:PUBLIC ] .
+
+<https://iot.hamburg.de/v1.1/Datastreams(31564)> a dcat:Dataset ;
+  dct:title "Kfz-Aufkommen an Verkehrszählstelle 0405921 im 1-Tag-Intervall"@de ;
+  dct:description "Die Anzahl der von dem Infrarotdetektor erfassten Kfz wird für ein 1-Tag-Intervall aufsummiert."@de ;
+  dcat:keyword "mobility"@en, "traffic"@en, "Hamburg"@en ;
+  mobilitydcatap:mobilityTheme mobilitytheme:traffic-volume ;
+  dct:accrualPeriodicity frequency:DAILY ;
+  dcat:temporalResolution "P1D"^^xsd:duration ;
+  dct:spatial [ a dct:Location ; dct:identifier place:DEU_HAM ],
+    [ a dct:Location ; locn:geometry "POINT(9.991362 53.501024)"^^geo:wktLiteral ] ;
+  dct:created "2025-12-04T12:38:28.208Z"^^xsd:dateTime ;
+  dct:modified "2025-12-04T12:38:28.208Z"^^xsd:dateTime ;
+  dct:publisher :hamburg ;
+  dct:relation <https://iot.hamburg.de/v1.1/Datastreams(31564)/Sensor>,
+    <https://iot.hamburg.de/v1.1/Datastreams(31564)/Thing>,
+    <https://iot.hamburg.de/v1.1/Datastreams(31564)/ObservedProperty> ;
+  dcat:distribution [ a dcat:Distribution ;
+    dcat:accessURL <https://iot.hamburg.de/v1.1/Datastreams(31564)/Observations> ;
+    dct:format filetype:JSON ;
+    mobilitydcatap:mobilityDataStandard standard:other, <urn:projects:deployEMDS:profiles:ogc-sensorthings-api> ;
+    dct:conformsTo <urn:projects:deployEMDS:profiles:ogc-sensorthings-api> ;
+    dct:rights accessright:PUBLIC ] .
+
+<https://iot.hamburg.de/v1.1/Datastreams(33670)> a dcat:Dataset ;
+  dct:title "Kfz-Aufkommen an Verkehrszählstelle 0405981 im 1-Tag-Intervall"@de ;
+  dct:description "Die Anzahl der von dem Infrarotdetektor erfassten Kfz wird für ein 1-Tag-Intervall aufsummiert."@de ;
+  dcat:keyword "mobility"@en, "traffic"@en, "Hamburg"@en ;
+  mobilitydcatap:mobilityTheme mobilitytheme:traffic-volume ;
+  dct:accrualPeriodicity frequency:DAILY ;
+  dcat:temporalResolution "P1D"^^xsd:duration ;
+  dct:spatial [ a dct:Location ; dct:identifier place:DEU_HAM ],
+    [ a dct:Location ; locn:geometry "POINT(9.990844 53.500777)"^^geo:wktLiteral ] ;
+  dct:created "2025-12-04T12:44:05.262Z"^^xsd:dateTime ;
+  dct:modified "2025-12-04T12:44:05.262Z"^^xsd:dateTime ;
+  dct:publisher :hamburg ;
+  dct:relation <https://iot.hamburg.de/v1.1/Datastreams(33670)/Sensor>,
+    <https://iot.hamburg.de/v1.1/Datastreams(33670)/Thing>,
+    <https://iot.hamburg.de/v1.1/Datastreams(33670)/ObservedProperty> ;
+  dcat:distribution [ a dcat:Distribution ;
+    dcat:accessURL <https://iot.hamburg.de/v1.1/Datastreams(33670)/Observations> ;
+    dct:format filetype:JSON ;
+    mobilitydcatap:mobilityDataStandard standard:other, <urn:projects:deployEMDS:profiles:ogc-sensorthings-api> ;
+    dct:conformsTo <urn:projects:deployEMDS:profiles:ogc-sensorthings-api> ;
+    dct:rights accessright:PUBLIC ] .
+
+<https://iot.hamburg.de/v1.1/Datastreams(32397)> a dcat:Dataset ;
+  dct:title "Schwerverkehr-Aufkommen an Verkehrszählstelle 0405981 im 1-Tag-Intervall"@de ;
+  dct:description "Die Anzahl der von dem Infrarotdetektor erfassten Schwerverkehrs wird für ein 1-Tag-Intervall aufsummiert."@de ;
+  dcat:keyword "mobility"@en, "traffic"@en, "Hamburg"@en ;
+  mobilitydcatap:mobilityTheme mobilitytheme:traffic-volume ;
+  dct:accrualPeriodicity frequency:DAILY ;
+  dcat:temporalResolution "P1D"^^xsd:duration ;
+  dct:spatial [ a dct:Location ; dct:identifier place:DEU_HAM ],
+    [ a dct:Location ; locn:geometry "POINT(9.990844 53.500777)"^^geo:wktLiteral ] ;
+  dct:created "2025-12-04T12:44:05.262Z"^^xsd:dateTime ;
+  dct:modified "2025-12-04T12:44:05.262Z"^^xsd:dateTime ;
+  dct:publisher :hamburg ;
+  dct:relation <https://iot.hamburg.de/v1.1/Datastreams(32397)/Sensor>,
+    <https://iot.hamburg.de/v1.1/Datastreams(32397)/Thing>,
+    <https://iot.hamburg.de/v1.1/Datastreams(32397)/ObservedProperty> ;
+  dcat:distribution [ a dcat:Distribution ;
+    dcat:accessURL <https://iot.hamburg.de/v1.1/Datastreams(32397)/Observations> ;
+    dct:format filetype:JSON ;
+    mobilitydcatap:mobilityDataStandard standard:other, <urn:projects:deployEMDS:profiles:ogc-sensorthings-api> ;
+    dct:conformsTo <urn:projects:deployEMDS:profiles:ogc-sensorthings-api> ;
+    dct:rights accessright:PUBLIC ] .
+
+<https://iot.hamburg.de/v1.1/Datastreams(30936)> a dcat:Dataset ;
+  dct:title "Kfz-Aufkommen an Verkehrszählstelle 0408931 im 1-Tag-Intervall"@de ;
+  dct:description "Die Anzahl der von dem Infrarotdetektor erfassten Kfz wird für ein 1-Tag-Intervall aufsummiert."@de ;
+  dcat:keyword "mobility"@en, "traffic"@en, "Hamburg"@en ;
+  mobilitydcatap:mobilityTheme mobilitytheme:traffic-volume ;
+  dct:accrualPeriodicity frequency:DAILY ;
+  dcat:temporalResolution "P1D"^^xsd:duration ;
+  dct:spatial [ a dct:Location ; dct:identifier place:DEU_HAM ],
+    [ a dct:Location ; locn:geometry "POINT(9.99823 53.544357)"^^geo:wktLiteral ] ;
+  dct:created "2026-01-13T10:35:56.043Z"^^xsd:dateTime ;
+  dct:modified "2026-01-13T10:35:56.043Z"^^xsd:dateTime ;
+  dct:publisher :hamburg ;
+  dct:relation <https://iot.hamburg.de/v1.1/Datastreams(30936)/Sensor>,
+    <https://iot.hamburg.de/v1.1/Datastreams(30936)/Thing>,
+    <https://iot.hamburg.de/v1.1/Datastreams(30936)/ObservedProperty> ;
+  dcat:distribution [ a dcat:Distribution ;
+    dcat:accessURL <https://iot.hamburg.de/v1.1/Datastreams(30936)/Observations> ;
+    dct:format filetype:JSON ;
+    mobilitydcatap:mobilityDataStandard standard:other, <urn:projects:deployEMDS:profiles:ogc-sensorthings-api> ;
+    dct:conformsTo <urn:projects:deployEMDS:profiles:ogc-sensorthings-api> ;
+    dct:rights accessright:PUBLIC ] .
+
+#################################################################
+# Shared
+#################################################################
+
+:licence-provided-free-of-charge a dct:RightsStatement ;
+  dct:type access:licence-provided-free-of-charge .
+
+# The classes that DCAT-AP's range checks expect the values above to have. The EU authority tables
+# only describe their values as SKOS concepts.
+frequency:1MIN a dct:Frequency .
+frequency:ANNUAL a dct:Frequency .
+frequency:UNKNOWN a dct:Frequency .
+frequency:DAILY a dct:Frequency .
+filetype:JSON a dct:MediaTypeOrExtent .
+filetype:GEOJSON a dct:MediaTypeOrExtent .
+filetype:CSV a dct:MediaTypeOrExtent .
+# DCAT-AP gives dct:accessRights the range dct:RightsStatement and takes its values from this table.
+accessright:PUBLIC a dct:RightsStatement .
+language:ENG a dct:LinguisticSystem .
+language:DEU a dct:LinguisticSystem .
+licence:CC0 a dct:LicenseDocument .
+licence:OGL_3_0 a dct:LicenseDocument .
+# The profiles that the distributions link to: only the class that the range check of dct:conformsTo
+# expects. The hub's profile registry (public/registry/profiles.ttl) describes them.
+:brussels-counting-locations-geojson-profile a dct:Standard .
+:brussels-counting-locations-csv-profile a dct:Standard .
+:brussels-live-traffic-counts-profile a dct:Standard .
+:dft-count-points-profile a dct:Standard .
+:dft-raw-counts-profile a dct:Standard .
+:dft-average-annual-daily-flow-profile a dct:Standard .
+<urn:projects:deployEMDS:profiles:ogc-sensorthings-api> a dct:Standard .
+<https://github.com/KNowledgeOnWebScale/vocabulary-hub> a foaf:Document .
+<https://data.mobility.brussels/traffic/api/counts/> a foaf:Document .
+<https://roadtraffic.dft.gov.uk/about> a foaf:Document .
+<https://roadtraffic.dft.gov.uk/api-documentation> a foaf:Document .

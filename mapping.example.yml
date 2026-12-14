@@ -1,3 +1,4 @@
+# The sources' access URL is a placeholder: point it at a JSON file of travel time predictions.
 prefixes:
   sosa: "http://www.w3.org/ns/sosa/"
   xsd:  "http://www.w3.org/2001/XMLSchema#"
@@ -6,7 +7,7 @@ prefixes:
 mappings:
   travelTimeObservation:
     sources:
-        access: "https://pod.rubendedecker.be/scholar/projects/deployEMDS/input/sample_output.json"
+        access: "https://example.org/deployEMDS/input/sample_output.json"
         contentType: "application/json"
         operationType: read
         type: wot
@@ -38,7 +39,7 @@ mappings:
 
   travelTimeResultBlank:
     sources:
-        access: "https://pod.rubendedecker.be/scholar/projects/deployEMDS/input/sample_output.json"
+        access: "https://example.org/deployEMDS/input/sample_output.json"
         contentType: "application/json"
         operationType: read
         type: wot

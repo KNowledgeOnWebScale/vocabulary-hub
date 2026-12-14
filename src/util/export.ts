@@ -79,10 +79,11 @@ export const handlePipelineExport = (direct: {title: string, accessPoint: string
   } 
 
   // TODO:: quick and dirty fix for managing when to use LDES and when to use DUMP pipeline. Should get this from the profile but not enough time
+  // A dataset whose URL is a file, such as the JSON samples of the test results feed, goes through the dump pipeline.
   for (const pipelineEntry of via) {
     entries.push({  
     name: normalizeString(`conversion_from_${pipelineEntry.dataset.title}_via_${pipelineEntry.pipeline.title}`),
-    pipelineImage: ( pipelineEntry.dataset.accessPoint.startsWith('https://pod.rubendedecker.be/') ? DUMP_PIPELINE_IMAGE : pipelineEntry.pipeline.endpointURL), 
+    pipelineImage: ( isDataFile(pipelineEntry.dataset.accessPoint) ? DUMP_PIPELINE_IMAGE : pipelineEntry.pipeline.endpointURL), 
     source: pipelineEntry.dataset.accessPoint,
     graphStore: graphstoreUrl,
     query: pipelineEntry.pipeline.query
@@ -136,6 +137,15 @@ if (entry.query) {
   }
 
 
+
+/** Whether the URL is that of a data file: its path ends in the extension of a JSON, RDF or CSV file. */
+export const isDataFile = (url: string): boolean => {
+  try {
+    return /\.(json|jsonld|geojson|ttl|nt|nq|trig|n3|rdf|owl|xml|csv)$/i.test(new URL(url).pathname)
+  } catch {
+    return false
+  }
+}
 
 const normalizeString = (s: string) => {
   return s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').replace(/^[^a-z]+/, 'a')

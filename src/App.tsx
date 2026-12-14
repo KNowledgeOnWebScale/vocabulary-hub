@@ -1,143 +1,292 @@
-import { useEffect, useState } from 'react';
-import { Database, GitBranch, Shapes, BookOpen, Network, Workflow } from 'lucide-react';
-import { DataPortalPage } from './components/DataPortalPage';
-import { AlignmentPipelinesPage } from './components/AlignmentPipelinesPage';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Database, GitBranch, Shapes, BookOpen, House, Workflow } from 'lucide-react';
+import { CatalogsPage } from './components/CatalogsPage';
+import { SemanticAlignmentsPage } from './components/SemanticAlignmentsPage';
 import { ShapeRegistryPage } from './components/ShapeRegistryPage';
 import { DocumentationPage } from './components/DocumentationPage';
-import { mockShapes, mockPipelines } from './util/mock';
-import type { CompactObject, Dataset, Feed, Pipeline, Profile } from './util/types';
-import { loadDcatApMembers, loadPipelineMembers } from './util/load';
-import { getFeed } from './util/util';
-import { RdfPortalPage } from './components/RdfPortalPage';
-import { DcatApClient, getDatasetObject } from './util/DcatApLoader';
+import { HomePage } from './components/HomePage';
+import CatalogFileDrop from './components/CatalogFileDrop';
+import type { CatalogSourceInput, Dataset, Feed, LoadedCatalogSource, Profile } from './util/types';
+import { DATA_ASSET_REGISTRY_URL, loadCatalogSource, pendingCatalogSource } from './util/catalogSources';
+import { mergeDatasets, uniqueById } from './util/datasetNormalization';
+import { withRegistryProfileLinks } from './util/registryProfileLinks';
+import {
+  forgetCatalogSource,
+  readRememberedSources,
+  rememberCatalogSource,
+  rememberedSourceInput,
+  rememberVisibility,
+} from './util/catalogSourceStore';
+import {
+  INITIAL_REGISTRY_STATE,
+  loadAlignmentRegistry,
+  prepareAlignmentEdit,
+  prepareBrowserAddition,
+  registryPipelines,
+  saveBrowserAdditions,
+  type NewAlignment,
+} from './util/alignmentRegistry';
+import {
+  INITIAL_PROFILE_REGISTRY_STATE,
+  loadProfileRegistry,
+  prepareProfileAddition,
+  prepareProfileEdit,
+  registryProfiles,
+  saveProfileAdditions,
+  type NewProfile,
+} from './util/profileRegistry';
 
-type Page = 'data-portal' | /*'mapping-pipelines' |*/ 'rdf-portal' | 'alignment-pipelines' | 'shape-registry' | 'documentation';
+type Page = 'home' | 'catalogs' | 'dataset-profiles' | /*'mapping-pipelines' |*/ 'semantic-alignments' | 'documentation';
 
-const dcatApFeedUrl = "https://pod.rubendedecker.be/scholar/projects/deployEMDS/feeds/dcat-ap-feed"
-const pipelineFeedUrl = "https://pod.rubendedecker.be/scholar/projects/deployEMDS/feeds/pipelines-feed"
+/**
+ * Puts a loaded source where its loading placeholder, or an earlier load of
+ * the same source, was. A reload keeps the source's visibility, and so does a
+ * load that replaces its placeholder.
+ */
+function placeCatalogSource(sources: Feed[], pendingId: string, source: Feed): Feed[] {
+  const index = sources.findIndex(feed => feed.id === pendingId || feed.id === source.id)
+  const existing = sources.find(feed => feed.id === source.id) ?? sources.find(feed => feed.id === pendingId)
+  // The entry stands for every remembered source it replaces, so that removing it forgets them all.
+  const sourceKeys = [...new Set([...(existing?.sourceKeys ?? []), ...(source.sourceKeys ?? [])])]
+  const placed = existing ? { ...source, active: existing.active, sourceKeys: sourceKeys.length ? sourceKeys : undefined } : source
+  const rest = sources.filter(feed => feed.id !== pendingId && feed.id !== source.id)
+  if (index === -1) return [...rest, placed]
+  return [...rest.slice(0, index), placed, ...rest.slice(index)]
+}
 
+/**
+ * Where a catalog source comes from: the data asset registry, which the hub always loads and does not
+ * remember; a user who adds it, which the browser remembers; or the browser, which remembered it.
+ */
+type CatalogSourceOrigin = { kind: 'built-in' } | { kind: 'added' } | { kind: 'remembered'; active: boolean }
+
+/** The list with the item that has the same ID replaced by the given one, or the given one appended. */
+function replaceById<T extends { id: string }>(items: T[], item: T): T[] {
+  return items.some(existing => existing.id === item.id)
+    ? items.map(existing => (existing.id === item.id ? item : existing))
+    : [...items, item]
+}
 
 export default function App() {
-  const [currentPage, setCurrentPage] = useState<Page>('documentation');
+  const [currentPage, setCurrentPage] = useState<Page>('home');
 
+  // The profiles that the loaded catalogs describe.
   const [profiles, setProfiles] = useState<Profile[]>([])
 
+  const [profileRegistry, setProfileRegistry] = useState(INITIAL_PROFILE_REGISTRY_STATE)
+  // The profiles the hub knows: the profile registry's, then the catalogs'. When the registry
+  // describes a profile that a catalog describes too, the hub shows the registry's description.
+  const knownProfiles = useMemo(
+    () => uniqueById([...registryProfiles(profileRegistry), ...profiles]),
+    [profileRegistry, profiles]
+  )
+
   const [selectedProfileId, setSelectedProfileId] = useState<string | null>(null);
-  
-  const [pipelineFeeds, setPipelineFeeds] = useState<Feed[]>([])
-  const [pipelines, setPipelines] = useState<Pipeline[]>([]); 
+
+  const [registry, setRegistry] = useState(INITIAL_REGISTRY_STATE)
+  const pipelines = useMemo(() => registryPipelines(registry), [registry])
 
   const [dcatApFeeds, setDcatApFeeds] = useState<Feed[]>([])
-  
+
   const [datasets, setDatasets] = useState<Dataset[]>([]);
-  const [rdfDatasets, setRdfDatasets] = useState<Dataset[]>([]);
+  // The data space assets that other sources offer too get the profile links of the data asset registry.
+  const shownDatasets = useMemo(
+    () => withRegistryProfileLinks(datasets, new Set(dcatApFeeds.filter(feed => feed.url === DATA_ASSET_REGISTRY_URL).map(feed => feed.id))),
+    [datasets, dcatApFeeds]
+  )
 
   useEffect(() => {
-    async function runInit() {
-      await loadPipelineFeeds()
-      await loadAndSetDcatApFeedAndDatasets(dcatApFeedUrl)
+    // The data asset registry (a snapshot of the KCONG federated catalogue) is listed as a catalog source;
+    // users add their own catalogs on the Catalogs page, and this browser remembers them.
+    // The alignment and profile registries are: their file, plus what was added or edited in this browser.
+    addCatalogSource({ type: 'dcat', url: DATA_ASSET_REGISTRY_URL }, { kind: 'built-in' })
+    for (const remembered of readRememberedSources()) {
+      const input = rememberedSourceInput(remembered)
+      if (input) {
+        addCatalogSource(input, { kind: 'remembered', active: remembered.active })
+      } else if (remembered.source.type === 'dataspace') {
+        // The API key is never stored: the source waits for it in the list.
+        const pending = pendingCatalogSource({ type: 'dataspace', settings: remembered.source.settings, apiKey: '' })
+        const waiting: Feed = { ...pending, loading: false, needsApiKey: true, sourceKeys: [remembered.key], active: remembered.active }
+        setDcatApFeeds(prev => placeCatalogSource(prev, waiting.id, waiting))
+      }
     }
-
-    runInit()
+    loadAlignmentRegistry().then(setRegistry)
+    loadProfileRegistry().then(setProfileRegistry)
     return () => {
       // connection.disconnect();
     };
   }, []);
 
-  const loadAndSetDcatApFeedAndDatasets = async (feedUrl: string) => {
-    console.log('Updating feed and loading datasets of', feedUrl)
-    const updatedDatasets = datasets.slice()
-    const datasetIds = updatedDatasets.map(d => d.id)
-    const datasetFeed = await getFeed(feedUrl)
-      if (datasetFeed){ 
-        // todo: fix loading screen showing here
-        datasetFeed.loading = false;
-        let newDatasets: Dataset[] = []
-        let newProfiles: Profile[] = []
-        for await (const loadedDataset of loadDcatApMembers(datasetFeed)) {
-          const matchingDatasetIndex = datasetIds.indexOf(loadedDataset.id)
-          if (matchingDatasetIndex !== -1) {
-            let matchingDataset = updatedDatasets[matchingDatasetIndex]
-            if (matchingDataset.distribution) {
-              matchingDataset.distribution.concat(loadedDataset.distribution)
-            } else {
-              matchingDataset.distribution = loadedDataset.distribution
-            }
-            updatedDatasets[matchingDatasetIndex] = matchingDataset
-          } else {
-            newDatasets = newDatasets.concat([loadedDataset])
-            if (loadedDataset.conformsTo) { 
-              newProfiles = newProfiles.concat([loadedDataset.conformsTo as Profile]) 
-            }
-          }
-        }
-        // setDcatApFeeds(dcatApFeeds.concat([datasetFeed]))
-        setDcatApFeeds(dcatApFeeds.concat([datasetFeed]).filter(
-          (item, index, self) =>
-            index === self.findIndex((t) => t.id === item.id)
-        ))
-        console.log('TESTEST', updatedDatasets.map(d => d.distribution), newDatasets.map(d => d.distribution))
-        setDatasets(updatedDatasets.concat(newDatasets).filter(
-          (item, index, self) =>
-            index === self.findIndex((t) => t.id === item.id)
-        ))
-        setProfiles(profiles.concat(newProfiles).filter(
-          (item, index, self) =>
-            index === self.findIndex((t) => t.id === item.id)
-        ))
-      }
+  /**
+   * The loads that are running, by the ID of their placeholder, with the ID their source is listed
+   * under (the placeholder's, until the load reports its source), so that removing a source stops its load.
+   */
+  const runningLoads = useRef(new Map<string, { controller: AbortController; listedId: string }>())
+
+  /**
+   * Loads a catalog source of any type, showing a placeholder while it loads and the error if it fails.
+   * Sources that report progress (DCAT-AP feeds) show their datasets while they load. Sources that users
+   * add are remembered in this browser, under the ID of their placeholder, and loaded again on their next visit.
+   */
+  const addCatalogSource = async (input: CatalogSourceInput, origin: CatalogSourceOrigin = { kind: 'added' }) => {
+    const pending = pendingCatalogSource(input)
+    const sourceKey = origin.kind === 'built-in' || (input.type === 'dcat' && input.url === DATA_ASSET_REGISTRY_URL) ? undefined : pending.id
+    const sourceKeys = sourceKey ? [sourceKey] : undefined
+    const placeholder: Feed = { ...pending, sourceKeys, active: origin.kind === 'remembered' ? origin.active : true }
+    // Why the browser could not remember the source, if it could not.
+    let rememberNote: string | undefined
+    // Adding a source again while it loads restarts its load, in the same place in the list.
+    const previous = runningLoads.current.get(pending.id)
+    previous?.controller.abort()
+    const load = { controller: new AbortController(), listedId: pending.id }
+    runningLoads.current.set(pending.id, load)
+    setDcatApFeeds(prev => placeCatalogSource(prev, previous?.listedId ?? pending.id, placeholder))
+
+    if (origin.kind === 'added' && sourceKey) {
+      rememberCatalogSource(sourceKey, input).then(note => {
+        if (!note || load.controller.signal.aborted) return
+        rememberNote = note
+        setDcatApFeeds(prev => prev.map(feed => (feed.id === load.listedId ? { ...feed, rememberNote: note } : feed)))
+      })
+    }
+
+    const show = ({ source, datasets: loadedDatasets, profiles: loadedProfiles }: LoadedCatalogSource, loading: boolean) => {
+      if (load.controller.signal.aborted) return
+      const listedId = load.listedId
+      load.listedId = source.id
+      // What a load shows replaces the source's datasets: those it showed before (a feed's progress shows all datasets
+      // read so far), and those of an earlier load of the same source, such as a feed added again with another member limit.
+      setDcatApFeeds(prev => placeCatalogSource(prev, listedId, { ...source, loading, sourceKeys, rememberNote }))
+      setDatasets(prev => mergeDatasets(prev.filter(dataset => dataset.feedId !== source.id), loadedDatasets))
+      setProfiles(prev => uniqueById(prev.concat(loadedProfiles)))
+    }
+
+    try {
+      const loaded = await loadCatalogSource(input, {
+        signal: load.controller.signal,
+        onProgress: partial => show(partial, true),
+      })
+      show(loaded, false)
+    } catch (error) {
+      if (load.controller.signal.aborted) return
+      console.error('Could not load catalog source', input.type, error)
+      // rdf-dereference ends its HTTP errors with a colon and the (often empty) response body.
+      const message = (error instanceof Error ? error.message : String(error)).trim().replace(/:$/, '')
+      // A feed that fails part-way keeps the datasets it showed, with the error. A data space source can
+      // be loaded again with its API key, which may be what was wrong.
+      setDcatApFeeds(prev => prev.map(feed =>
+        feed.id === load.listedId ? { ...feed, loading: false, error: message, needsApiKey: input.type === 'dataspace' } : feed
+      ))
+    } finally {
+      if (runningLoads.current.get(pending.id) === load) runningLoads.current.delete(pending.id)
+    }
   }
 
-  const loadPipelineFeeds = async () => {
-     const pipelineFeed = await getFeed(pipelineFeedUrl)
-      if (pipelineFeed) {
-        setPipelineFeeds(pipelineFeeds.concat(pipelineFeed))
-        let newPipelines : Pipeline[] = []
-        for await (const pipeline of loadPipelineMembers(pipelineFeed)) {
-          newPipelines = newPipelines.concat(pipeline)
-        }
-        setPipelines(pipelines.concat(newPipelines).filter(
-          (item, index, self) =>
-            index === self.findIndex((t) => t.id === item.id)
-        ))
-      }
+  /** Adds each RDF file dropped onto the hub as a catalog source, and shows the Catalogs page, where it loads. */
+  const addCatalogFiles = (files: File[]) => {
+    for (const file of files) addCatalogSource({ type: 'dcat-file', file })
+    setCurrentPage('catalogs')
   }
 
-  console.log('feeds', dcatApFeeds)
-  console.log('datasets', datasets)
-  console.log('pipelines', pipelines)
-  console.log('profiles', profiles)
+  /** Loads a data space source that waits for its API key: a remembered one, or one whose load failed. */
+  const loadWithApiKey = (id: string, apiKey: string) => {
+    const feed = dcatApFeeds.find(source => source.id === id)
+    if (!feed?.dataspace) return
+    addCatalogSource({ type: 'dataspace', settings: feed.dataspace, apiKey }, { kind: 'remembered', active: feed.active })
+  }
 
-  const handleAddPipeline = (pipeline: Pipeline) => {
-    setPipelines(pipelines.concat([pipeline]))
+  const onRemoveCatalog = (id: string) => {
+    // A removed source is forgotten too.
+    const removed = dcatApFeeds.find(feed => feed.id === id)
+    for (const key of removed?.sourceKeys ?? []) forgetCatalogSource(key)
+    // Removing a source that is still loading stops its load.
+    for (const [pendingId, load] of runningLoads.current) {
+      if (load.listedId !== id) continue
+      load.controller.abort()
+      runningLoads.current.delete(pendingId)
+    }
+    setDcatApFeeds(prev => prev.filter(feed => feed.id !== id))
+    setDatasets(prev => prev.filter(dataset => dataset.feedId !== id))
+  }
 
-    // todo:: persist changes on solid pod?
+  /** Checks a new pipeline and keeps it in this browser. Throws an Error that says what to fix. */
+  const handleAddAlignment = async (input: NewAlignment) => {
+    if (registry.status === 'loading') throw new Error('The registry is still loading. Try again in a moment.')
+    const { addition, pipeline } = await prepareBrowserAddition(input)
+    setRegistry(prev => {
+      const browserAdditions = [...prev.browserAdditions, addition]
+      saveBrowserAdditions(browserAdditions)
+      return { ...prev, browserAdditions, browserPipelines: [...prev.browserPipelines, pipeline] }
+    })
   };
 
-  const handleTogglePipeline = (id: string) => {
-    setPipelines(pipelines.map(pipeline => 
-      pipeline.id === id ? { ...pipeline, active: !pipeline.active } : pipeline
-    ));
+  /**
+   * Checks an edit of a registry pipeline and keeps it in this browser, in place of the pipeline's
+   * earlier edit, if any. Throws an Error that says what to fix.
+   */
+  const handleEditAlignment = async (id: string, input: NewAlignment) => {
+    if (registry.status === 'loading') throw new Error('The registry is still loading. Try again in a moment.')
+    const { addition, pipeline } = await prepareAlignmentEdit(registry, id, input)
+    setRegistry(prev => {
+      const browserAdditions = replaceById(prev.browserAdditions, addition)
+      saveBrowserAdditions(browserAdditions)
+      return { ...prev, browserAdditions, browserPipelines: replaceById(prev.browserPipelines, pipeline) }
+    })
   };
 
-  const handleRemovePipeline = (id: string) => {
-    setPipelines(pipelines.filter(pipeline => pipeline.id !== id));
+  /** Removes a pipeline that was added in this browser, or discards the edits of one that was edited in it. */
+  const handleRemoveAlignment = (id: string) => {
+    setRegistry(prev => {
+      const browserAdditions = prev.browserAdditions.filter(addition => addition.id !== id)
+      saveBrowserAdditions(browserAdditions)
+      return { ...prev, browserAdditions, browserPipelines: prev.browserPipelines.filter(pipeline => pipeline.id !== id) }
+    })
+  };
+
+  /** Checks a new dataset profile and keeps it in this browser. Throws an Error that says what to fix. */
+  const handleAddProfile = async (input: NewProfile) => {
+    if (profileRegistry.status === 'loading') throw new Error('The registry is still loading. Try again in a moment.')
+    const { addition, profile } = await prepareProfileAddition(input, knownProfiles)
+    setProfileRegistry(prev => {
+      const browserAdditions = [...prev.browserAdditions, addition]
+      saveProfileAdditions(browserAdditions)
+      return { ...prev, browserAdditions, browserProfiles: [...prev.browserProfiles, profile] }
+    })
+  };
+
+  /**
+   * Checks an edit of a registry profile and keeps it in this browser, in place of the profile's
+   * earlier edit, if any. Throws an Error that says what to fix.
+   */
+  const handleEditProfile = async (id: string, input: NewProfile) => {
+    if (profileRegistry.status === 'loading') throw new Error('The registry is still loading. Try again in a moment.')
+    const { addition, profile } = await prepareProfileEdit(profileRegistry, id, input)
+    setProfileRegistry(prev => {
+      const browserAdditions = replaceById(prev.browserAdditions, addition)
+      saveProfileAdditions(browserAdditions)
+      return { ...prev, browserAdditions, browserProfiles: replaceById(prev.browserProfiles, profile) }
+    })
+  };
+
+  /** Removes a dataset profile that was added in this browser, or discards the edits of one that was edited in it. */
+  const handleRemoveProfile = (id: string) => {
+    setProfileRegistry(prev => {
+      const browserAdditions = prev.browserAdditions.filter(addition => addition.id !== id)
+      saveProfileAdditions(browserAdditions)
+      return { ...prev, browserAdditions, browserProfiles: prev.browserProfiles.filter(profile => profile.id !== id) }
+    })
   };
 
   const handleNavigateToShape = (shapeId: string) => {
     setSelectedProfileId(shapeId);
-    setCurrentPage('shape-registry');
+    setCurrentPage('dataset-profiles');
   };
 
   const onToggleDatasetFeed = (id : string) => {
-    console.log('toggling', id)
-    setDcatApFeeds(dcatApFeeds.map(feed => 
-      feed.id === id ? { ...feed, active: !feed.active } : feed
-    ));
-  }
-
-  const onTogglePipelineFeed = (id : string) => {
-    setPipelineFeeds(pipelineFeeds.map(feed => 
+    const toggled = dcatApFeeds.find(feed => feed.id === id)
+    for (const key of toggled?.sourceKeys ?? []) rememberVisibility(key, !toggled!.active)
+    setDcatApFeeds(prev => prev.map(feed =>
       feed.id === id ? { ...feed, active: !feed.active } : feed
     ));
   }
@@ -157,80 +306,23 @@ export default function App() {
 
   }
 
-  const onFeedUpdate = (url: string) => {
-    loadAndSetDcatApFeedAndDatasets(url)
-  }
-  
-  const onAddFeed = async (url: string) => {
-    loadAndSetDcatApFeedAndDatasets(url)
-    // // const feed = await getFeed(url)
-    // // console.log('onAddFeed', feed)
-    // // if (feed) setDcatApFeeds(dcatApFeeds.concat([feed]))
-
-    // let oldFeeds: Feed[] = dcatApFeeds;
-
-    // const client = new DcatApClient({
-    //   preferLang: ["nl", "en", "fr"],
-    //   maxPages: 100,               // safety limit
-    //   maxDescribeDepth: 5
-    // });
-    
-    // const members = []; // collect dataset entries (optionally)
-
-    // let feed = await getFeed(url);
-    // if (!feed) {
-    //   console.error(`No feed found at ${url}`)
-    //   return 
-    // }
-    // feed.loading = true;
-    // setDcatApFeeds(oldFeeds.concat([feed]))
-    
-    // for await (const item of client.iterDatasets(url)) {
-    //   // Each item corresponds to one dataset “member” found on some page
-    //   console.log("Page:", item.pageUrl);
-    //   console.log("Dataset IRI:", item.dataset.id);
-    //   // printDcatEntry(item)
-    //   // console.log(JSON.stringify(item, null, 2))
-      
-    //   // Inspect distributions (access/download URLs + mediatype/format)
-      
-    //   // set the dataset feed link
-    //   console.log('ITEM', item)
-    //   console.log('test',item.dataset.endpointURL, item.distributions?.length, !item.dataset.endpointURL && item.distributions?.length, item.distributions.map(e => e.accessURL || e.downloadURL).flat())
-    //   item.dataset.feed = feed.id;
-    //   if (!item.dataset.endpointURL?.length && item.distributions?.length) {
-    //     item.dataset.endpointURL = item.distributions.map(e => e.accessURL || e.downloadURL).flat();
-    //   }
-      
-    //   members.push(item.dataset);
-    // }
-    // console.log("Total members found:", members.length);
-    
-    // const updatedDatasets = datasets.concat(members.map(m => getDatasetObject(m)).filter(d => !!d))
-    // setDatasets(updatedDatasets.filter((value, index, self) => {
-    //   return self.findIndex(e => e.id === value.id) === index;
-    // }));
-    // // onSetDcatApFeedLoadingStatus(feed.id, false);
-    // feed.loading = false;
-    // setDcatApFeeds(oldFeeds.concat([feed]))
-
-  }
-  
   return (
     <div className="min-h-screen bg-gray-50">
       <header className="bg-white border-b border-gray-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between py-6">
             <div>
-              <h1 className="text-gray-900">Data Management Portal</h1>
+              <h1 className="text-3xl font-semibold tracking-tight text-gray-900">Semantic Assets Hub</h1>
               <p className="text-gray-600 mt-2">
-                {currentPage === 'rdf-portal' 
-                  ? 'Manage your data catalog feeds and browse available datasets'
-                  : currentPage === 'alignment-pipelines'
-                  ? 'Manage alignment pipelines and browse configurations'
-                  : currentPage === 'shape-registry'
-                  ? 'Browse SHACL shapes and view their usage across datasets and pipelines'
-                  : 'Documentation and guides for using the Data Management Portal'}
+                {currentPage === 'home'
+                  ? 'A hub for managing data interoperability across (data space) data assets via semantic technologies'
+                  : currentPage === 'catalogs'
+                  ? 'Manage the DCAT catalog sources known to the hub and search their datasets'
+                  : currentPage === 'semantic-alignments'
+                  ? 'Define alignment pipelines between dataset profiles and browse the alignment registry'
+                  : currentPage === 'dataset-profiles'
+                  ? 'Define dataset profiles and browse them with the datasets and pipelines that use them'
+                  : 'Documentation and guides for using the Semantic Assets Hub'}
               </p>
             </div>
           </div>
@@ -238,15 +330,40 @@ export default function App() {
           <nav className="overflow-x-auto">
             <div className="flex gap-1 -mb-px min-w-max sm:min-w-0">
               <button
-                onClick={() => setCurrentPage('data-portal')}
+                onClick={() => setCurrentPage('home')}
                 className={`flex items-center gap-2 px-2 sm:px-4 py-3 border-b-2 transition-colors whitespace-nowrap text-sm sm:text-base ${
-                  currentPage === 'data-portal'
+                  currentPage === 'home'
+                    ? 'border-blue-600 text-blue-600'
+                    : 'border-transparent text-gray-600 hover:text-gray-900 hover:border-gray-300'
+                }`}
+              >
+                <House className="w-4 h-4" />
+                Home
+              </button>
+              <button
+                onClick={() => setCurrentPage('catalogs')}
+                className={`flex items-center gap-2 px-2 sm:px-4 py-3 border-b-2 transition-colors whitespace-nowrap text-sm sm:text-base ${
+                  currentPage === 'catalogs'
                     ? 'border-blue-600 text-blue-600'
                     : 'border-transparent text-gray-600 hover:text-gray-900 hover:border-gray-300'
                 }`}
               >
                 <Database className="w-4 h-4" />
-                Data Portal
+                Catalogs
+              </button>
+              <button
+                onClick={() => {
+                  setCurrentPage('dataset-profiles');
+                  setSelectedProfileId(null);
+                }}
+                className={`flex items-center gap-2 px-2 sm:px-4 py-3 border-b-2 transition-colors whitespace-nowrap text-sm sm:text-base ${
+                  currentPage === 'dataset-profiles'
+                    ? 'border-blue-600 text-blue-600'
+                    : 'border-transparent text-gray-600 hover:text-gray-900 hover:border-gray-300'
+                }`}
+              >
+                <Shapes className="w-4 h-4" />
+                Dataset Profiles
               </button>
               {/* <button
                 onClick={() => setCurrentPage('mapping-pipelines')}
@@ -260,40 +377,15 @@ export default function App() {
                 Mapping Pipelines
               </button> */}
               <button
-                onClick={() => setCurrentPage('rdf-portal')}
+                onClick={() => setCurrentPage('semantic-alignments')}
                 className={`flex items-center gap-2 px-2 sm:px-4 py-3 border-b-2 transition-colors whitespace-nowrap text-sm sm:text-base ${
-                  currentPage === 'rdf-portal'
-                    ? 'border-blue-600 text-blue-600'
-                    : 'border-transparent text-gray-600 hover:text-gray-900 hover:border-gray-300'
-                }`}
-              >
-                <Network className="w-4 h-4" />
-                RDF Portal
-              </button>
-              <button
-                onClick={() => setCurrentPage('alignment-pipelines')}
-                className={`flex items-center gap-2 px-2 sm:px-4 py-3 border-b-2 transition-colors whitespace-nowrap text-sm sm:text-base ${
-                  currentPage === 'alignment-pipelines'
+                  currentPage === 'semantic-alignments'
                     ? 'border-blue-600 text-blue-600'
                     : 'border-transparent text-gray-600 hover:text-gray-900 hover:border-gray-300'
                 }`}
               >
                 <GitBranch className="w-4 h-4" />
-                Alignment Pipelines
-              </button>
-              <button
-                onClick={() => {
-                  setCurrentPage('shape-registry');
-                  setSelectedProfileId(null);
-                }}
-                className={`flex items-center gap-2 px-2 sm:px-4 py-3 border-b-2 transition-colors whitespace-nowrap text-sm sm:text-base ${
-                  currentPage === 'shape-registry'
-                    ? 'border-blue-600 text-blue-600'
-                    : 'border-transparent text-gray-600 hover:text-gray-900 hover:border-gray-300'
-                }`}
-              >
-                <Shapes className="w-4 h-4" />
-                Dataset Profile Registry
+                Semantic Alignments
               </button>
               <button
                 onClick={() => setCurrentPage('documentation')}
@@ -312,17 +404,31 @@ export default function App() {
       </header>
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {currentPage === 'data-portal' ? (
-          <DataPortalPage 
-            datasets={datasets}
+        {currentPage === 'home' ? (
+          <HomePage
             feeds={dcatApFeeds}
-            pipelines={pipelines} 
-            profiles={profiles}
+            datasets={shownDatasets}
+            profiles={knownProfiles}
+            pipelines={pipelines}
+            profileRegistryStatus={profileRegistry.status}
+            alignmentRegistryStatus={registry.status}
+            onNavigate={page => {
+              if (page === 'dataset-profiles') setSelectedProfileId(null)
+              setCurrentPage(page)
+            }}
+          />
+        ) : currentPage === 'catalogs' ? (
+          <CatalogsPage 
+            datasets={shownDatasets}
+            feeds={dcatApFeeds}
+            pipelines={pipelines}
+            profiles={knownProfiles}
             // shapes={shapes}
             onNavigateToProfile={handleNavigateToShape}
             onToggleDatasetFeed={onToggleDatasetFeed}
-            onAddFeed={onAddFeed}
-            onFeedUpdate={onFeedUpdate}
+            onAddCatalog={input => addCatalogSource(input)}
+            onLoadWithApiKey={loadWithApiKey}
+            onRemoveCatalog={onRemoveCatalog}
             // onSetDcatApFeedLoadingStatus={onSetDcatApFeedLoadingStatus}
           />
         // ) : currentPage === 'mapping-pipelines' ? (
@@ -336,42 +442,34 @@ export default function App() {
         //     onNavigateToProfile={handleNavigateToShape}
         //     onTogglePipelineFeed={onTogglePipelineFeed}
         //   />
-        ) : currentPage === 'rdf-portal' ? (
-          <RdfPortalPage 
-            datasets={datasets}
-            feeds={dcatApFeeds}
-            pipelines={pipelines} 
-            profiles={profiles}
-            // shapes={shapes}
-            onNavigateToProfile={handleNavigateToShape}
-            onToggleDatasetFeed={onToggleDatasetFeed}
-            // onAddFeed={onAddFeed}
-            // onAddAlignment={onAddAlignment}
-            // onAddMapping={onAddMapping}
-          />
-        ) : currentPage === 'alignment-pipelines' ? (
-          <AlignmentPipelinesPage
-            feeds={pipelineFeeds} 
+        ) : currentPage === 'semantic-alignments' ? (
+          <SemanticAlignmentsPage
+            registry={registry}
             pipelines={pipelines}
-            profiles={profiles}
-            onAddPipeline={handleAddPipeline}
-            onTogglePipeline={handleTogglePipeline}
-            onRemovePipeline={handleRemovePipeline}
+            profiles={knownProfiles}
+            onAddAlignment={handleAddAlignment}
+            onEditAlignment={handleEditAlignment}
+            onRemoveAlignment={handleRemoveAlignment}
             onNavigateToProfile={handleNavigateToShape}
-            onTogglePipelineFeed={onTogglePipelineFeed}
           />
-        ) : currentPage === 'shape-registry' ? (
-          <ShapeRegistryPage 
-            profiles={profiles}
-            datasets={datasets}
+        ) : currentPage === 'dataset-profiles' ? (
+          <ShapeRegistryPage
+            profiles={knownProfiles}
+            datasets={shownDatasets}
             pipelines={pipelines}
+            registry={profileRegistry}
             selectedProfileId={selectedProfileId}
+            onAddProfile={handleAddProfile}
+            onEditProfile={handleEditProfile}
+            onRemoveProfile={handleRemoveProfile}
             onClearSelection={() => setSelectedProfileId(null)}
           />
         ) : (
           <DocumentationPage />
         )}
       </main>
+
+      <CatalogFileDrop onFiles={addCatalogFiles} />
     </div>
   );
 }
