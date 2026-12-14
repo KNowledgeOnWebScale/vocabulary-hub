@@ -1,0 +1,27 @@
+{
+  "@context": "http://www.w3.org/ns/csvw",
+  "url": "https://data.mobility.brussels/traffic/api/counts/?request=devices&outputFormat=csv",
+  "dc:title": "Brussels Mobility traffic counts: counting locations (CSV)",
+  "dc:description": "The counting locations (traverses) of Brussels Mobility as CSV: a row per traverse, with its description, orientation, number of lanes, location in WGS 84 and in Belgian Lambert 72, and up to six lane detectors. Field definitions from the API's page (https://data.mobility.brussels/traffic/api/counts/); types and values checked against its answer on 2026-12-05. A row ends after its last lane detector, so rows with fewer than six detectors have fewer cells than the header. Two traverses have no location and three no orientation: those cells are empty.",
+  "tableSchema": {
+    "columns": [
+      { "name": "traverse_name", "titles": "Traverse_name", "datatype": "string", "required": true, "dc:description": "The traverse's name, such as ARL_103: the key of its counts in the live counts." },
+      { "name": "descr_nl", "titles": "Description (nl)", "datatype": "string", "dc:description": "Description of the counting location, in Dutch." },
+      { "name": "descr_fr", "titles": "Description (fr)", "datatype": "string", "dc:description": "Description of the counting location, in French." },
+      { "name": "descr_en", "titles": "Description (en)", "datatype": "string", "dc:description": "Description of the counting location, in English." },
+      { "name": "orientation", "titles": "Orientation", "datatype": { "base": "decimal", "minimum": "0" }, "dc:description": "The direction of the traffic, in degrees clockwise: traffic towards the south has 0, and 360 is a full circle." },
+      { "name": "number_of_lanes", "titles": "Number of lanes", "datatype": { "base": "integer", "minimum": "1" }, "required": true, "dc:description": "The number of lanes the traverse covers." },
+      { "name": "lon_wgs84", "titles": "Lon (WGS 84)", "datatype": { "base": "decimal", "minimum": "-180", "maximum": "180" }, "dc:description": "Longitude in WGS 84 (EPSG:4326)." },
+      { "name": "lat_wgs84", "titles": "Lat (WGS 84)", "datatype": { "base": "decimal", "minimum": "-90", "maximum": "90" }, "dc:description": "Latitude in WGS 84 (EPSG:4326)." },
+      { "name": "x_lb72", "titles": "X (Lb72)", "datatype": "decimal", "dc:description": "X in Belgian Lambert 72 (EPSG:31370), in metres." },
+      { "name": "y_lb72", "titles": "Y (Lb72)", "datatype": "decimal", "dc:description": "Y in Belgian Lambert 72 (EPSG:31370), in metres." },
+      { "name": "detector_1", "titles": "Detector 1", "datatype": "string", "required": true, "dc:description": "The name of the traverse's first lane detector, such as ARL_103_1." },
+      { "name": "detector_2", "titles": "Detector 2", "datatype": "string", "dc:description": "The name of the second lane detector, if any." },
+      { "name": "detector_3", "titles": "Detector 3", "datatype": "string", "dc:description": "The name of the third lane detector, if any." },
+      { "name": "detector_4", "titles": "Detector 4", "datatype": "string", "dc:description": "The name of the fourth lane detector, if any." },
+      { "name": "detector_5", "titles": "Detector 5", "datatype": "string", "dc:description": "The name of the fifth lane detector, if any." },
+      { "name": "detector_6", "titles": "Detector 6", "datatype": "string", "dc:description": "The name of the sixth lane detector, if any." }
+    ],
+    "primaryKey": "traverse_name"
+  }
+}

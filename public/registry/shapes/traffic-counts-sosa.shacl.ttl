@@ -1,0 +1,243 @@
+# Traffic counts in SOSA/SSN: SHACL shapes of the profile <https://w3id.org/deployemds/traffic-counts>
+# (see ../profiles.ttl). SHACL Core only. The terms and code lists are in ../vocabularies/traffic-counts.ttl,
+# and ../examples/traffic-counts-sosa.example.ttl conforms to these shapes.
+#
+# The pattern, from the map marker down to one value:
+#   location (sosa:FeatureOfInterest, with geometry and an EU place as its city)
+#     <- dct:isPartOf - station (sosa:FeatureOfInterest: the traffic at the location in one direction)
+#       <- sosa:hasFeatureOfInterest - series (ssn-ext:ObservationCollection: one property, unit and interval length)
+#         - ssn-ext:hasMember -> observation (sosa:Observation: one value for one interval)
+#           - sosa:phenomenonTime -> interval (time:Interval, shared by all observations of the same span)
+#
+# Interval IRIs have one canonical form, so that applications can compute them and look them up:
+#   https://w3id.org/deployemds/traffic-counts/interval/<begin>/<duration>
+# with the begin in UTC ("Z", no fractional seconds) and the duration in XSD canonical form (PT1H, never
+# PT60M; PT15M; P1D). The begin and duration in the IRI must equal the interval's time:hasBeginning and
+# time:hasXSDDuration, and a series' tc:aggregationDuration must equal the durations of its observations'
+# intervals: SHACL Core can't compare these, so the pipelines that mint them must keep them equal.
+#
+# Not having an observation for an interval means there is no data for it; a gap is never written as 0.
+
+@prefix tcsh:    <https://w3id.org/deployemds/traffic-counts/shapes#> .
+@prefix tc:      <https://w3id.org/deployemds/traffic-counts#> .
+@prefix sosa:    <http://www.w3.org/ns/sosa/> .
+@prefix ssn-ext: <http://www.w3.org/ns/ssn/ext/> .
+@prefix time:    <http://www.w3.org/2006/time#> .
+@prefix geo:     <http://www.opengis.net/ont/geosparql#> .
+@prefix dct:     <http://purl.org/dc/terms/> .
+@prefix dcat:    <http://www.w3.org/ns/dcat#> .
+@prefix qudt:    <http://qudt.org/schema/qudt/> .
+@prefix unit:    <http://qudt.org/vocab/unit/> .
+@prefix ldv:     <https://inspire.ec.europa.eu/codelist/LinkDirectionValue/> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos:    <http://www.w3.org/2004/02/skos/core#> .
+@prefix sh:      <http://www.w3.org/ns/shacl#> .
+@prefix rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+
+# ---------------------------------------------------------------------------------------------------------
+# Observation
+
+tcsh:ObservationShape a sh:NodeShape ;
+    sh:targetClass sosa:Observation ;
+    sh:property [
+        sh:path sosa:hasFeatureOfInterest ;
+        sh:name "station" ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:class sosa:FeatureOfInterest
+    ], [
+        sh:path sosa:phenomenonTime ;
+        sh:name "interval" ;
+        sh:description "The interval the value aggregates, by its canonical IRI." ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:nodeKind sh:IRI ;
+        sh:pattern "^https://w3id\\.org/deployemds/traffic-counts/interval/[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]Z/P([1-9][0-9]*D(T(([1-9]|1[0-9]|2[0-3])H(([1-9]|[1-5][0-9])M)?(([1-9]|[1-5][0-9])S)?|([1-9]|[1-5][0-9])M(([1-9]|[1-5][0-9])S)?|([1-9]|[1-5][0-9])S))?|T(([1-9]|1[0-9]|2[0-3])H(([1-9]|[1-5][0-9])M)?(([1-9]|[1-5][0-9])S)?|([1-9]|[1-5][0-9])M(([1-9]|[1-5][0-9])S)?|([1-9]|[1-5][0-9])S))$" ;
+        sh:node tcsh:IntervalShape
+    ], [
+        sh:path sosa:resultTime ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:dateTimeStamp
+    ], [
+        sh:path dct:identifier ;
+        sh:description "The identifier of the source record, e.g. the IRI of an LDES member, as a string." ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:string
+    ] ;
+    # A count is a non-negative integer; a speed or an occupancy is a non-negative decimal.
+    sh:xone ( tcsh:CountObservationShape tcsh:MeasureObservationShape ) .
+
+tcsh:CountObservationShape a sh:NodeShape ;
+    sh:property [
+        sh:path sosa:observedProperty ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:in ( tc:motorVehicleCount tc:carCount tc:heavyVehicleCount tc:lightGoodsVehicleCount tc:busCount tc:twoWheeledMotorVehicleCount tc:bicycleCount tc:pedestrianCount )
+    ], [
+        sh:path sosa:hasSimpleResult ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:datatype xsd:integer ;
+        sh:minInclusive 0
+    ] .
+
+tcsh:MeasureObservationShape a sh:NodeShape ;
+    sh:property [
+        sh:path sosa:observedProperty ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:in ( tc:averageSpeed tc:occupancy )
+    ], [
+        sh:path sosa:hasSimpleResult ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:or ( [ sh:datatype xsd:decimal ] [ sh:datatype xsd:double ] [ sh:datatype xsd:integer ] ) ;
+        sh:minInclusive 0
+    ] .
+
+# ---------------------------------------------------------------------------------------------------------
+# Interval and instant
+
+tcsh:IntervalShape a sh:NodeShape ;
+    sh:class time:Interval ;
+    sh:property [
+        sh:path time:hasBeginning ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:nodeKind sh:IRI ;
+        sh:pattern "^https://w3id\\.org/deployemds/traffic-counts/instant/[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]Z$" ;
+        sh:node tcsh:InstantShape
+    ], [
+        sh:path time:hasXSDDuration ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:datatype xsd:duration ;
+        sh:pattern "^P([1-9][0-9]*D(T(([1-9]|1[0-9]|2[0-3])H(([1-9]|[1-5][0-9])M)?(([1-9]|[1-5][0-9])S)?|([1-9]|[1-5][0-9])M(([1-9]|[1-5][0-9])S)?|([1-9]|[1-5][0-9])S))?|T(([1-9]|1[0-9]|2[0-3])H(([1-9]|[1-5][0-9])M)?(([1-9]|[1-5][0-9])S)?|([1-9]|[1-5][0-9])M(([1-9]|[1-5][0-9])S)?|([1-9]|[1-5][0-9])S))$"
+    ] .
+
+tcsh:InstantShape a sh:NodeShape ;
+    sh:class time:Instant ;
+    sh:property [
+        sh:path time:inXSDDateTimeStamp ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:datatype xsd:dateTimeStamp ;
+        sh:pattern "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]Z$"
+    ] .
+
+# ---------------------------------------------------------------------------------------------------------
+# Station, location and city. These shapes have their own targets instead of being reached with sh:node,
+# because a warning in a shape reached with sh:node would make its parent fail.
+
+tcsh:StationShape a sh:NodeShape ;
+    sh:targetObjectsOf sosa:hasFeatureOfInterest ;
+    sh:property [
+        sh:path dct:isPartOf ;
+        sh:name "location" ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:class sosa:FeatureOfInterest
+    ], [
+        sh:path tc:direction ;
+        sh:maxCount 1 ;
+        sh:in ( ldv:inDirection ldv:inOppositeDirection ldv:bothDirections tc:northbound tc:southbound tc:eastbound tc:westbound )
+    ], [
+        sh:path dct:identifier ;
+        sh:description "A stable key, e.g. the column of a model that predicts this station's counts." ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:string
+    ], [
+        sh:path rdfs:label ;
+        sh:minCount 1 ;
+        sh:severity sh:Warning
+    ] .
+
+tcsh:LocationShape a sh:NodeShape ;
+    sh:targetObjectsOf dct:isPartOf ;
+    sh:property [
+        sh:path geo:hasGeometry ;
+        sh:maxCount 1 ;
+        sh:node tcsh:GeometryShape
+    ], [
+        sh:path geo:hasGeometry ;
+        sh:description "Applications can't place a location without a geometry. Some sources, such as Telraam's LDES, don't give one." ;
+        sh:minCount 1 ;
+        sh:severity sh:Warning
+    ], [
+        sh:path dct:spatial ;
+        sh:name "city" ;
+        sh:description "The city, as an IRI of the EU place authority, with its skos:prefLabel copied into the data." ;
+        sh:maxCount 1 ;
+        sh:nodeKind sh:IRI ;
+        sh:pattern "^http://publications\\.europa\\.eu/resource/authority/place/[A-Z]{3}_[A-Z0-9]{2,3}$"
+    ], [
+        sh:path dct:spatial ;
+        sh:minCount 1 ;
+        sh:severity sh:Warning
+    ], [
+        sh:path rdfs:label ;
+        sh:minCount 1 ;
+        sh:severity sh:Warning
+    ] .
+
+tcsh:GeometryShape a sh:NodeShape ;
+    sh:property [
+        sh:path geo:asWKT ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:datatype geo:wktLiteral
+    ] .
+
+tcsh:CityShape a sh:NodeShape ;
+    sh:targetObjectsOf dct:spatial ;
+    sh:property [
+        sh:path skos:prefLabel ;
+        sh:minCount 1 ;
+        sh:datatype rdf:langString ;
+        sh:severity sh:Warning
+    ] .
+
+# ---------------------------------------------------------------------------------------------------------
+# Series
+
+tcsh:SeriesShape a sh:NodeShape ;
+    sh:targetClass ssn-ext:ObservationCollection ;
+    sh:property [
+        sh:path sosa:hasFeatureOfInterest ;
+        sh:name "station" ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:class sosa:FeatureOfInterest
+    ], [
+        sh:path tc:aggregationDuration ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:datatype xsd:duration ;
+        sh:pattern "^P([1-9][0-9]*D(T(([1-9]|1[0-9]|2[0-3])H(([1-9]|[1-5][0-9])M)?(([1-9]|[1-5][0-9])S)?|([1-9]|[1-5][0-9])M(([1-9]|[1-5][0-9])S)?|([1-9]|[1-5][0-9])S))?|T(([1-9]|1[0-9]|2[0-3])H(([1-9]|[1-5][0-9])M)?(([1-9]|[1-5][0-9])S)?|([1-9]|[1-5][0-9])M(([1-9]|[1-5][0-9])S)?|([1-9]|[1-5][0-9])S))$"
+    ], [
+        sh:path dct:temporal ;
+        sh:name "coverage" ;
+        sh:maxCount 1 ;
+        sh:node tcsh:CoverageShape
+    ], [
+        sh:path ssn-ext:hasMember ;
+        sh:class sosa:Observation
+    ] ;
+    # Counts are in unit:NUM (never per hour), speeds in km/h and occupancies in percent.
+    sh:xone ( tcsh:CountSeriesShape tcsh:SpeedSeriesShape tcsh:OccupancySeriesShape ) .
+
+tcsh:CountSeriesShape a sh:NodeShape ;
+    sh:property [ sh:path sosa:observedProperty ; sh:minCount 1 ; sh:maxCount 1 ; sh:in ( tc:motorVehicleCount tc:carCount tc:heavyVehicleCount tc:lightGoodsVehicleCount tc:busCount tc:twoWheeledMotorVehicleCount tc:bicycleCount tc:pedestrianCount ) ],
+                [ sh:path qudt:unit ; sh:minCount 1 ; sh:maxCount 1 ; sh:hasValue unit:NUM ] .
+
+tcsh:SpeedSeriesShape a sh:NodeShape ;
+    sh:property [ sh:path sosa:observedProperty ; sh:minCount 1 ; sh:maxCount 1 ; sh:hasValue tc:averageSpeed ],
+                [ sh:path qudt:unit ; sh:minCount 1 ; sh:maxCount 1 ; sh:hasValue unit:KiloM-PER-HR ] .
+
+tcsh:OccupancySeriesShape a sh:NodeShape ;
+    sh:property [ sh:path sosa:observedProperty ; sh:minCount 1 ; sh:maxCount 1 ; sh:hasValue tc:occupancy ],
+                [ sh:path qudt:unit ; sh:minCount 1 ; sh:maxCount 1 ; sh:hasValue unit:PERCENT ] .
+
+# The first and last interval with data: dcat:startDate is the begin of the first, and dcat:endDate the end
+# of the last (exclusive). The pipeline keeps them current, with dcat:startDate before dcat:endDate. That
+# isn't checked with sh:lessThan: rdf-validate-shacl can't compare xsd:dateTimeStamp values and would fail
+# every coverage (shacl-engine can).
+tcsh:CoverageShape a sh:NodeShape ;
+    sh:class dct:PeriodOfTime ;
+    sh:property [
+        sh:path dcat:startDate ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:datatype xsd:dateTimeStamp
+    ], [
+        sh:path dcat:endDate ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:datatype xsd:dateTimeStamp
+    ] .

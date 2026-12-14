@@ -10,6 +10,8 @@
 
 @prefix deployEMDS: <urn:projects:deployEMDS:events:> .
 
+# The sample datasets' addresses are placeholders: the server that held them no longer serves them.
+
 # optional but useful:
 @prefix dctype: <http://publications.europa.eu/resource/authority/distribution-type/> .
 
@@ -30,13 +32,13 @@
 # --- Bruges entry: ActivityStreams wrapper ---
 deployEMDS:test_large
   a as:Create ;
-  as:object   <https://pod.rubendedecker.be/scholar/projects/deployEMDS/input/sample_data.json> ;
+  as:object   <https://example.org/deployEMDS/input/sample_data.json> ;
   as:published "2026-01-01T00:00:00Z"^^xsd:dateTime .
 
 # --- Named graph for the Bruges event: dataset state ---
 deployEMDS:test_large {
 
-  <https://pod.rubendedecker.be/scholar/projects/deployEMDS/input/sample_data.json> a dcat:Dataset ;
+  <https://example.org/deployEMDS/input/sample_data.json> a dcat:Dataset ;
     dct:title "Large output sample"@en ;
     dct:description "Large sample of traffic counting output data for the DeployEMDS project"@en ;
     dcat:keyword "mobility", "traffic" ;
@@ -47,7 +49,7 @@ deployEMDS:test_large {
       dct:title "Output resource in JSON format"@en ;
 
       # Access URL of the LDES collection / view
-      dcat:accessURL <https://pod.rubendedecker.be/scholar/projects/deployEMDS/input/sample_data.json> ;
+      dcat:accessURL <https://example.org/deployEMDS/input/sample_data.json> ;
 
       # RDF format (machine-readable)
       dcat:mediaType "text/turtle" ;
@@ -67,13 +69,13 @@ deployEMDS:test_large {
 # --- Bruges entry: ActivityStreams wrapper ---
 deployEMDS:test_small
   a as:Create ;
-  as:object   <https://pod.rubendedecker.be/scholar/projects/deployEMDS/input/sample_data2.json> ;
+  as:object   <https://example.org/deployEMDS/input/sample_data2.json> ;
   as:published "2026-01-01T00:00:00Z"^^xsd:dateTime .
 
 # --- Named graph for the Bruges event: dataset state ---
 deployEMDS:test_small {
 
-  <https://pod.rubendedecker.be/scholar/projects/deployEMDS/input/sample_data2.json> a dcat:Dataset ;
+  <https://example.org/deployEMDS/input/sample_data2.json> a dcat:Dataset ;
     dct:title "Small output sample"@en ;
     dct:description "Small sample of traffic counting output data for the DeployEMDS project"@en ;
     dcat:keyword "mobility", "traffic" ;
@@ -84,7 +86,7 @@ deployEMDS:test_small {
       dct:title "Output resource in JSON format"@en ;
 
       # Access URL of the LDES collection / view
-      dcat:accessURL <https://pod.rubendedecker.be/scholar/projects/deployEMDS/input/sample_data2.json> ;
+      dcat:accessURL <https://example.org/deployEMDS/input/sample_data2.json> ;
 
       # RDF format (machine-readable)
       dcat:mediaType "text/turtle" ;

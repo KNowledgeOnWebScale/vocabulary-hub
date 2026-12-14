@@ -21,11 +21,12 @@ const TIME_INTERVAL_LIST = {
 }
 const TIME_INTERVAL = "P1D"
 const TIME_INTERVAL_URL = TIME_INTERVAL_LIST[TIME_INTERVAL]
-const PROFILE_LINK = "https://pod.rubendedecker.be/scholar/deployEMDS/data/catalogs/profile_catalog#sensorthings-api-profile"
-const CATALOG_HOME = "https://pod.rubendedecker.be/scholar/deployEMDS/data/datasets/catalog"
+// The OGC SensorThings API profile of the hub's profile registry (public/registry/profiles.ttl).
+const PROFILE_LINK = "urn:projects:deployEMDS:profiles:ogc-sensorthings-api"
+const CATALOG_HOME = "https://github.com/KNowledgeOnWebScale/vocabulary-hub"
 const LANGUAGE = "de"
 const DESCRIPTIONLANG = "en"
-const BASE = "https://pod.rubendedecker.be/scholar/deployEMDS/data/datasets/catalog"
+const BASE = "urn:projects:deployEMDS:hamburg-catalog"
 
 const URL =
 "https://iot.hamburg.de/v1.1/Datastreams" +
@@ -233,7 +234,7 @@ async function datastreamToDataset(ds) {
             "@id": "http://publications.europa.eu/resource/authority/file-type/JSON"
           },
           "dct:conformsTo": {
-            "@id": "https://pod.rubendedecker.be/scholar/deployEMDS/data/catalogs/profile_catalog#sensorthings-api-profile"
+            "@id": PROFILE_LINK
           }
         }
       ],
@@ -378,7 +379,30 @@ async function getTrafficCountingDatastreams() {
   // console.error(`Filtered ${datastreams.length} datastreams containing actual observations`);
   
   const catalog = await datastreamsToCatalog(datastreams);
-  return catalog;
+  return pruneEmptyNodes(catalog);
+}
+
+/**
+ * Drop undefined values and empty node objects.
+ *
+ * `{}` is a legal but meaningless JSON-LD node object (a blank node with no
+ * properties), and streaming JSON-LD parsers choke on it: jsonld-streaming-parser
+ * assigns it a blank node label and then reports a duplicate @id when the next
+ * sibling declares one. Emitting them at all is a bug, so strip them here rather
+ * than at every site that may produce one (an absent location, a datastream
+ * without a metadata link, ...).
+ */
+function pruneEmptyNodes(value) {
+  if (Array.isArray(value)) {
+    const pruned = value.map(pruneEmptyNodes).filter((v) => v !== undefined);
+    return pruned.length ? pruned : undefined;
+  }
+  if (value === null || typeof value !== "object") return value;
+
+  const entries = Object.entries(value)
+    .map(([key, v]) => [key, pruneEmptyNodes(v)])
+    .filter(([, v]) => v !== undefined);
+  return entries.length ? Object.fromEntries(entries) : undefined;
 }
 
 async function checkStreamContents(streamURL) {

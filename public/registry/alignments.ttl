@@ -1,0 +1,693 @@
+# Semantic Assets Hub: alignment registry
+#
+# The hub loads this file at startup and lists every smap:AlignmentPipeline in it on the
+# Semantic Alignments tab. Pipelines that users add in the hub are kept in their browser only.
+# The tab's "Download registry" button gives this file with those pipelines added: replace
+# this file with it to publish them.
+#
+# A pipeline aligns data in a source dataset profile to a target dataset profile. Its mapping
+# profile has one resource that holds the query or mapping, recognised by its prof:hasRole:
+#   - sd:SPARQL11Query  a SPARQL CONSTRUCT query (SPARQL-based pipeline)
+#   - role:mapping      an RML mapping (RML-based pipeline), in Turtle or in YARRRML
+# prof:hasArtifact is the text itself, or the URL of a document that holds it.
+# An RML mapping is read as Turtle unless its resource says it is YARRRML: with the YAML media type,
+# dcat:mediaType "application/yaml", or with dct:conformsTo <https://w3id.org/yarrrml/spec/>, which the hub
+# adds to the YARRRML mappings entered in it. Without a media type, a mapping in a .yml or .yaml document
+# is YARRRML too. The hub keeps a YARRRML mapping as it is written, and converts it to RML only to check it.
+#
+# Example:
+#
+# <urn:uuid:3f1c2a9e-0000-4000-8000-000000000001> a smap:AlignmentPipeline ;
+#     dct:title "Traffic counts to SOSA/SSN" ;
+#     dcat:keyword "mobility", "traffic" ;
+#     smap:sourceProfile <https://example.org/profiles/traffic-counts> ;
+#     smap:targetProfile <https://example.org/profiles/sosa-ssn> ;
+#     smap:hasImplementation "ghcr.io/dexagod/ldes-sparql-graphstore-pipeline:latest" ;
+#     smap:usesMappingProfile [
+#         a prof:Profile ;
+#         prof:hasResource [
+#             a prof:ResourceDescriptor ;
+#             prof:hasRole sd:SPARQL11Query ;
+#             dcat:mediaType "application/sparql-query" ;
+#             prof:hasArtifact """CONSTRUCT { ?s ?p ?o } WHERE { ?s ?p ?o }"""
+#         ]
+#     ] .
+
+@prefix smap: <https://w3id.org/smap#> .
+@prefix prof: <http://www.w3.org/ns/dx/prof/> .
+@prefix role: <http://www.w3.org/ns/dx/prof/role/> .
+@prefix sd:   <http://www.w3.org/ns/sparql-service-description#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix dcat: <http://www.w3.org/ns/dcat#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+<> dct:title "Semantic Assets Hub alignment registry" .
+
+# deployEMDS: alignments of public traffic count data to the SOSA/SSN traffic counts profile. Each runs as an
+# RDF-Connect pipeline that loads its output into a named graph of a triple store; the runner for those pipelines
+# is not in the hub yet, so they have no smap:hasImplementation.
+
+<urn:projects:deployEMDS:alignments:telraam-counts-to-sosa> a smap:AlignmentPipeline ;
+    dct:title "Telraam traffic counts to SOSA/SSN traffic counts"@en ;
+    dct:description "Aligns Telraam's traffic counts (OSLO Verkeersmetingen, as in Telraam's LDES) to SOSA/SSN traffic counts, one LDES member at a time. Each road segment becomes a location with a station per direction, and each count a SOSA observation per vehicle type. Telraam's 85th-percentile speeds are left out. Telraam's data has no city: an optional context file can give one."@en ;
+    dct:created "2026-12-14T00:00:00Z"^^xsd:dateTime ;
+    dcat:keyword "mobility", "traffic counts", "SOSA", "Telraam" ;
+    smap:sourceProfile <urn:projects:deployEMDS:traffic-counts-catalog:oslo-verkeersmetingen-profile> ;
+    smap:targetProfile <https://w3id.org/deployemds/traffic-counts> ;
+    smap:usesMappingProfile [
+        a prof:Profile ;
+        prof:hasResource [
+            a prof:ResourceDescriptor ;
+            prof:hasRole sd:SPARQL11Query ;
+            dcat:mediaType "application/sparql-query" ;
+            prof:hasArtifact """# Telraam traffic counts (OSLO Verkeersmetingen, as in Telraam's LDES) to SOSA/SSN traffic counts
+# (profile <https://w3id.org/deployemds/traffic-counts>).
+#
+# Runs on one LDES member at a time (rdfcp:SparqlQuery in mode perMessage), with as context data:
+#   - the profile's vocabulary (vocabularies/traffic-counts.ttl): it maps Telraam's vehicle types to observable
+#     properties (tc:vehicleType) and gives the labels of properties and directions;
+#   - optionally, a file that gives Telraam locations their city:
+#       <https://telraam.net/en/location/9000006949> dct:spatial place:BEL_ECH .
+#       place:BEL_ECH skos:prefLabel "Mechelen"@nl, "Mechelen"@en .
+#     Telraam's data has no city; a location without one gets none.
+#
+# Only counts (impl:Verkeerstelling with kenmerktype "aantal") are aligned. Telraam's V85 speeds
+# (impl:Verkeerssnelheidsmeting) are left out: an 85th-percentile speed is not tc:averageSpeed.
+# Telraam's member IRIs contain two "#", which strict stores reject: the source IRI is kept as dct:identifier.
+PREFIX tc:      <https://w3id.org/deployemds/traffic-counts#>
+PREFIX sosa:    <http://www.w3.org/ns/sosa/>
+PREFIX ssn-ext: <http://www.w3.org/ns/ssn/ext/>
+PREFIX time:    <http://www.w3.org/2006/time#>
+PREFIX dct:     <http://purl.org/dc/terms/>
+PREFIX qudt:    <http://qudt.org/schema/qudt/>
+PREFIX unit:    <http://qudt.org/vocab/unit/>
+PREFIX ldv:     <https://inspire.ec.europa.eu/codelist/LinkDirectionValue/>
+PREFIX skos:    <http://www.w3.org/2004/02/skos/core#>
+PREFIX xsd:     <http://www.w3.org/2001/XMLSchema#>
+PREFIX verkeer: <https://data.vlaanderen.be/ns/verkeersmetingen#>
+PREFIX impl:    <https://implementatie.data.vlaanderen.be/ns/vsds-verkeersmetingen#>
+PREFIX om:      <http://def.isotc211.org/iso19156/2011/Observation#>
+PREFIX vkt:     <https://data.vlaanderen.be/doc/concept/VkmVerkeersKenmerkType/>
+
+CONSTRUCT {
+    ?segment a sosa:FeatureOfInterest ;
+        dct:identifier ?segmentId ;
+        dct:spatial ?city .
+    ?city skos:prefLabel ?cityLabel .
+
+    ?station a sosa:FeatureOfInterest ;
+        dct:identifier ?stationId ;
+        tc:direction ?direction ;
+        dct:isPartOf ?segment .
+    ?direction skos:prefLabel ?directionLabel .
+
+    ?series a ssn-ext:ObservationCollection ;
+        sosa:hasFeatureOfInterest ?station ;
+        sosa:observedProperty ?property ;
+        qudt:unit unit:NUM ;
+        tc:aggregationDuration ?duration ;
+        ssn-ext:hasMember ?observation .
+    ?property skos:prefLabel ?propertyLabel ;
+        skos:broader ?broader .
+    ?broader skos:prefLabel ?broaderLabel .
+
+    ?observation a sosa:Observation ;
+        sosa:hasFeatureOfInterest ?station ;
+        sosa:observedProperty ?property ;
+        sosa:phenomenonTime ?interval ;
+        sosa:hasSimpleResult ?count ;
+        dct:identifier ?source .
+
+    ?interval a time:Interval ;
+        time:hasBeginning ?instant ;
+        time:hasXSDDuration ?duration .
+    ?instant a time:Instant ;
+        time:inXSDDateTimeStamp ?beginStamp .
+}
+WHERE {
+    # Pipeline settings: the base IRI that resources are minted under, and whether locations without a city
+    # are left out.
+    VALUES (?base ?onlyWithCity) { ("https://example.org/telraam/" false) }
+
+    ?member a impl:Verkeerstelling ;
+        verkeer:geobserveerdObject ?location ;
+        impl:Verkeerstelling.geobserveerdKenmerk ?characteristic ;
+        impl:Verkeerstelling.tellingresultaat ?result ;
+        om:OM_Observation.phenomenonTime ?time .
+    ?characteristic verkeer:voertuigType ?vehicleType ;
+        impl:Verkeerstellingkenmerk.kenmerktype vkt:aantal ;
+        impl:Verkeerstellingkenmerk.rijrichting ?direction .
+    ?time time:hasBeginning/time:inXSDDateTimeStamp ?begin ;
+        time:hasXSDDuration ?sourceDuration .
+
+    # The observable property of the vehicle type, from the vocabulary.
+    ?property tc:vehicleType ?vehicleType .
+    OPTIONAL { ?property skos:prefLabel ?propertyLabel }
+    OPTIONAL { ?property skos:broader ?broader . OPTIONAL { ?broader skos:prefLabel ?broaderLabel } }
+
+    # Telraam counts each side of a segment: rgt in the segment's direction, lft against it.
+    VALUES (?direction ?side) { (ldv:inDirection "rgt") (ldv:inOppositeDirection "lft") }
+    OPTIONAL { ?direction skos:prefLabel ?directionLabel }
+
+    OPTIONAL { ?location dct:spatial ?city . OPTIONAL { ?city skos:prefLabel ?cityLabel } }
+    FILTER (!?onlyWithCity || BOUND(?city))
+
+    BIND (STR(?member) AS ?source)
+    BIND (STRAFTER(STR(?location), "/location/") AS ?segmentId)
+    # The member's series part, such as car-rgt: between the first and the second "#".
+    BIND (STRBEFORE(STRAFTER(?source, "#"), "#") AS ?seriesPart)
+    BIND (CONCAT(?segmentId, "-", ?side) AS ?stationId)
+    # The begin in UTC, written with "Z", as the profile's interval and instant IRIs require: the local time with
+    # "Z", minus the time zone offset. A begin without a time zone is left out rather than guessed.
+    BIND (STR(STRDT(CONCAT(SUBSTR(STR(?begin), 1, 19), "Z"), xsd:dateTime) - TIMEZONE(?begin)) AS ?beginUtc)
+    BIND (STRDT(?beginUtc, xsd:dateTimeStamp) AS ?beginStamp)
+    BIND (STRDT(STR(?sourceDuration), xsd:duration) AS ?duration)
+    # The count as Telraam gives it: an integer, or an xsd:double where Telraam has corrected the count for the
+    # camera's uptime (an estimate). It is not rounded.
+    BIND (?result AS ?count)
+
+    BIND (IRI(CONCAT(?base, "segment/", ?segmentId)) AS ?segment)
+    BIND (IRI(CONCAT(?base, "segment/", ?segmentId, "/", ?side)) AS ?station)
+    BIND (IRI(CONCAT(?base, "segment/", ?segmentId, "/", ?seriesPart)) AS ?series)
+    BIND (IRI(CONCAT(?base, "segment/", ?segmentId, "/", ?seriesPart, "/", ?beginUtc)) AS ?observation)
+    BIND (IRI(CONCAT("https://w3id.org/deployemds/traffic-counts/interval/", ?beginUtc, "/", STR(?duration))) AS ?interval)
+    BIND (IRI(CONCAT("https://w3id.org/deployemds/traffic-counts/instant/", ?beginUtc)) AS ?instant)
+}
+"""
+        ]
+    ] .
+
+<urn:projects:deployEMDS:alignments:telraam-locations-to-sosa> a smap:AlignmentPipeline ;
+    dct:title "Telraam counting locations to SOSA/SSN traffic counts"@en ;
+    dct:description "Gives the road segments that Telraam counts on (OSLO Verkeersmetingen verkeer:Verkeersmeetpunt, as in Telraam's locations LDES) their geometry, the centre line of the segment, with the same IRIs as the alignment of Telraam's counts, so that both can fill one graph."@en ;
+    dct:created "2026-12-14T00:00:00Z"^^xsd:dateTime ;
+    dcat:keyword "mobility", "traffic counts", "SOSA", "Telraam" ;
+    smap:sourceProfile <urn:projects:deployEMDS:traffic-counts-catalog:oslo-verkeersmetingen-profile> ;
+    smap:targetProfile <https://w3id.org/deployemds/traffic-counts> ;
+    smap:usesMappingProfile [
+        a prof:Profile ;
+        prof:hasResource [
+            a prof:ResourceDescriptor ;
+            prof:hasRole sd:SPARQL11Query ;
+            dcat:mediaType "application/sparql-query" ;
+            prof:hasArtifact """# Telraam traffic counting locations (OSLO Verkeersmetingen verkeer:Verkeersmeetpunt, as in Telraam's locations
+# LDES) to the locations of SOSA/SSN traffic counts (profile <https://w3id.org/deployemds/traffic-counts>).
+#
+# It gives each road segment that Telraam counts on its geometry: the centre line of the segment
+# (dv-netwerk:Link.geometriemiddellijn). The segments get the same IRIs as in the alignment of Telraam's counts
+# (telraam-counts-to-sosa.rq), with the same base IRI, so the two pipelines can fill one graph.
+#
+# Runs on one LDES member at a time (rdfcp:SparqlQuery in mode perMessage). As context data, it takes the same
+# optional file as the counts alignment, that gives Telraam locations their city:
+#     <https://telraam.net/en/location/9000006949> dct:spatial place:BEL_ECH .
+#     place:BEL_ECH skos:prefLabel "Mechelen"@nl, "Mechelen"@en .
+# Telraam's data has no city and no name: a location without a city in that file gets none, and none gets a label.
+PREFIX sosa:     <http://www.w3.org/ns/sosa/>
+PREFIX geo:      <http://www.opengis.net/ont/geosparql#>
+PREFIX dct:      <http://purl.org/dc/terms/>
+PREFIX skos:     <http://www.w3.org/2004/02/skos/core#>
+PREFIX verkeer:  <https://data.vlaanderen.be/ns/verkeersmetingen#>
+PREFIX impl:     <https://implementatie.data.vlaanderen.be/ns/vsds-verkeersmetingen#>
+PREFIX netwerk:  <https://data.vlaanderen.be/ns/netwerk#>
+
+CONSTRUCT {
+    ?segment a sosa:FeatureOfInterest ;
+        dct:identifier ?segmentId ;
+        geo:hasGeometry ?geometry ;
+        dct:spatial ?city .
+    ?geometry geo:asWKT ?wkt .
+    ?city skos:prefLabel ?cityLabel .
+}
+WHERE {
+    # Pipeline settings: the base IRI that resources are minted under (the same as for the counts), and whether
+    # locations without a city are left out.
+    VALUES (?base ?onlyWithCity) { ("https://example.org/telraam/" false) }
+
+    ?member a verkeer:Verkeersmeetpunt ;
+        dct:isVersionOf ?location ;
+        verkeer:bemonsterdObject/impl:Rijrichting.netwerkreferentieelement/netwerk:Link.geometriemiddellijn/geo:asWKT ?wkt .
+
+    OPTIONAL { ?location dct:spatial ?city . OPTIONAL { ?city skos:prefLabel ?cityLabel } }
+    FILTER (!?onlyWithCity || BOUND(?city))
+
+    BIND (STRAFTER(STR(?location), "/location/") AS ?segmentId)
+    BIND (IRI(CONCAT(?base, "segment/", ?segmentId)) AS ?segment)
+    BIND (IRI(CONCAT(?base, "segment/", ?segmentId, "/geometry")) AS ?geometry)
+}
+"""
+        ]
+    ] .
+
+<urn:projects:deployEMDS:alignments:brussels-counting-locations-to-sosa> a smap:AlignmentPipeline ;
+    dct:title "Brussels counting locations to SOSA/SSN traffic counts"@en ;
+    dct:description "Aligns the counting locations of the Brussels Mobility traffic counts API (request=devices, GeoJSON) to SOSA/SSN traffic counts: per traverse a location with its point, its descriptions as labels and the city Brussels, and a station for its lanes. Two traverses have no coordinates in the API and get no geometry."@en ;
+    dct:created "2026-12-14T00:00:00Z"^^xsd:dateTime ;
+    dcat:keyword "mobility", "traffic counts", "SOSA", "Brussels" ;
+    smap:sourceProfile <urn:projects:deployEMDS:traffic-counts-catalog:brussels-counting-locations-geojson-profile> ;
+    smap:targetProfile <https://w3id.org/deployemds/traffic-counts> ;
+    smap:usesMappingProfile [
+        a prof:Profile ;
+        prof:hasResource [
+            a prof:ResourceDescriptor ;
+            prof:hasRole role:mapping ;
+            dcat:mediaType "application/yaml" ;
+            dct:conformsTo <https://w3id.org/yarrrml/spec/> ;
+            prof:hasArtifact """# Brussels traffic counting locations (profile
+# urn:projects:deployEMDS:traffic-counts-catalog:brussels-counting-locations-geojson-profile, the Brussels Mobility
+# traffic counts API, request=devices) to the locations of SOSA/SSN traffic counts
+# (profile <https://w3id.org/deployemds/traffic-counts>).
+#
+# A YARRRML mapping, run by the RML mapper on the API's GeoJSON. Its source is named brussels-counting-locations:
+# the pipeline registers its input channel under that name. Its IRIs are relative: the pipeline resolves them
+# against its base IRI, which must be the base IRI of the live counts' alignment
+# (brussels-live-traffic-counts-to-sosa.rq), so that both describe the same traverses.
+#
+# Per traverse: the location, with its point, its descriptions as labels (the API's descriptions are codes, such
+# as TUPCKR_ARL__MID, in the three languages) and the city Brussels (place:BEL_BRU: the API covers the
+# Brussels-Capital Region); and the station of its lanes, which the live counts are about. The orientation (in
+# degrees) is not mapped to a direction: the profile's directions are codes, not angles. A traverse without
+# coordinates gets no geometry.
+prefixes:
+  sosa: http://www.w3.org/ns/sosa/
+  dct: http://purl.org/dc/terms/
+  geo: http://www.opengis.net/ont/geosparql#
+  rdfs: http://www.w3.org/2000/01/rdf-schema#
+  skos: http://www.w3.org/2004/02/skos/core#
+  place: http://publications.europa.eu/resource/authority/place/
+  idlab-fn: https://w3id.org/imec/idlab/function#
+  grel: http://users.ugent.be/~bjdmeest/function/grel.ttl#
+
+sources:
+  devices: ['brussels-counting-locations~jsonpath', '$.features[*]']
+
+mappings:
+  traverse:
+    sources: devices
+    s: traverse/$(properties.traverse_name)
+    po:
+      - [a, sosa:FeatureOfInterest]
+      - [dct:identifier, $(properties.traverse_name)]
+      - [rdfs:label, $(properties.descr_en), en~lang]
+      - [rdfs:label, $(properties.descr_nl), nl~lang]
+      - [rdfs:label, $(properties.descr_fr), fr~lang]
+      - [dct:spatial, place:BEL_BRU~iri]
+  traverseGeometry:
+    sources: devices
+    s: traverse/$(properties.traverse_name)
+    # Only for a traverse with coordinates.
+    condition:
+      function: grel:boolean_not
+      parameters:
+        - parameter: grel:bool_b
+          value:
+            function: idlab-fn:isNull
+            parameters:
+              - [idlab-fn:str, '$(geometry.coordinates[0])']
+    po:
+      - [geo:hasGeometry, traverse/$(properties.traverse_name)/geometry~iri]
+  geometry:
+    sources: devices
+    s: traverse/$(properties.traverse_name)/geometry
+    po:
+      - [geo:asWKT, 'POINT($(geometry.coordinates[0]) $(geometry.coordinates[1]))', geo:wktLiteral]
+  lanes:
+    sources: devices
+    s: traverse/$(properties.traverse_name)/lanes
+    po:
+      - [a, sosa:FeatureOfInterest]
+      - [dct:identifier, $(properties.traverse_name)]
+      - [dct:isPartOf, traverse/$(properties.traverse_name)~iri]
+      - [rdfs:label, '$(properties.descr_en), $(properties.number_of_lanes) lanes', en~lang]
+  city:
+    sources: devices
+    s: place:BEL_BRU
+    po:
+      - [skos:prefLabel, Brussels, en~lang]
+      - [skos:prefLabel, Brussel, nl~lang]
+      - [skos:prefLabel, Bruxelles, fr~lang]
+"""
+        ]
+    ] .
+
+<urn:projects:deployEMDS:alignments:dft-raw-counts-to-sosa> a smap:AlignmentPipeline ;
+    dct:title "DfT raw counts to SOSA/SSN traffic counts"@en ;
+    dct:description "Aligns the raw traffic counts of the Department for Transport (Great Britain) road traffic statistics API to SOSA/SSN traffic counts: per count point a location, a station per direction of travel and a series per kind of vehicle, with an observation per counted hour. Incomplete in this registry: the pipeline also needs its second step, a SPARQL update (dft-raw-counts-to-sosa.post.ru) that converts the local British times to UTC, maps the direction codes and picks each count point's latest location. The registry can't hold that step yet."@en ;
+    dct:created "2026-12-14T00:00:00Z"^^xsd:dateTime ;
+    dcat:keyword "mobility", "traffic counts", "SOSA", "DfT", "Great Britain" ;
+    smap:sourceProfile <urn:projects:deployEMDS:traffic-counts-catalog:dft-raw-counts-profile> ;
+    smap:targetProfile <https://w3id.org/deployemds/traffic-counts> ;
+    smap:usesMappingProfile [
+        a prof:Profile ;
+        prof:hasResource [
+            a prof:ResourceDescriptor ;
+            prof:hasRole role:mapping ;
+            dcat:mediaType "application/yaml" ;
+            dct:conformsTo <https://w3id.org/yarrrml/spec/> ;
+            prof:hasArtifact """# DfT road traffic raw counts (the profile urn:projects:deployEMDS:traffic-counts-catalog:dft-raw-counts-profile,
+# /api/raw-counts) to SOSA/SSN traffic counts (profile <https://w3id.org/deployemds/traffic-counts>).
+#
+# Step 1 of 2: this YARRRML mapping, run by the RML mapper, on each page of raw counts. Its source is named
+# dft-raw-counts: the pipeline registers its input channel under that name. Its IRIs are relative: the pipeline
+# resolves them against its base IRI.
+# Step 2 of 2: dft-raw-counts-to-sosa.post.ru, a SPARQL update over this mapping's output. RML can't convert
+# DfT's local British times to UTC, which the profile's interval IRIs need, nor map direction codes to concepts
+# without functions, nor choose among a count point's revised locations: this mapping keeps the count date, hour,
+# direction code and the count point's road and location as staging triples
+# (urn:projects:deployEMDS:staging:), which step 2 turns into the profile's terms and then drops.
+#
+# One count point (a location) has one station per direction of travel, with one series per kind of vehicle.
+# A count point is labelled with its road and junctions (none if a junction name is null), and located at its
+# latitude and longitude, both as of its latest count.
+# DfT's counts by axle class of heavy goods vehicle are not mapped: the profile has no property for them;
+# all_hgvs is. Observation IRIs carry DfT's local count date and hour, as in the source.
+prefixes:
+  tc: https://w3id.org/deployemds/traffic-counts#
+  sosa: http://www.w3.org/ns/sosa/
+  ssn-ext: http://www.w3.org/ns/ssn/ext/
+  dct: http://purl.org/dc/terms/
+  qudt: http://qudt.org/schema/qudt/
+  unit: http://qudt.org/vocab/unit/
+  geo: http://www.opengis.net/ont/geosparql#
+  rdfs: http://www.w3.org/2000/01/rdf-schema#
+  xsd: http://www.w3.org/2001/XMLSchema#
+  stage: urn:projects:deployEMDS:staging:
+
+sources:
+  rawCounts: ['dft-raw-counts~jsonpath', '$.data[*]']
+
+mappings:
+  countPoint:
+    sources: rawCounts
+    s: count-point/$(count_point_id)
+    po:
+      - [a, sosa:FeatureOfInterest]
+      - [dct:identifier, $(count_point_id)]
+  # Each raw count repeats its count point's road and location as they were when it was counted; DfT revised some.
+  # Step 2 keeps those of the latest count.
+  countPointAsCounted:
+    sources: rawCounts
+    s: count-point/$(count_point_id)/as-counted/$(count_date)
+    po:
+      - [stage:countPoint, count-point/$(count_point_id)~iri]
+      - [stage:countDate, $(count_date)]
+      - [stage:wkt, 'POINT($(longitude) $(latitude))']
+      - [stage:label, '$(road_name), between $(start_junction_road_name) and $(end_junction_road_name)']
+  station:
+    sources: rawCounts
+    s: count-point/$(count_point_id)/$(direction_of_travel)
+    po:
+      - [a, sosa:FeatureOfInterest]
+      - [dct:identifier, $(count_point_id)-$(direction_of_travel)]
+      - [dct:isPartOf, count-point/$(count_point_id)~iri]
+      - [stage:directionCode, $(direction_of_travel)]
+  # cars and taxis (cars_and_taxis) → tc:carCount
+  cars_series:
+    sources: rawCounts
+    s: count-point/$(count_point_id)/$(direction_of_travel)/cars
+    po:
+      - [a, ssn-ext:ObservationCollection]
+      - [sosa:hasFeatureOfInterest, count-point/$(count_point_id)/$(direction_of_travel)~iri]
+      - [sosa:observedProperty, tc:carCount~iri]
+      - [qudt:unit, unit:NUM~iri]
+      - [tc:aggregationDuration, PT1H, xsd:duration]
+      - [ssn-ext:hasMember, count-point/$(count_point_id)/$(direction_of_travel)/cars/$(count_date)/$(hour)~iri]
+  cars:
+    sources: rawCounts
+    s: count-point/$(count_point_id)/$(direction_of_travel)/cars/$(count_date)/$(hour)
+    po:
+      - [a, sosa:Observation]
+      - [sosa:hasFeatureOfInterest, count-point/$(count_point_id)/$(direction_of_travel)~iri]
+      - [sosa:observedProperty, tc:carCount~iri]
+      - [sosa:hasSimpleResult, $(cars_and_taxis), xsd:integer]
+      - [stage:localDate, $(count_date)]
+      - [stage:localHour, $(hour), xsd:integer]
+  # buses and coaches (buses_and_coaches) → tc:busCount
+  buses_series:
+    sources: rawCounts
+    s: count-point/$(count_point_id)/$(direction_of_travel)/buses
+    po:
+      - [a, ssn-ext:ObservationCollection]
+      - [sosa:hasFeatureOfInterest, count-point/$(count_point_id)/$(direction_of_travel)~iri]
+      - [sosa:observedProperty, tc:busCount~iri]
+      - [qudt:unit, unit:NUM~iri]
+      - [tc:aggregationDuration, PT1H, xsd:duration]
+      - [ssn-ext:hasMember, count-point/$(count_point_id)/$(direction_of_travel)/buses/$(count_date)/$(hour)~iri]
+  buses:
+    sources: rawCounts
+    s: count-point/$(count_point_id)/$(direction_of_travel)/buses/$(count_date)/$(hour)
+    po:
+      - [a, sosa:Observation]
+      - [sosa:hasFeatureOfInterest, count-point/$(count_point_id)/$(direction_of_travel)~iri]
+      - [sosa:observedProperty, tc:busCount~iri]
+      - [sosa:hasSimpleResult, $(buses_and_coaches), xsd:integer]
+      - [stage:localDate, $(count_date)]
+      - [stage:localHour, $(hour), xsd:integer]
+  # light goods vehicles (lgvs) → tc:lightGoodsVehicleCount
+  light_goods_vehicles_series:
+    sources: rawCounts
+    s: count-point/$(count_point_id)/$(direction_of_travel)/light-goods-vehicles
+    po:
+      - [a, ssn-ext:ObservationCollection]
+      - [sosa:hasFeatureOfInterest, count-point/$(count_point_id)/$(direction_of_travel)~iri]
+      - [sosa:observedProperty, tc:lightGoodsVehicleCount~iri]
+      - [qudt:unit, unit:NUM~iri]
+      - [tc:aggregationDuration, PT1H, xsd:duration]
+      - [ssn-ext:hasMember, count-point/$(count_point_id)/$(direction_of_travel)/light-goods-vehicles/$(count_date)/$(hour)~iri]
+  light_goods_vehicles:
+    sources: rawCounts
+    s: count-point/$(count_point_id)/$(direction_of_travel)/light-goods-vehicles/$(count_date)/$(hour)
+    po:
+      - [a, sosa:Observation]
+      - [sosa:hasFeatureOfInterest, count-point/$(count_point_id)/$(direction_of_travel)~iri]
+      - [sosa:observedProperty, tc:lightGoodsVehicleCount~iri]
+      - [sosa:hasSimpleResult, $(lgvs), xsd:integer]
+      - [stage:localDate, $(count_date)]
+      - [stage:localHour, $(hour), xsd:integer]
+  # all heavy goods vehicles (all_hgvs) → tc:heavyVehicleCount
+  heavy_goods_vehicles_series:
+    sources: rawCounts
+    s: count-point/$(count_point_id)/$(direction_of_travel)/heavy-goods-vehicles
+    po:
+      - [a, ssn-ext:ObservationCollection]
+      - [sosa:hasFeatureOfInterest, count-point/$(count_point_id)/$(direction_of_travel)~iri]
+      - [sosa:observedProperty, tc:heavyVehicleCount~iri]
+      - [qudt:unit, unit:NUM~iri]
+      - [tc:aggregationDuration, PT1H, xsd:duration]
+      - [ssn-ext:hasMember, count-point/$(count_point_id)/$(direction_of_travel)/heavy-goods-vehicles/$(count_date)/$(hour)~iri]
+  heavy_goods_vehicles:
+    sources: rawCounts
+    s: count-point/$(count_point_id)/$(direction_of_travel)/heavy-goods-vehicles/$(count_date)/$(hour)
+    po:
+      - [a, sosa:Observation]
+      - [sosa:hasFeatureOfInterest, count-point/$(count_point_id)/$(direction_of_travel)~iri]
+      - [sosa:observedProperty, tc:heavyVehicleCount~iri]
+      - [sosa:hasSimpleResult, $(all_hgvs), xsd:integer]
+      - [stage:localDate, $(count_date)]
+      - [stage:localHour, $(hour), xsd:integer]
+  # two-wheeled motor vehicles (two_wheeled_motor_vehicles) → tc:twoWheeledMotorVehicleCount
+  two_wheeled_motor_vehicles_series:
+    sources: rawCounts
+    s: count-point/$(count_point_id)/$(direction_of_travel)/two-wheeled-motor-vehicles
+    po:
+      - [a, ssn-ext:ObservationCollection]
+      - [sosa:hasFeatureOfInterest, count-point/$(count_point_id)/$(direction_of_travel)~iri]
+      - [sosa:observedProperty, tc:twoWheeledMotorVehicleCount~iri]
+      - [qudt:unit, unit:NUM~iri]
+      - [tc:aggregationDuration, PT1H, xsd:duration]
+      - [ssn-ext:hasMember, count-point/$(count_point_id)/$(direction_of_travel)/two-wheeled-motor-vehicles/$(count_date)/$(hour)~iri]
+  two_wheeled_motor_vehicles:
+    sources: rawCounts
+    s: count-point/$(count_point_id)/$(direction_of_travel)/two-wheeled-motor-vehicles/$(count_date)/$(hour)
+    po:
+      - [a, sosa:Observation]
+      - [sosa:hasFeatureOfInterest, count-point/$(count_point_id)/$(direction_of_travel)~iri]
+      - [sosa:observedProperty, tc:twoWheeledMotorVehicleCount~iri]
+      - [sosa:hasSimpleResult, $(two_wheeled_motor_vehicles), xsd:integer]
+      - [stage:localDate, $(count_date)]
+      - [stage:localHour, $(hour), xsd:integer]
+  # pedal cycles (pedal_cycles) → tc:bicycleCount
+  bicycles_series:
+    sources: rawCounts
+    s: count-point/$(count_point_id)/$(direction_of_travel)/bicycles
+    po:
+      - [a, ssn-ext:ObservationCollection]
+      - [sosa:hasFeatureOfInterest, count-point/$(count_point_id)/$(direction_of_travel)~iri]
+      - [sosa:observedProperty, tc:bicycleCount~iri]
+      - [qudt:unit, unit:NUM~iri]
+      - [tc:aggregationDuration, PT1H, xsd:duration]
+      - [ssn-ext:hasMember, count-point/$(count_point_id)/$(direction_of_travel)/bicycles/$(count_date)/$(hour)~iri]
+  bicycles:
+    sources: rawCounts
+    s: count-point/$(count_point_id)/$(direction_of_travel)/bicycles/$(count_date)/$(hour)
+    po:
+      - [a, sosa:Observation]
+      - [sosa:hasFeatureOfInterest, count-point/$(count_point_id)/$(direction_of_travel)~iri]
+      - [sosa:observedProperty, tc:bicycleCount~iri]
+      - [sosa:hasSimpleResult, $(pedal_cycles), xsd:integer]
+      - [stage:localDate, $(count_date)]
+      - [stage:localHour, $(hour), xsd:integer]
+  # all motor vehicles (all_motor_vehicles) → tc:motorVehicleCount
+  motor_vehicles_series:
+    sources: rawCounts
+    s: count-point/$(count_point_id)/$(direction_of_travel)/motor-vehicles
+    po:
+      - [a, ssn-ext:ObservationCollection]
+      - [sosa:hasFeatureOfInterest, count-point/$(count_point_id)/$(direction_of_travel)~iri]
+      - [sosa:observedProperty, tc:motorVehicleCount~iri]
+      - [qudt:unit, unit:NUM~iri]
+      - [tc:aggregationDuration, PT1H, xsd:duration]
+      - [ssn-ext:hasMember, count-point/$(count_point_id)/$(direction_of_travel)/motor-vehicles/$(count_date)/$(hour)~iri]
+  motor_vehicles:
+    sources: rawCounts
+    s: count-point/$(count_point_id)/$(direction_of_travel)/motor-vehicles/$(count_date)/$(hour)
+    po:
+      - [a, sosa:Observation]
+      - [sosa:hasFeatureOfInterest, count-point/$(count_point_id)/$(direction_of_travel)~iri]
+      - [sosa:observedProperty, tc:motorVehicleCount~iri]
+      - [sosa:hasSimpleResult, $(all_motor_vehicles), xsd:integer]
+      - [stage:localDate, $(count_date)]
+      - [stage:localHour, $(hour), xsd:integer]
+"""
+        ]
+    ] .
+
+<urn:projects:deployEMDS:alignments:brussels-live-traffic-counts-to-sosa> a smap:AlignmentPipeline ;
+    dct:title "Brussels live traffic counts to SOSA/SSN traffic counts"@en ;
+    dct:description "Aligns the live traffic counts of the Brussels Mobility traffic counts API (request=live) to SOSA/SSN traffic counts: per traverse its motor vehicle count, average speed and occupancy, for the last two 1, 5, 15 and 60 minute periods, with times converted from Brussels local time to UTC. Incomplete in this registry: the query reads the API's JSON through a JSON-LD context (brussels-live-traffic-counts.context.jsonld) that turns its keys into values, and the registry can't hold that context yet."@en ;
+    dct:created "2026-12-14T00:00:00Z"^^xsd:dateTime ;
+    dcat:keyword "mobility", "traffic counts", "SOSA", "Brussels" ;
+    smap:sourceProfile <urn:projects:deployEMDS:traffic-counts-catalog:brussels-live-traffic-counts-profile> ;
+    smap:targetProfile <https://w3id.org/deployemds/traffic-counts> ;
+    smap:usesMappingProfile [
+        a prof:Profile ;
+        prof:hasResource [
+            a prof:ResourceDescriptor ;
+            prof:hasRole sd:SPARQL11Query ;
+            dcat:mediaType "application/sparql-query" ;
+            prof:hasArtifact """# Brussels live traffic counts (profile urn:projects:deployEMDS:traffic-counts-catalog:brussels-live-traffic-counts-profile,
+# the Brussels Mobility traffic counts API, request=live) to SOSA/SSN traffic counts
+# (profile <https://w3id.org/deployemds/traffic-counts>).
+#
+# Runs on each response of the API (rdfcp:SparqlQuery, mode perMessage), read as JSON-LD with the context
+# brussels-live-traffic-counts.context.jsonld (rdfcp:jsonldContext): the API's JSON is keyed by traverse name and by
+# period, and the context's index maps turn those keys into values (b:traverseName, b:period). RML can't read keys.
+# Context data: the profile's vocabulary (vocabularies/traffic-counts.ttl), for the labels of the terms used.
+#
+# What it aligns, per traverse (all its lanes in one direction of traffic):
+#   - count → tc:motorVehicleCount, speed → tc:averageSpeed (km/h), occupancy → tc:occupancy (%);
+#   - for each period (1, 5, 15 and 60 minutes), the last two periods (t1, the latest, and t2, the one before);
+#   - start_time, in Brussels local time (CET or CEST), as the UTC begin of the interval.
+# Left out: periods without data (start_time "-"), speeds of -1, which the API gives when it has no speed, and the
+# traverse TEST_ARLON (not in the API's list of devices).
+# The traverse's location and label come from the counting locations (brussels-counting-locations-to-sosa.yml).
+# The API covers the Brussels-Capital Region: every traverse gets the city Brussels (place:BEL_BRU).
+PREFIX tc:      <https://w3id.org/deployemds/traffic-counts#>
+PREFIX sosa:    <http://www.w3.org/ns/sosa/>
+PREFIX ssn-ext: <http://www.w3.org/ns/ssn/ext/>
+PREFIX time:    <http://www.w3.org/2006/time#>
+PREFIX dct:     <http://purl.org/dc/terms/>
+PREFIX qudt:    <http://qudt.org/schema/qudt/>
+PREFIX unit:    <http://qudt.org/vocab/unit/>
+PREFIX skos:    <http://www.w3.org/2004/02/skos/core#>
+PREFIX xsd:     <http://www.w3.org/2001/XMLSchema#>
+PREFIX place:   <http://publications.europa.eu/resource/authority/place/>
+PREFIX b:       <https://data.mobility.brussels/traffic/api/counts/terms#>
+
+CONSTRUCT {
+    ?location a sosa:FeatureOfInterest ;
+        dct:identifier ?name ;
+        dct:spatial ?city .
+    ?city skos:prefLabel ?cityLabel .
+
+    ?station a sosa:FeatureOfInterest ;
+        dct:identifier ?name ;
+        dct:isPartOf ?location .
+
+    ?series a ssn-ext:ObservationCollection ;
+        sosa:hasFeatureOfInterest ?station ;
+        sosa:observedProperty ?property ;
+        qudt:unit ?unit ;
+        tc:aggregationDuration ?duration ;
+        ssn-ext:hasMember ?observation .
+    ?property skos:prefLabel ?propertyLabel ;
+        skos:broader ?broader .
+    ?broader skos:prefLabel ?broaderLabel .
+
+    ?observation a sosa:Observation ;
+        sosa:hasFeatureOfInterest ?station ;
+        sosa:observedProperty ?property ;
+        sosa:phenomenonTime ?interval ;
+        sosa:hasSimpleResult ?value .
+
+    ?interval a time:Interval ;
+        time:hasBeginning ?instant ;
+        time:hasXSDDuration ?duration .
+    ?instant a time:Instant ;
+        time:inXSDDateTimeStamp ?beginStamp .
+}
+WHERE {
+    {
+        # Pipeline settings: the base IRI that resources are minted under. (Inside this group: a BIND sees only
+        # the variables bound before it in its own group.)
+        VALUES ?base { "https://example.org/brussels/" }
+        ?traverse b:traverseName ?name ;
+            b:results ?results .
+        FILTER (!STRSTARTS(?name, "TEST_"))
+        ?results b:period ?period ;
+            ?slotKey ?slot .
+        VALUES (?slotKey) { (b:t1) (b:t2) }
+        VALUES (?period ?duration ?durationSlug) {
+            ("1m" "PT1M"^^xsd:duration "1min") ("5m" "PT5M"^^xsd:duration "5min")
+            ("15m" "PT15M"^^xsd:duration "15min") ("60m" "PT1H"^^xsd:duration "60min")
+        }
+        ?slot b:start_time ?start ;
+            ?field ?value .
+        VALUES (?field ?property ?unit ?propertySlug) {
+            (b:count tc:motorVehicleCount unit:NUM "motor-vehicles")
+            (b:speed tc:averageSpeed unit:KiloM-PER-HR "speed")
+            (b:occupancy tc:occupancy unit:PERCENT "occupancy")
+        }
+        FILTER (REGEX(?start, "^[0-9]{4}/[0-9]{2}/[0-9]{2} [0-9]{2}:[0-9]{2}$"))
+        FILTER (?value >= 0)
+        BIND (place:BEL_BRU AS ?city)
+
+        # The begin in UTC. Brussels is on CET (+01:00), or CEST (+02:00) from 01:00 UTC on the last Sunday of
+        # March to 01:00 UTC on the last Sunday of October (valid from 1996 to 2099). A local time that occurs
+        # twice (when summer time ends) is read as summer time.
+        BIND (CONCAT(REPLACE(SUBSTR(?start, 1, 10), "/", "-"), "T", SUBSTR(?start, 12, 5), ":00") AS ?local)
+        BIND (xsd:integer(SUBSTR(?local, 1, 4)) AS ?year)
+        BIND (FLOOR(5 * ?year / 4) AS ?k)
+        BIND (xsd:integer(31 - ((?k + 4) - 7 * FLOOR((?k + 4) / 7))) AS ?marchSunday)
+        BIND (xsd:integer(31 - ((?k + 1) - 7 * FLOOR((?k + 1) / 7))) AS ?octoberSunday)
+        BIND (STRDT(CONCAT(STR(?year), "-03-", STR(?marchSunday), "T01:00:00Z"), xsd:dateTime) AS ?summerStart)
+        BIND (STRDT(CONCAT(STR(?year), "-10-", STR(?octoberSunday), "T01:00:00Z"), xsd:dateTime) AS ?summerEnd)
+        BIND (STRDT(CONCAT(?local, "Z"), xsd:dateTime) - "PT1H"^^xsd:dayTimeDuration AS ?standardUtc)
+        BIND (?standardUtc - "PT1H"^^xsd:dayTimeDuration AS ?summerUtc)
+        BIND (STR(IF(?summerUtc >= ?summerStart && ?summerUtc < ?summerEnd, ?summerUtc, ?standardUtc)) AS ?beginUtc)
+        BIND (STRDT(?beginUtc, xsd:dateTimeStamp) AS ?beginStamp)
+
+        BIND (IRI(CONCAT(?base, "traverse/", ENCODE_FOR_URI(?name))) AS ?location)
+        BIND (IRI(CONCAT(?base, "traverse/", ENCODE_FOR_URI(?name), "/lanes")) AS ?station)
+        BIND (IRI(CONCAT(STR(?station), "/", ?propertySlug, "-", ?durationSlug)) AS ?series)
+        BIND (IRI(CONCAT(STR(?series), "/", ?beginUtc)) AS ?observation)
+        BIND (IRI(CONCAT("https://w3id.org/deployemds/traffic-counts/interval/", ?beginUtc, "/", STR(?duration))) AS ?interval)
+        BIND (IRI(CONCAT("https://w3id.org/deployemds/traffic-counts/instant/", ?beginUtc)) AS ?instant)
+    }
+    UNION
+    {
+        # The city's labels, once.
+        FILTER EXISTS { ?traverse b:traverseName ?anyName }
+        VALUES (?city ?cityLabel) { (place:BEL_BRU "Brussels"@en) (place:BEL_BRU "Brussel"@nl) (place:BEL_BRU "Bruxelles"@fr) }
+    }
+    UNION
+    {
+        # The labels of the properties, and of the properties they are narrower than.
+        VALUES (?field ?property) { (b:count tc:motorVehicleCount) (b:speed tc:averageSpeed) (b:occupancy tc:occupancy) }
+        FILTER EXISTS { ?anySlot ?field ?anyValue . FILTER (?anyValue >= 0) }
+        OPTIONAL { ?property skos:prefLabel ?propertyLabel }
+        OPTIONAL { ?property skos:broader ?broader . OPTIONAL { ?broader skos:prefLabel ?broaderLabel } }
+    }
+}
+"""
+        ]
+    ] .

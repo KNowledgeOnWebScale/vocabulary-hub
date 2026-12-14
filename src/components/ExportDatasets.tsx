@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Download, Package, Shapes } from 'lucide-react';
 import { Profile, Pipeline, Dataset } from '../util/types';
 import { DCAT_AP_FEED_INFO, handlePipelineExport, VIA_PIPELINE_INFO } from '../util/export';
+import { dataUrl } from '../util/datasetNormalization';
 
 interface ExportDatasetsProps {
   selectedDatasets: Dataset[];
@@ -97,7 +98,7 @@ export function ExportDatasets({ selectedDatasets, pipelines, profiles, onExport
 
     const direct: {title: string, accessPoint: string}[] = info.datasets.map(dataset => {
       return({
-        title: dataset.title, accessPoint: dataset.distribution[0].accessURL as string || "" // todo: lots of error handling everywhere
+        title: dataset.title, accessPoint: dataUrl(dataset.distribution[0]) ?? "" // todo: lots of error handling everywhere
       })
     });
 
@@ -113,7 +114,7 @@ export function ExportDatasets({ selectedDatasets, pipelines, profiles, onExport
       },
     }[] = info.via.map((({dataset, pipeline}) => {
       return({
-        dataset: { title: dataset.title, accessPoint: dataset.distribution[0].accessURL as string},
+        dataset: { title: dataset.title, accessPoint: dataUrl(dataset.distribution[0]) ?? "" },
         pipeline: { title: pipeline.name, endpointURL: pipeline.endpoint as string, query: pipeline.query }
       })
     }))
